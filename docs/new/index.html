@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studwise AI — estimates and quotes for contractors</title>
+<meta name="description" content="Describe the job or snap a few photos. Studwise writes the estimate with your own prices, and your client signs from a link.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#11151B;--ink-2:#3A424E;--muted:#69727F;
+  --paper:#EEF0F2;--white:#FFFFFF;--line:#D6DAE0;
+  --blue:#2457F5;--orange:#FF6A1A;--green:#0F3B2D;--mint:#B9F2D3;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Geist',system-ui,sans-serif;
+  --gutter:clamp(16px,4vw,56px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--white);padding:8px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:8px}
+
+/* header */
+.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:20px;padding:14px var(--gutter);color:var(--white);transition:background .35s,color .35s,box-shadow .35s}
+.top.solid{background:rgba(238,240,242,.86);color:var(--ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 18px/1 var(--display);margin-right:auto}
+.brand img{width:30px;height:30px;border-radius:8px}
+.top nav{display:flex;gap:26px;font-size:15px}
+.top nav a{text-decoration:none;opacity:.78}
+.top nav a:hover{opacity:1}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;font:600 15px/1 var(--body);text-decoration:none;border:0;cursor:pointer;transition:transform .2s,background .2s}
+.pill:active{transform:scale(.97)}
+.pill-light{background:var(--white);color:var(--ink)}
+.pill-dark{background:var(--ink);color:var(--white)}
+.pill-orange{background:var(--orange);color:var(--ink)}
+.pill-ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.top .pill{min-height:40px;padding:0 18px}
+.top:not(.solid) .pill{background:var(--white);color:var(--ink)}
+.top.solid .pill{background:var(--ink);color:var(--white)}
+@media (max-width:760px){.top nav{display:none}}
+
+/* hero */
+.hero{position:relative;min-height:100svh;background:var(--ink);color:var(--white);overflow:hidden;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:40px;padding:120px var(--gutter) 64px}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 72% 55%,rgba(36,87,245,.55),transparent 70%),radial-gradient(40% 40% at 90% 10%,rgba(255,106,26,.22),transparent 70%);pointer-events:none}
+.grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(70% 70% at 70% 50%,#000,transparent);-webkit-mask-image:radial-gradient(70% 70% at 70% 50%,#000,transparent);pointer-events:none}
+.hero-copy{position:relative;z-index:2;max-width:640px}
+.hero h1{font:700 clamp(44px,6.3vw,100px)/.94 var(--display);letter-spacing:-.035em;margin:0 0 28px}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .line span{display:inline-block}
+.hero p{font-size:clamp(17px,1.5vw,20px);color:rgba(255,255,255,.74);max-width:30em;margin:0 0 34px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cta-note{font-size:14px;color:rgba(255,255,255,.55);margin-top:18px}
+.stage{position:relative;z-index:2;height:min(78svh,760px);display:flex;align-items:center;justify-content:center}
+.phone{position:relative;width:min(300px,62vw);aspect-ratio:1290/2796;border-radius:46px;background:#05070A;padding:10px;box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(255,255,255,.12)}
+.phone .screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--white)}
+.phone .screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.phone::after{content:"";position:absolute;top:18px;left:50%;width:31%;height:24px;transform:translateX(-50%);border-radius:20px;background:#05070A}
+.chip{position:absolute;z-index:3;display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:20px;background:rgba(255,255,255,.1);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 18px 40px rgba(0,0,0,.25);color:var(--white);white-space:nowrap;will-change:transform}
+.chip small{font-size:12px;color:rgba(255,255,255,.62)}
+.chip b{font:600 19px/1.1 var(--display);letter-spacing:-.01em}
+.chip.ok b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:8px;vertical-align:middle}
+.chip.hot{background:var(--orange);color:var(--ink);box-shadow:0 18px 40px rgba(255,106,26,.35)}
+.chip.hot small{color:rgba(17,21,27,.7)}
+.c1{top:12%;left:2%}.c2{top:30%;right:0}.c3{bottom:24%;left:-2%}.c4{bottom:9%;right:4%}.c5{top:4%;right:16%}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:110px;text-align:left}
+  .stage{height:auto;padding:24px 0 8px}
+  .c1{left:0}.c3{left:0}.c5{display:none}
+}
+
+/* story */
+.story{position:relative;background:var(--blue);color:var(--white);transition:background-color .7s ease,color .7s ease}
+.story-inner{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;padding:96px var(--gutter)}
+.steps{position:relative;min-height:340px}
+.step{position:absolute;inset:auto 0 auto 0;top:50%;transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.step.on{opacity:1;visibility:visible}
+.step .n{font:600 15px/1 var(--body);opacity:.7;margin-bottom:20px}
+.step h2{font:700 clamp(40px,5.6vw,84px)/.98 var(--display);letter-spacing:-.03em;margin:0 0 22px}
+.step p{font-size:clamp(17px,1.4vw,20px);max-width:28em;margin:0;opacity:.82}
+.progress{display:flex;gap:8px;margin-top:40px}
+.progress i{width:34px;height:4px;border-radius:4px;background:currentColor;opacity:.22;transition:opacity .4s,width .4s}
+.progress i.on{opacity:1;width:58px}
+.story .stage{height:min(82svh,780px)}
+.story .phone{box-shadow:0 40px 90px rgba(0,0,0,.35)}
+.story .phone .screen img{opacity:0;transform:scale(1.04);transition:opacity .7s ease,transform .9s ease}
+.story .phone .screen img.on{opacity:1;transform:none}
+.story[data-step="1"]{background:#E3E7EC;color:var(--ink)}
+.story[data-step="2"]{background:var(--orange);color:var(--ink)}
+.story[data-step="3"]{background:var(--green);color:var(--white)}
+@media (max-width:900px){
+  .story-inner{grid-template-columns:1fr;align-content:start;gap:12px;padding:84px var(--gutter) 24px;height:100svh}
+  .steps{min-height:250px}
+  .step{top:0;transform:none}
+  .step h2{font-size:clamp(34px,9vw,52px);margin-bottom:14px}
+  .step p{font-size:16px}
+  .progress{margin-top:4px}
+  .story .stage{height:auto;padding:0}
+  .story .phone{width:min(220px,50vw,calc((100svh - 420px) * .4615))}
+}
+
+/* voice video */
+.voice{position:relative;background:var(--paper);padding:120px 0}
+.voice-head{padding:0 var(--gutter);max-width:1200px;margin:0 auto 56px;display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap}
+.voice-head h2{font:700 clamp(40px,6vw,92px)/.95 var(--display);letter-spacing:-.035em;margin:0}
+.voice-head p{max-width:24em;color:var(--ink-2);margin:0}
+.frame{position:relative;margin:0 auto;width:100%;height:100svh;overflow:hidden;clip-path:inset(12% 28% 12% 28% round 36px);will-change:clip-path}
+.frame{background:#0A1E6E}
+.frame video.bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(36px) saturate(1.2);opacity:.75}
+.frame video.fg{position:absolute;top:50%;right:clamp(24px,10vw,180px);transform:translateY(-50%);height:min(84%,760px);width:auto;aspect-ratio:9/16;border-radius:32px;box-shadow:0 40px 90px rgba(0,0,0,.45)}
+@media (max-width:900px){.frame video.fg{right:50%;transform:translate(50%,-56%);height:62%}}
+.frame figcaption{position:absolute;left:var(--gutter);bottom:clamp(24px,5vh,48px);color:var(--white);font:600 clamp(22px,2.4vw,34px)/1.15 var(--display);max-width:16em;text-shadow:0 2px 20px rgba(0,0,0,.35)}
+
+/* screens rail */
+.rail{background:var(--ink);color:var(--white);overflow:hidden}
+.rail-pin{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:112px 0 64px}
+.rail-head{padding:0 var(--gutter);margin-bottom:48px;max-width:760px}
+.rail-head h2{font:700 clamp(36px,5vw,72px)/1 var(--display);letter-spacing:-.03em;margin:0 0 16px}
+.rail-head p{color:rgba(255,255,255,.68);margin:0}
+.track{display:flex;gap:clamp(20px,3vw,44px);padding:0 var(--gutter);width:max-content;will-change:transform}
+.card{width:clamp(220px,22vw,300px);flex:none}
+.card .phone{width:100%;padding:8px;border-radius:38px}
+.card .phone .screen{border-radius:31px}
+.card .phone::after{top:15px;height:20px}
+.card h3{font:600 20px/1.2 var(--display);margin:22px 0 6px}
+.card p{margin:0;font-size:15px;color:rgba(255,255,255,.62)}
+@media (max-width:900px){.track{width:auto;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}.card{scroll-snap-align:start}}
+
+/* private */
+.private{padding:clamp(96px,14vw,200px) var(--gutter);max-width:1280px;margin:0 auto}
+.private h2{font:700 clamp(40px,7vw,112px)/.95 var(--display);letter-spacing:-.04em;margin:0;max-width:12em}
+.private h2 .word{display:inline-block;opacity:.16;transition:opacity .3s}
+.private-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:72px;border-top:1px solid var(--line);padding-top:36px}
+.private-grid h3{font:600 20px/1.25 var(--display);margin:0 0 8px}
+.private-grid p{margin:0;color:var(--ink-2);font-size:16px}
+@media (max-width:760px){.private-grid{grid-template-columns:1fr}}
+
+/* plans */
+.plans{background:var(--white);padding:clamp(88px,10vw,140px) var(--gutter)}
+.plans-head{max-width:1200px;margin:0 auto 48px;display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.plans-head h2{font:700 clamp(36px,5vw,72px)/1 var(--display);letter-spacing:-.03em;margin:0}
+.toggle{display:inline-flex;background:var(--paper);border-radius:999px;padding:4px}
+.toggle button{border:0;background:transparent;font:500 15px/1 var(--body);padding:12px 18px;border-radius:999px;cursor:pointer;color:var(--ink-2)}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+.plan-row{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.plan{border-radius:28px;padding:32px;background:var(--paper);display:flex;flex-direction:column}
+.plan.best{background:var(--ink);color:var(--white)}
+.plan h3{font:600 22px/1 var(--display);margin:0 0 6px}
+.plan .who{margin:0 0 28px;color:var(--muted);font-size:15px}
+.plan.best .who{color:rgba(255,255,255,.6)}
+.price{font:700 64px/1 var(--display);letter-spacing:-.04em}
+.price small{font:500 16px/1 var(--body);letter-spacing:0;color:var(--muted);margin-left:6px}
+.plan.best .price small{color:rgba(255,255,255,.6)}
+.plan ul{list-style:none;padding:0;margin:28px 0 32px;display:grid;gap:12px;font-size:15px}
+.plan li{display:flex;gap:10px}
+.plan li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.2l2.6 2.6L13 6.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.plan.best li::before{background-color:var(--orange)}
+.plan .pill{margin-top:auto}
+.plans-note{max-width:1200px;margin:24px auto 0;color:var(--muted);font-size:14px}
+@media (max-width:900px){.plan-row{grid-template-columns:1fr}}
+
+/* end */
+.end{background:var(--ink);color:var(--white);padding:clamp(96px,12vw,180px) var(--gutter) 40px;position:relative;overflow:hidden}
+.end::before{content:"";position:absolute;inset:auto -10% -40% -10%;height:80%;background:radial-gradient(50% 60% at 50% 100%,rgba(36,87,245,.5),transparent 70%)}
+.end h2{position:relative;font:700 clamp(48px,9vw,150px)/.9 var(--display);letter-spacing:-.045em;margin:0 0 40px;max-width:10em}
+.end .cta-row{position:relative}
+.client{position:relative;margin:80px 0 0;padding-top:28px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-wrap:wrap;gap:16px 48px;justify-content:space-between;color:rgba(255,255,255,.6);font-size:14px}
+.client nav{display:flex;gap:22px;flex-wrap:wrap}
+.client a{text-decoration:none}
+.client a:hover{color:var(--white)}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(28px)}
+.no-motion .reveal{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none}
+  .frame{clip-path:inset(0 round 0)!important}
+  .private h2 .word{opacity:1}
+  .step,.story .phone .screen img,.story{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top" id="top">
+  <a class="brand" href="./"><img src="img/icon.png" alt="">Studwise AI</a>
+  <nav aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#screens">The app</a>
+    <a href="#plans">Plans</a>
+    <a href="../help.html">Help</a>
+  </nav>
+  <a class="pill" href="../app/">Open Studwise</a>
+</header>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="grid-lines" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <h1 id="hero-title"><span class="line"><span>Price the job</span></span><span class="line"><span>before you leave</span></span><span class="line"><span>the driveway.</span></span></h1>
+    <p class="reveal">Describe the work or snap a few photos. Studwise writes the estimate with your own prices, and your client signs from a link.</p>
+    <div class="cta-row reveal">
+      <a class="pill pill-orange" href="../app/">Start on the web</a>
+      <a class="pill pill-ghost" href="#how">See how it works</a>
+    </div>
+    <div class="cta-note reveal">For remodelers and general contractors. iPhone app coming to the App Store.</div>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <div class="phone" data-depth="0.15"><div class="screen"><img src="img/3-price-details.webp" alt="" fetchpriority="high"></div></div>
+    <div class="chip hot c1" data-depth="0.6"><small>Client price</small><b>$15,427</b></div>
+    <div class="chip c2" data-depth="0.9"><small>Tile walls</small><b>45 SF</b></div>
+    <div class="chip ok c3" data-depth="0.45"><small>Quote</small><b>Signed today</b></div>
+    <div class="chip c4" data-depth="0.75"><small>Planned profit</small><b>$2,572</b></div>
+    <div class="chip c5" data-depth="1.1"><small>Markup</small><b>20%</b></div>
+  </div>
+</section>
+
+<section class="story" id="how" data-step="0" aria-label="How it works">
+  <div class="story-inner">
+    <div>
+      <div class="steps">
+        <article class="step on">
+          <div class="n">1 of 4</div>
+          <h2>Say what the job is.</h2>
+          <p>Talk, type or add photos. Studwise picks out the rooms, the sizes and the scope, and plans the work for that job.</p>
+        </article>
+        <article class="step">
+          <div class="n">2 of 4</div>
+          <h2>Your prices. Your markup.</h2>
+          <p>The money comes from your own price book. Studwise checks your minimum markup and the items that are easy to forget.</p>
+        </article>
+        <article class="step">
+          <div class="n">3 of 4</div>
+          <h2>Signed from a link.</h2>
+          <p>A clean quote with your logo, in your client's language. They sign on your phone or from a text, and the contract follows.</p>
+        </article>
+        <article class="step">
+          <div class="n">4 of 4</div>
+          <h2>Know what you made.</h2>
+          <p>Receipts file themselves to the job. Every job's revenue, cost and profit sits on one sheet.</p>
+        </article>
+      </div>
+      <div class="progress" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="phone"><div class="screen">
+        <img class="on" src="img/2-new-estimate.webp" alt="" loading="lazy">
+        <img src="img/3-price-details.webp" alt="" loading="lazy">
+        <img src="img/4-client-quote.webp" alt="" loading="lazy">
+        <img src="img/6-money-sheet.webp" alt="" loading="lazy">
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="voice" aria-labelledby="voice-title">
+  <div class="voice-head">
+    <h2 id="voice-title" class="reveal">Just talk.<br>It writes the scope.</h2>
+    <p class="reveal">"Hall bath, five by nine. Tub out, tiled walk-in shower, new vanity and toilet." That is enough for a first estimate.</p>
+  </div>
+  <figure class="frame" id="frame">
+    <video class="bg" src="../videos/02-estimate-en.mp4" poster="img/voice-poster.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <video class="fg" src="../videos/02-estimate-en.mp4" poster="img/voice-poster.jpg" muted loop playsinline preload="none" aria-label="Studwise turning a spoken job description into an estimate"></video>
+    <figcaption>From a voice note to a priced estimate, standing in the client's bathroom.</figcaption>
+  </figure>
+</section>
+
+<section class="rail" id="screens" aria-labelledby="rail-title">
+  <div class="rail-pin">
+    <div class="rail-head">
+      <h2 id="rail-title" class="reveal">The whole job in your pocket.</h2>
+      <p class="reveal">From the first visit to the last payment. Every screen below is the real app.</p>
+    </div>
+    <div class="track" id="track">
+      <div class="card"><div class="phone"><div class="screen"><img src="img/1-home.webp" alt="Studwise home screen showing money to collect and today's tasks" loading="lazy"></div></div><h3>Your day at a glance</h3><p>What to collect, who to call, which crew is on site.</p></div>
+      <div class="card"><div class="phone"><div class="screen"><img src="img/3-price-details.webp" alt="Estimate price details with labor, materials and markup" loading="lazy"></div></div><h3>Price details</h3><p>Labor, materials and markup, for your eyes only.</p></div>
+      <div class="card"><div class="phone"><div class="screen"><img src="img/4-client-quote.webp" alt="Client quote ready to send and sign" loading="lazy"></div></div><h3>The client quote</h3><p>Clean, in their language, ready to sign.</p></div>
+      <div class="card"><div class="phone"><div class="screen"><img src="img/5-job-money.webp" alt="Job money screen with costs and planned profit" loading="lazy"></div></div><h3>Money on each job</h3><p>Paid, owed, spent and planned profit.</p></div>
+      <div class="card"><div class="phone"><div class="screen"><img src="img/6-money-sheet.webp" alt="Money sheet with revenue, cost and profit per job" loading="lazy"></div></div><h3>One money sheet</h3><p>Every job on one page. Export it any time.</p></div>
+      <div class="card"><div class="phone"><div class="screen"><img src="img/7-schedule.webp" alt="Schedule with crew days, site visits and inspections" loading="lazy"></div></div><h3>The schedule</h3><p>Crew days, inspections and deliveries, with reminders.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="private" aria-labelledby="private-title">
+  <h2 id="private-title" data-words>Your cost and markup never reach your client.</h2>
+  <div class="private-grid">
+    <div class="reveal"><h3>Private by design</h3><p>Quotes, contracts and crew work orders never show cost, labor or profit.</p></div>
+    <div class="reveal"><h3>No bank logins</h3><p>Studwise never asks for card numbers or bank access. Receipts come in by photo or email.</p></div>
+    <div class="reveal"><h3>You check before it goes</h3><p>AI drafts. You review every estimate before it reaches a client.</p></div>
+  </div>
+</section>
+
+<section class="plans" id="plans" aria-labelledby="plans-title">
+  <div class="plans-head">
+    <h2 id="plans-title" class="reveal">Simple plans.</h2>
+    <div class="toggle" role="group" aria-label="Billing period">
+      <button type="button" aria-pressed="true" data-period="month">Monthly</button>
+      <button type="button" aria-pressed="false" data-period="year">Yearly, save 20%</button>
+    </div>
+  </div>
+  <div class="plan-row">
+    <article class="plan reveal">
+      <h3>Starter</h3><p class="who">One contractor getting organized.</p>
+      <div class="price" data-month="19" data-year="182">$19<small>/month</small></div>
+      <ul><li>Studwise AI: 10 requests a day</li><li>Talk or type a job, get the estimate</li><li>Quotes, contracts, signing, invoices</li></ul>
+      <a class="pill pill-dark" href="../app/">Start free trial</a>
+    </article>
+    <article class="plan best reveal">
+      <h3>Pro</h3><p class="who">Pricing jobs every day.</p>
+      <div class="price" data-month="39" data-year="374">$39<small>/month</small></div>
+      <ul><li>Studwise AI: 25 requests a day</li><li>Scope, client messages and permit descriptions</li><li>Quotes in your client's language, crew work orders in theirs</li></ul>
+      <a class="pill pill-orange" href="../app/">Start free trial</a>
+    </article>
+    <article class="plan reveal">
+      <h3>Team</h3><p class="who">A small crew on one company.</p>
+      <div class="price" data-month="79" data-year="758">$79<small>/month</small></div>
+      <ul><li>Everything in Pro</li><li>Up to 3 people share one company: same jobs, quotes, photos and schedule</li><li>25 AI requests a day for each person</li><li>Priority help</li></ul>
+      <a class="pill pill-dark" href="../app/">Start free trial</a>
+    </article>
+  </div>
+  <p class="plans-note">14 days free, then the plan you picked. Cancel any time before the trial ends and nothing is charged.</p>
+</section>
+
+<section class="end" aria-labelledby="end-title">
+  <h2 id="end-title" class="reveal">Your next estimate takes minutes.</h2>
+  <div class="cta-row reveal">
+    <a class="pill pill-light" href="../app/">Open Studwise</a>
+    <a class="pill pill-ghost" href="../support.html">Talk to us</a>
+  </div>
+  <div class="client">
+    <div>Got a quote link from a contractor? Open that link to review and sign.<br>Studwise AI is a trade name of YM LLC, Federal Way, Washington.</div>
+    <nav aria-label="Footer"><a href="../help.html">Help</a><a href="../support.html">Contact</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a></nav>
+  </div>
+</section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var header = document.getElementById('top');
+  var wide = window.matchMedia('(min-width: 901px)');
+
+  // Plan prices: monthly or yearly.
+  document.querySelectorAll('.toggle button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = b.dataset.period;
+      document.querySelectorAll('.toggle button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      document.querySelectorAll('.price').forEach(function (el) {
+        el.innerHTML = '$' + el.dataset[p] + '<small>/' + p + '</small>';
+      });
+    });
+  });
+
+  // Header turns solid once the dark hero is behind it.
+  function headerState() {
+    var hero = document.querySelector('.hero');
+    header.classList.toggle('solid', hero.getBoundingClientRect().bottom < 70);
+  }
+
+  // Story steps: one step at a time, with background and screen to match.
+  var story = document.querySelector('.story');
+  var steps = story.querySelectorAll('.step');
+  var shots = story.querySelectorAll('.screen img');
+  var bars = story.querySelectorAll('.progress i');
+  function setStep(i) {
+    if (String(i) === story.dataset.step) return;
+    story.dataset.step = String(i);
+    steps.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+    shots.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+    bars.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+  }
+
+  // Words of the privacy line light up as it scrolls through.
+  var line = document.querySelector('[data-words]');
+  line.innerHTML = line.textContent.split(' ').map(function (w) { return '<span class="word">' + w + '</span>'; }).join(' ');
+  var words = line.querySelectorAll('.word');
+
+  // Both copies of the voice video skip the title card, and only play while on screen.
+  var vids = document.querySelectorAll('#frame video');
+  var START = 8;
+  vids.forEach(function (v) {
+    v.addEventListener('loadedmetadata', function () { v.currentTime = START; });
+    v.addEventListener('timeupdate', function () { if (v.currentTime < START - 0.5) v.currentTime = START; });
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        vids.forEach(function (v) {
+          if (e.isIntersecting) { v.preload = 'auto'; if (!reduce) v.play().catch(function () {}); }
+          else v.pause();
+        });
+      });
+    }, { threshold: 0.25 }).observe(document.getElementById('frame'));
+  }
+
+  if (reduce || !window.gsap || !window.ScrollTrigger) {
+    document.documentElement.classList.add('no-motion');
+    window.addEventListener('scroll', headerState, { passive: true });
+    headerState();
+    // Without scroll effects, the story becomes a simple list driven by position.
+    window.addEventListener('scroll', function () {
+      var r = story.getBoundingClientRect();
+      var p = Math.min(0.999, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      setStep(Math.floor(p * steps.length));
+    }, { passive: true });
+    words.forEach(function (w) { w.style.opacity = 1; });
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Smooth scrolling.
+  if (window.Lenis) {
+    var lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+    gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var t = document.querySelector(a.getAttribute('href'));
+        if (t) { e.preventDefault(); lenis.scrollTo(t, { offset: 0 }); }
+      });
+    });
+  }
+
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: headerState });
+  headerState();
+
+  // Hero: headline rises line by line, chips drift in.
+  gsap.from('.hero h1 .line span', { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: 0.09, delay: 0.1 });
+  gsap.from('.hero .stage .phone', { y: 80, opacity: 0, duration: 1.3, ease: 'power3.out', delay: 0.25 });
+  gsap.from('.hero .chip', { scale: 0.6, opacity: 0, duration: 0.9, ease: 'back.out(1.6)', stagger: 0.12, delay: 0.7 });
+  document.querySelectorAll('.hero .chip').forEach(function (c, i) {
+    gsap.to(c, { y: '+=' + (10 + i * 3), duration: 3 + i * 0.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  });
+  // The phone and chips move at different speeds as the hero scrolls away.
+  document.querySelectorAll('.hero [data-depth]').forEach(function (el) {
+    gsap.to(el, { yPercent: -60 * parseFloat(el.dataset.depth), ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  });
+
+  // Reveals.
+  gsap.utils.toArray('.reveal').forEach(function (el) {
+    gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+  });
+
+  var mm = gsap.matchMedia();
+
+  mm.add('(min-width: 901px)', function () {
+    // Story: pinned for four screens of scrolling.
+    ScrollTrigger.create({
+      trigger: story, start: 'top top', end: '+=' + (steps.length * 90) + '%', pin: '.story-inner', scrub: true,
+      onUpdate: function (s) { setStep(Math.min(steps.length - 1, Math.floor(s.progress * steps.length))); }
+    });
+    // Screens rail: scrolls sideways while pinned.
+    var track = document.getElementById('track');
+    gsap.to(track, {
+      x: function () { return -(track.scrollWidth - innerWidth + 40); }, ease: 'none',
+      scrollTrigger: { trigger: '.rail', start: 'top top', end: function () { return '+=' + (track.scrollWidth - innerWidth); }, pin: '.rail-pin', scrub: 1, invalidateOnRefresh: true }
+    });
+  });
+
+  mm.add('(max-width: 900px)', function () {
+    ScrollTrigger.create({
+      trigger: story, start: 'top top', end: '+=' + (steps.length * 70) + '%', pin: '.story-inner', scrub: true,
+      onUpdate: function (s) { setStep(Math.min(steps.length - 1, Math.floor(s.progress * steps.length))); }
+    });
+  });
+
+  // Video frame grows to full screen.
+  gsap.fromTo('#frame', { clipPath: 'inset(12% 28% 12% 28% round 36px)' }, {
+    clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+    scrollTrigger: { trigger: '#frame', start: 'top 85%', end: 'top top', scrub: true }
+  });
+  mm.add('(max-width: 900px)', function () {
+    gsap.fromTo('#frame', { clipPath: 'inset(10% 6% 10% 6% round 28px)' }, {
+      clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', immediateRender: false,
+      scrollTrigger: { trigger: '#frame', start: 'top 85%', end: 'top top', scrub: true }
+    });
+  });
+
+  // Privacy line: words light up in reading order.
+  gsap.to(words, { opacity: 1, stagger: 0.08, ease: 'none', scrollTrigger: { trigger: line, start: 'top 80%', end: 'bottom 45%', scrub: true } });
+})();
+</script>
+</body>
+</html>
