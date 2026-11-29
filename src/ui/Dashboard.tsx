@@ -18,7 +18,8 @@ import { useApp } from '@/store/AppContext';
 import { Button, C, Card, Section } from './kit';
 import { PressScale, Reveal } from './motion';
 import { PhotoView } from './SitePhotoView';
-import { NUM, Text } from './text';
+import { CardChip, MoneyCard, StatTile } from './MoneyCard';
+import { NUM, SERIF, Text } from './text';
 import { useToday } from './useToday';
 
 
@@ -76,26 +77,24 @@ export function Dashboard({ claudeOn, chatCount, onOpenChat }: { claudeOn: boole
   return (
     <View style={{ gap: 20 }}>
       <View style={{ gap: 2, paddingTop: 4 }}>
-        <Text style={{ color: C.ink, fontSize: 26, fontWeight: '700', letterSpacing: -0.4 }} numberOfLines={1}>{hello}{first ? `, ${first}` : ''}</Text>
+        <Text style={{ color: C.ink, fontSize: 32, fontFamily: SERIF, letterSpacing: -0.8 }} numberOfLines={1}>{hello}{first ? `, ${first}` : ''}</Text>
         <Text style={{ color: C.muted, fontSize: 14 }}>{[new Date().toLocaleDateString(dateLocale(), { weekday: 'long', month: 'long', day: 'numeric' }), overdue ? `${overdue} invoice${overdue > 1 ? 's' : ''} overdue` : ''].filter(Boolean).join(' · ')}</Text>
       </View>
 
       {!claudeOn ? <ConnectClaude /> : null}
 
       {jobs.length ? (
-        <View style={{ flexDirection: 'row', backgroundColor: C.panel, borderRadius: 16 }}>
-          <Glance label="To collect" value={money(due)} sub={overdue ? `${overdue} overdue` : undefined} bad={!!overdue} onPress={() => showJobs('all')} />
-          <Glance label="Quotes out" value={String(waiting)} onPress={() => showJobs('quote')} divider />
-          <Glance label="Active jobs" value={String(activeJobs)} onPress={() => showJobs('active')} divider />
+        <View style={{ gap: 10 }}>
+          <MoneyCard label="To collect" value={money(due)} subTone={overdue ? 'bad' : undefined}
+            sub={overdue ? `${overdue} invoice${overdue > 1 ? 's' : ''} overdue` : 'Unpaid on jobs your clients agreed to'}>
+            <CardChip light title="See jobs" onPress={() => showJobs('all')} />
+            {projects.length ? <CardChip title="Money sheet" onPress={() => router.push('/books')} /> : null}
+          </MoneyCard>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <StatTile label="Quotes out" value={String(waiting)} onPress={() => showJobs('quote')} />
+            <StatTile label="Active jobs" value={String(activeJobs)} onPress={() => showJobs('active')} />
+          </View>
         </View>
-      ) : null}
-      {jobs.length && projects.length ? (
-        <Pressable accessibilityRole="button" onPress={() => router.push('/books')} hitSlop={6}
-          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -10, paddingHorizontal: 4, opacity: pressed ? 0.6 : 1 })}>
-          <Ionicons name="stats-chart-outline" size={16} color={C.accent} />
-          <Text style={{ flex: 1, color: C.accent, fontSize: 14, fontWeight: '600' }}>Money sheet: revenue, cost and profit by job</Text>
-          <Ionicons name="chevron-forward" size={14} color={C.accent} />
-        </Pressable>
       ) : null}
       {jobs.length ? null : (
         <View style={{ backgroundColor: C.panel, borderRadius: 16, padding: 18, gap: 12 }}>
@@ -117,7 +116,7 @@ export function Dashboard({ claudeOn, chatCount, onOpenChat }: { claudeOn: boole
                 <Text style={{ color: C.ink, fontSize: 15, lineHeight: 20 }} numberOfLines={3}>{r.title}</Text>
                 {r.sub ? <Text style={{ color: C.muted, fontSize: 13 }} numberOfLines={1}>{r.sub}</Text> : null}
               </View>
-              {r.action ? <Text style={{ color: C.accent, fontWeight: '500', fontSize: 15 }}>{r.action}</Text> : <Ionicons name="chevron-forward" size={16} color="#A3ACB9" />}
+              {r.action ? <Text style={{ color: C.accent, fontWeight: '500', fontSize: 15 }}>{r.action}</Text> : <Ionicons name="chevron-forward" size={16} color="#A4B0AA" />}
             </Pressable>
           )) : (
             <Pressable accessibilityRole="button" onPress={() => router.push('/event')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 }}>
@@ -146,7 +145,7 @@ export function Dashboard({ claudeOn, chatCount, onOpenChat }: { claudeOn: boole
                   <Text style={{ color: C.muted, fontSize: 13 }} numberOfLines={1}>{j.label}</Text>
                 </View>
                 {j.total ? <Text style={{ color: C.ink, fontSize: 16, fontWeight: '600', fontFamily: NUM }}>{money(j.total)}</Text> : null}
-                <Ionicons name="chevron-forward" size={16} color="#A3ACB9" />
+                <Ionicons name="chevron-forward" size={16} color="#A4B0AA" />
               </Pressable>
             ))}
           </View>
@@ -171,7 +170,7 @@ export function Dashboard({ claudeOn, chatCount, onOpenChat }: { claudeOn: boole
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.panel, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14 }}>
           <Ionicons name="chatbubble-ellipses-outline" size={20} color={C.ink2} style={{ width: 22, textAlign: 'center' }} />
           <Text style={{ color: C.ink, flex: 1, fontSize: 16 }}>Continue your chat with Studwise</Text>
-          <Ionicons name="chevron-forward" size={16} color="#A3ACB9" />
+          <Ionicons name="chevron-forward" size={16} color="#A4B0AA" />
         </Pressable>
       ) : null}
     </View>
@@ -181,18 +180,6 @@ export function Dashboard({ claudeOn, chatCount, onOpenChat }: { claudeOn: boole
 export interface Row { id: string; icon: IconName; color: string; title: string; sub?: string; action?: string; route: string }
 
 /** One number in the glance card. */
-function Glance({ label, value, sub, bad, divider, onPress }: { label: string; value: string; sub?: string; bad?: boolean; divider?: boolean; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label} ${value}`} onPress={onPress}
-      style={{ flex: 1, paddingVertical: 14, paddingHorizontal: 14, gap: 3, borderLeftWidth: divider ? StyleSheet.hairlineWidth : 0, borderColor: C.line }}>
-      <Text style={{ color: C.muted, fontSize: 13 }}>{label}</Text>
-      <Text style={{ color: bad ? C.danger : C.ink, fontSize: 21, fontWeight: '700', fontFamily: NUM, letterSpacing: -0.3 }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
-      {sub ? <Text style={{ color: C.danger, fontSize: 11 }}>{sub}</Text> : null}
-    </Pressable>
-  );
-}
-
-
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 

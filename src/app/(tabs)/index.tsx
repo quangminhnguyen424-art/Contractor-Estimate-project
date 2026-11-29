@@ -161,7 +161,7 @@ export default function Assistant() {
                 <Text style={{ color: C.muted, fontSize: 14, lineHeight: 21 }}>Ask about a price, a job or what to do next. Studwise knows your prices and your jobs.</Text>
                 {ASKS.map((q) => (
                   <Pressable key={q} accessibilityRole="button" onPress={() => send(q)} disabled={busy}
-                    style={hoverStyle((hovered) => ({ borderWidth: 1, borderColor: hovered ? '#C9D2E0' : C.line, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: C.card }))}>
+                    style={hoverStyle((hovered) => ({ borderWidth: 1, borderColor: hovered ? '#C3CEC6' : C.line, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: C.card }))}>
                     <Text style={{ color: C.ink, fontSize: 14.5, lineHeight: 20 }}>{q}</Text>
                   </Pressable>
                 ))}

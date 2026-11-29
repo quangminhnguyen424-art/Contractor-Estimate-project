@@ -16,16 +16,16 @@ export function useRoomy(): boolean {
   return Platform.OS === 'web' && width >= ROOMY;
 }
 
-/** Colors only the desktop layout uses: a dark rail on the left, a pale canvas, white surfaces on it. */
+/** Colors only the desktop layout uses: a dark green rail on the left, a pale canvas, white surfaces on it. */
 export const D = {
-  canvas: '#F3F5F9',
-  rail: '#0B1324',
-  railInk: '#E6EAF2',
-  railMuted: '#93A0B5',
-  railOn: 'rgba(255,255,255,0.10)',
-  railLine: 'rgba(255,255,255,0.08)',
-  surfaceLine: '#E3E7ED',
-  shadow: { shadowColor: '#0B1324', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 2 } },
+  canvas: '#EEF1EC',
+  rail: '#0F2B24',
+  railInk: '#EAF0EA',
+  railMuted: '#A3B8AF',
+  railOn: 'rgba(234,240,234,0.10)',
+  railLine: 'rgba(234,240,234,0.10)',
+  surfaceLine: '#DCE3DD',
+  shadow: { shadowColor: '#0F2B24', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 2 } },
 };
 
 /** Things only a mouse does: a pointer cursor over what can be clicked. */

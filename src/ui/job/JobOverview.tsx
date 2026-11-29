@@ -1,7 +1,7 @@
 import { dateLocale } from '@/engine/locale';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { nextFollowUp } from '@/engine/followup';
 import { cityFromAddress, permitPlan } from '@/engine/permits';
@@ -12,7 +12,8 @@ import { dayLabel, upcoming } from '@/engine/schedule';
 import { useApp } from '@/store/AppContext';
 
 import { Banner, Button, List, ListRow } from '../kit';
-import { NUM, Text } from '../text';
+import { CardChip, MoneyCard } from '../MoneyCard';
+import { Text } from '../text';
 import { C } from '../theme';
 import { useToday } from '../useToday';
 
@@ -59,18 +60,10 @@ export function JobOverview({ job, onPhotos, onMoney, onReopen }: {
       ) : null}
 
       {est ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Client total ${money(job.total ?? est.total)}. Open price details.`} onPress={() => router.push(`/estimate/${est.id}`)}
-          style={({ pressed }) => ({ gap: 2, opacity: pressed ? 0.7 : 1 })}>
-          <Text style={{ color: C.muted, fontSize: 14 }}>Client total</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-            <Text style={{ color: C.ink, fontSize: 38, fontWeight: '700', letterSpacing: -1, fontFamily: NUM }}>{money(job.total ?? est.total)}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-              <Text style={{ color: C.accent, fontWeight: '500', fontSize: 15 }}>{warns ? `${warns} to check` : 'Details'}</Text>
-              <Ionicons name="chevron-forward" size={14} color={C.accent} />
-            </View>
-          </View>
-          <Text style={{ color: C.muted, fontSize: 13 }}>{money(shown?.price ?? est.price)} + {est.salesTaxPct}% tax {money(shown?.tax ?? est.tax)}{job.paid > 0 ? ` · paid ${money(job.paid)}` : ''}</Text>
-        </Pressable>
+        <MoneyCard label="Client total" value={money(job.total ?? est.total)}
+          sub={`${money(shown?.price ?? est.price)} + ${est.salesTaxPct}% tax ${money(shown?.tax ?? est.tax)}${job.paid > 0 ? ` · paid ${money(job.paid)}` : ''}`}>
+          <CardChip light title={warns ? `Price details · ${warns} to check` : 'Price details'} onPress={() => router.push(`/estimate/${est.id}`)} />
+        </MoneyCard>
       ) : null}
 
       {/* The one next step. */}

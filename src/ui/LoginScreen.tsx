@@ -8,7 +8,7 @@ import { useCloud } from '@/cloud/CloudProvider';
 import { DOOR, FrontDoor } from './FrontDoor';
 import { PUBLISHER } from '@/engine/legal';
 import { Banner, Button, C, Field } from './kit';
-import { Text } from './text';
+import { SERIF_TITLE, Text } from './text';
 import { useWide } from './wide';
 
 type Mode = 'in' | 'up' | 'forgot';
@@ -87,7 +87,7 @@ export function LoginScreen({ gate }: { gate?: boolean }) {
         ) : null}
 
         <View style={{ gap: 14 }}>
-          <Text accessibilityRole="header" style={{ color: C.ink, fontSize: 24, fontWeight: '700', letterSpacing: -0.4 }}>{title}</Text>
+          <Text accessibilityRole="header" style={{ color: C.ink, fontSize: 32, fontFamily: SERIF_TITLE, letterSpacing: -0.6 }}>{title}</Text>
           {mode === 'forgot' ? (
             <Text style={{ color: C.ink2, fontSize: 14, lineHeight: 20 }}>Enter the email you signed up with. We’ll email you a link to choose a new password.</Text>
           ) : null}

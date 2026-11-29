@@ -1,5 +1,6 @@
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Newsreader_300Light, Newsreader_400Regular, useFonts } from '@expo-google-fonts/newsreader';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,7 +21,7 @@ import { clearFreshSetup, isWelcomed, markWelcomed } from '@/ui/welcome';
 import { Button, C } from '@/ui/kit';
 import { SideNav } from '@/ui/web/SideNav';
 import { useWide } from '@/ui/wide';
-import { Text } from '@/ui/text';
+import { SERIF_TITLE, Text } from '@/ui/text';
 
 /** Shown on every screen when the app could not save (storage full), so no change is lost silently. */
 function SaveWarning() {
@@ -85,12 +86,12 @@ function useTranslationAI() {
 
 /** Screen titles in the header, in the user's language. */
 function HeaderTitle({ children }: { children: string }) {
-  return <Text numberOfLines={1} style={{ fontWeight: '700', color: C.ink, fontSize: 17 }}>{children}</Text>;
+  return <Text numberOfLines={1} style={{ fontFamily: SERIF_TITLE, color: C.ink, fontSize: 21, letterSpacing: -0.3 }}>{children}</Text>;
 }
 
 /** The page title on a computer screen: larger, like the heading of a web page. */
 function WideHeaderTitle({ children }: { children: string }) {
-  return <Text numberOfLines={1} style={{ fontWeight: '700', color: C.ink, fontSize: 20, letterSpacing: -0.2 }}>{children}</Text>;
+  return <Text numberOfLines={1} style={{ fontFamily: SERIF_TITLE, color: C.ink, fontSize: 26, letterSpacing: -0.4 }}>{children}</Text>;
 }
 
 function PlanGate({ plan, onChanged }: { plan: Parameters<typeof PlanPicker>[0]['plan']; onChanged: () => void }) {
@@ -253,6 +254,8 @@ function useHomeScreenTags() {
 
 export default function RootLayout() {
   useHomeScreenTags();
+  // The serif for big money numbers and headings. Nothing waits for it: until it loads, text uses the system font.
+  useFonts({ Newsreader_300Light, Newsreader_400Regular });
   return (
     <SafeAreaProvider>
       <AppProvider>

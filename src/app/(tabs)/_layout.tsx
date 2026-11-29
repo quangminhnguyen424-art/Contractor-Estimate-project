@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, View, type ColorValue } from 'react-native';
+import { Pressable, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C } from '@/ui/kit';
-import { Text } from '@/ui/text';
+import { Text, SERIF_TITLE } from '@/ui/text';
 import { useWide } from '@/ui/wide';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -33,13 +33,14 @@ const TABS: Record<string, { label: string; icon: IconName; active: IconName }> 
   me: { label: 'Me', icon: 'person-outline', active: 'person' },
 };
 
-/** A plain tab bar on the page itself: a hairline above, dark ink for the open tab, the orange + in the middle. */
+/** A dark green bar floating above the bottom edge: light icons, the open tab bright, the orange + in the middle. */
 function FloatingTabBar({ state, navigateToTab }: { state: { index: number; routes: { key: string; name: string }[] }; navigateToTab: (key: string) => void }) {
   const insets = useSafeAreaInsets();
   const current = state.routes[state.index]?.name;
   return (
-    <View style={{ backgroundColor: C.bg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: C.line, paddingBottom: Math.max(insets.bottom, 6) }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', height: 58, width: '100%', maxWidth: 520, alignSelf: 'center' }}>
+    <View style={{ backgroundColor: C.bg, paddingHorizontal: 14, paddingTop: 6, paddingBottom: Math.max(insets.bottom - 6, 10) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', height: 64, width: '100%', maxWidth: 520, alignSelf: 'center', borderRadius: 32,
+        backgroundColor: C.bank, paddingHorizontal: 6, shadowColor: C.bank, shadowOpacity: 0.28, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 8 }}>
         {state.routes.map((r) => {
           if (r.name === 'new') return <PlusButton key={r.key} />;
           const t = TABS[r.name];
@@ -47,9 +48,9 @@ function FloatingTabBar({ state, navigateToTab }: { state: { index: number; rout
           const on = current === r.name;
           return (
             <Pressable key={r.key} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.label}
-              onPress={() => navigateToTab(r.key)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: 58, gap: 3 }}>
-              <Ionicons name={on ? t.active : t.icon} size={23} color={on ? C.ink : '#8791A1'} />
-              <Text style={{ fontSize: 11, fontWeight: on ? '600' : '500', color: on ? C.ink : C.muted }} numberOfLines={1}>{t.label}</Text>
+              onPress={() => navigateToTab(r.key)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: 64, gap: 3 }}>
+              <Ionicons name={on ? t.active : t.icon} size={22} color={on ? C.onBank : C.onBankMuted} />
+              <Text style={{ fontSize: 11, fontWeight: on ? '600' : '500', color: on ? C.onBank : C.onBankMuted }} numberOfLines={1}>{t.label}</Text>
             </Pressable>
           );
         })}
@@ -69,7 +70,7 @@ export default function TabsLayout() {
         headerShadowVisible: wide,
         headerTintColor: C.ink,
         headerTitleStyle: { fontWeight: '600', fontSize: 17 },
-        headerTitle: ({ children }) => <Text numberOfLines={1} style={wide ? { fontWeight: '700', fontSize: 20, letterSpacing: -0.2, color: C.ink } : { fontWeight: '600', fontSize: 17, color: C.ink }}>{children}</Text>,
+        headerTitle: ({ children }) => <Text numberOfLines={1} style={{ fontFamily: SERIF_TITLE, fontSize: wide ? 26 : 21, letterSpacing: wide ? -0.4 : -0.3, color: C.ink }}>{children}</Text>,
         tabBarActiveTintColor: C.accent,
         tabBarInactiveTintColor: C.muted,
         tabBarLabelStyle: { fontWeight: '600', fontSize: 12 },
