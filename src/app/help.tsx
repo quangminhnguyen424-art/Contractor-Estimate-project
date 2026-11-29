@@ -6,7 +6,7 @@ import { Linking, Pressable, ScrollView, View, type ScrollViewInstance } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { ChatTurn } from '@/engine/ai';
-import { HELP_TOPICS, helpSystem, parseHelpReply, searchHelp, type HelpTopic } from '@/engine/help';
+import { ACTIVE_HELP_TOPICS, helpSystem, parseHelpReply, searchHelp, type HelpTopic } from '@/engine/help';
 import { COMPANY } from '@/engine/company';
 import { SUPPORT_EMAIL } from '@/engine/legal';
 import { TUTORIALS, tutorialUrl } from '@/engine/tutorials';
@@ -81,7 +81,7 @@ export default function HelpScreen() {
           <View style={{ gap: 8 }}>
             <Text style={{ color: C.ink2, fontWeight: '600' }}>Popular questions</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {POPULAR.map((id) => HELP_TOPICS.find((t) => t.id === id)!).map((t) => (
+              {POPULAR.map((id) => ACTIVE_HELP_TOPICS.find((t) => t.id === id)).filter((t): t is HelpTopic => !!t).map((t) => (
                 <Pressable key={t.id} accessibilityRole="button" onPress={() => ask(`How do I ${t.title.charAt(0).toLowerCase()}${t.title.slice(1)}?`)}
                   style={{ backgroundColor: C.panel, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}>
                   <Text style={{ color: C.ink, fontSize: 14 }}>{t.title}</Text>

@@ -16,6 +16,7 @@ import { AiWorking, atLeast, workTime, type WorkJob } from '@/ui/AiWorking';
 import { Button, C, Card, Chip, Field, H2, Label, Muted, NumberField, Screen, Segmented, Select } from '@/ui/kit';
 import { AiNote } from '@/ui/AiNote';
 import { QuestionEditor } from '@/ui/QuestionEditor';
+import { FEATURES } from '@/engine/features';
 import { RoofSatellite } from '@/ui/RoofSatellite';
 
 export default function Questions() {
@@ -120,7 +121,7 @@ export default function Questions() {
         <Muted>Answer what you know. Anything you skip uses a standard assumption, and it’s flagged on the estimate.</Muted>
       )}
 
-      {draft.jobTypeId === 'roofing' ? (
+      {FEATURES.roofSatellite && draft.jobTypeId === 'roofing' ? (
         <RoofSatellite address={draft.address} onUse={(answers, summary, address) => setDraft({
           ...draft,
           answers: { ...draft.answers, ...answers },

@@ -1,11 +1,23 @@
 // In-app help: short how-to topics (also published as the web Help Center), a local search that works offline,
 // and the instructions for "Chat with Studwise AI" so it answers about this app and can link to the right screen.
+import { FEATURES } from './features';
 import TOPICS from './help.json';
 
 export interface HelpTopic {
   id: string; title: string; vi: string; route: string; link: string; keys: string[]; answer: string;
 }
 export const HELP_TOPICS = TOPICS as HelpTopic[];
+
+/** How-tos that belong to a feature that can be switched off (see features.ts). */
+const NEEDS: Record<string, keyof typeof FEATURES> = { 'roof-satellite': 'roofSatellite' };
+
+/** The how-tos for the features that are switched on. */
+export function helpTopicsFor(features: typeof FEATURES): HelpTopic[] {
+  return HELP_TOPICS.filter((h) => !NEEDS[h.id] || features[NEEDS[h.id]]);
+}
+
+/** What the app offers right now: search, the popular list and the help chat use these. */
+export const ACTIVE_HELP_TOPICS = helpTopicsFor(FEATURES);
 
 /** Screens the assistant may link to (anything else is dropped). */
 export const HELP_ROUTES: Record<string, string> = {
@@ -17,11 +29,11 @@ export const HELP_ROUTES: Record<string, string> = {
 const norm = (s: string) => s.toLowerCase().normalize('NFC');
 
 /** Best matching topics for a question, best first (works without the AI). */
-export function searchHelp(q: string, max = 3): HelpTopic[] {
+export function searchHelp(q: string, max = 3, topics: HelpTopic[] = ACTIVE_HELP_TOPICS): HelpTopic[] {
   const t = norm(q);
   if (!t.trim()) return [];
   const words = t.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
-  return HELP_TOPICS
+  return topics
     .map((h) => {
       let score = 0;
       for (const k of h.keys) if (t.includes(norm(k))) score += k.includes(' ') ? 3 : 2;
@@ -36,8 +48,8 @@ export function searchHelp(q: string, max = 3): HelpTopic[] {
 }
 
 /** Instructions for the help chat: answer from the app's own how-to, in the contractor's language, and link screens. */
-export function helpSystem(ctx: { company?: string; screen?: string }): string {
-  const topics = HELP_TOPICS.map((h) => `## ${h.title}\n${h.answer} (Screen: ${h.route})`).join('\n\n');
+export function helpSystem(ctx: { company?: string; screen?: string }, active: HelpTopic[] = ACTIVE_HELP_TOPICS): string {
+  const topics = active.map((h) => `## ${h.title}\n${h.answer} (Screen: ${h.route})`).join('\n\n');
   const routes = Object.entries(HELP_ROUTES).map(([r, l]) => `${r} = ${l}`).join(', ');
   return [
     'You are Studwise Help, the support assistant inside Studwise AI, an estimating and job management app for construction contractors.',

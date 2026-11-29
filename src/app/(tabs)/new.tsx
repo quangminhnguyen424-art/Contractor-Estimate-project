@@ -21,6 +21,7 @@ import { useApp } from '@/store/AppContext';
 import { contactsAvailable, pickClient } from '@/ui/contacts';
 import { AiWorking, atLeast, type WorkJob } from '@/ui/AiWorking';
 import { Banner, C, Field, Muted, NumberField, Screen, Segmented, Select } from '@/ui/kit';
+import { FEATURES } from '@/engine/features';
 import { RoofSatellite } from '@/ui/RoofSatellite';
 import { Composer } from '@/ui/Composer';
 import { QuickPrice } from '@/ui/QuickPrice';
@@ -312,7 +313,7 @@ export default function NewEstimate() {
         <NumberField label="Size of the job" suffix={unit === 'EA' ? 'items' : unit} value={size > 0 ? size : unit === 'SF' ? scanSf : 0} onChange={setSize}
           help={scanSf > 0 && unit === 'SF' && !(size > 0) ? 'From your 3D scan. Change it if the job is a different size.' : 'The one number Studwise never guesses. Leave it empty if you say the size in your description.'} />
       ) : null}
-      {effectiveType === 'roofing' ? (
+      {FEATURES.roofSatellite && effectiveType === 'roofing' ? (
         <RoofSatellite address={address} onUse={(answers, summary, addr) => {
           setSize(Number(answers.sizeSf) || 0);
           setMeasured(`Measured from satellite: ${summary}`);
