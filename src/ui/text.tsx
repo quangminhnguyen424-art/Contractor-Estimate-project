@@ -24,6 +24,10 @@ export const FONT = {
   heavy: SYSTEM,
 } as const;
 
+/** The serif for big money numbers and page headings (Newsreader, loaded in the root layout). Falls back to the system font until it loads. */
+export const SERIF = 'Newsreader_300Light';
+export const SERIF_TITLE = 'Newsreader_400Regular';
+
 /** Small labels and numbers use the same font with even-width digits, so money lines up in columns. */
 export const MONO = '__mono__';
 

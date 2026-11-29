@@ -42,7 +42,7 @@ export function Kpi({ label, value, sub, tone, icon, onPress }: {
   const ink = tone === 'bad' ? C.danger : tone === 'ok' ? C.okInk : C.ink;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${label} ${value}`} onPress={onPress} disabled={!onPress}
-      style={hoverStyle((hovered) => ({ flex: 1, minWidth: 180, backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: hovered && onPress ? '#C9D2E0' : C.line, padding: 18, gap: 6 }))}>
+      style={hoverStyle((hovered) => ({ flex: 1, minWidth: 180, backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: hovered && onPress ? '#C3CEC6' : C.line, padding: 18, gap: 6 }))}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Ionicons name={icon} size={16} color={C.muted} />
         <Text style={{ color: C.muted, fontSize: 13.5, fontWeight: '500' }}>{label}</Text>
@@ -88,7 +88,7 @@ export function TableHead({ cols }: { cols: Col[] }) {
 export function TableRow({ cols, cells, onPress, label, first }: { cols: Col[]; cells: React.ReactNode[]; onPress: () => void; label: string; first?: boolean }) {
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress}
-      style={hoverStyle((hovered) => ({ flexDirection: 'row' as const, minHeight: 60, paddingVertical: 10, paddingHorizontal: 8, borderTopWidth: first ? 0 : 1, borderColor: C.lineSoft, backgroundColor: hovered ? '#F7F9FC' : C.card, ...clickable }))}>
+      style={hoverStyle((hovered) => ({ flexDirection: 'row' as const, minHeight: 60, paddingVertical: 10, paddingHorizontal: 8, borderTopWidth: first ? 0 : 1, borderColor: C.lineSoft, backgroundColor: hovered ? '#F2F5F1' : C.card, ...clickable }))}>
       {cols.map((c, i) => <View key={c.key} style={cell(c)}>{cells[i]}</View>)}
     </Pressable>
   );

@@ -11,10 +11,11 @@ import { useApp } from '@/store/AppContext';
 import { ConnectClaude, showJobs, useDashboard } from '../Dashboard';
 import { Button } from '../kit';
 import { PhotoView } from '../SitePhotoView';
-import { NUM, Text } from '../text';
+import { CardChip, MoneyCard } from '../MoneyCard';
+import { NUM, SERIF, Text } from '../text';
 import { C } from '../theme';
 import { clickable, hoverStyle } from '../wide';
-import { Kpi, Panel, StagePill, TableHead, TableRow, type Col } from './parts';
+import { Panel, StagePill, TableHead, TableRow, type Col } from './parts';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -40,7 +41,7 @@ export function DashboardWide({ claudeOn }: { claudeOn: boolean }) {
     <View style={{ gap: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 16 }}>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={{ color: C.ink, fontSize: 30, fontWeight: '700', letterSpacing: -0.6 }} numberOfLines={1}>{hello}{first ? `, ${first}` : ''}</Text>
+          <Text style={{ color: C.ink, fontSize: 40, fontFamily: SERIF, letterSpacing: -1 }} numberOfLines={1}>{hello}{first ? `, ${first}` : ''}</Text>
           <Text style={{ color: C.muted, fontSize: 15 }}>{new Date().toLocaleDateString(dateLocale(), { weekday: 'long', month: 'long', day: 'numeric' })}</Text>
         </View>
       </View>
@@ -48,14 +49,17 @@ export function DashboardWide({ claudeOn }: { claudeOn: boolean }) {
       {!claudeOn ? <ConnectClaude /> : null}
 
       {jobs.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
-          <Kpi icon="cash-outline" label="To collect" value={money(due)} tone={overdue ? 'bad' : undefined} onPress={() => showJobs('active')}
-            sub={overdue ? (overdue === 1 ? '1 invoice overdue' : `${overdue} invoices overdue`) : 'On signed jobs'} />
-          <Kpi icon="paper-plane-outline" label="Quotes out" value={String(waiting)} sub={waiting ? `${money(quotesOut)} waiting` : 'None waiting'} onPress={() => showJobs('quote')} />
-          <Kpi icon="hammer-outline" label="Active jobs" value={String(activeJobs)} sub={activeJobs ? 'Signed or under way' : 'None under way'} onPress={() => showJobs('active')} />
-          <Kpi icon="stats-chart-outline" label="Profit on your jobs" value={money(books.profit)} tone={books.profit < 0 ? 'bad' : undefined}
-            sub={books.revenue > 0 ? `${books.marginPct}% margin` : 'No signed jobs yet'} onPress={() => router.push('/books')} />
-        </View>
+        <MoneyCard label="Profit on your jobs" value={money(books.profit)} style={{ padding: 28, paddingTop: 24 }}
+          sub={books.revenue > 0 ? `${books.marginPct}% margin on what your clients pay` : 'No signed jobs yet'}
+          figures={[
+            { label: overdue ? (overdue === 1 ? 'To collect, 1 overdue' : `To collect, ${overdue} overdue`) : 'To collect', value: money(due) },
+            { label: 'Quotes out', value: waiting ? `${waiting} · ${money(quotesOut)}` : '0' },
+            { label: 'Active jobs', value: String(activeJobs) },
+          ]}>
+          <CardChip light title="Money sheet" onPress={() => router.push('/books')} />
+          <CardChip title="Jobs to collect on" onPress={() => showJobs('active')} />
+          <CardChip title="Quotes waiting" onPress={() => showJobs('quote')} />
+        </MoneyCard>
       ) : (
         <Panel>
           <View style={{ paddingTop: 20, gap: 10, alignItems: 'flex-start' }}>
@@ -72,7 +76,7 @@ export function DashboardWide({ claudeOn }: { claudeOn: boolean }) {
             {rows.length ? rows.slice(0, 8).map((r, i) => (
               <Pressable key={r.id} accessibilityRole="link" onPress={() => router.push(r.route as never)}
                 style={hoverStyle((hovered) => ({ flexDirection: 'row' as const, alignItems: 'center' as const, gap: 14, paddingHorizontal: 20, paddingVertical: 12, minHeight: 54,
-                  borderTopWidth: 1, borderColor: i ? C.lineSoft : C.line, backgroundColor: hovered ? '#F7F9FC' : C.card, ...clickable }))}>
+                  borderTopWidth: 1, borderColor: i ? C.lineSoft : C.line, backgroundColor: hovered ? '#F2F5F1' : C.card, ...clickable }))}>
                 <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: `${r.color}1A`, alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name={r.icon as IconName} size={18} color={r.color} />
                 </View>
@@ -84,7 +88,7 @@ export function DashboardWide({ claudeOn }: { claudeOn: boolean }) {
                   <View style={{ borderWidth: 1, borderColor: C.line, borderRadius: 9, paddingHorizontal: 12, paddingVertical: 6 }}>
                     <Text style={{ color: C.accent, fontWeight: '600', fontSize: 13.5 }}>{r.action}</Text>
                   </View>
-                ) : <Ionicons name="chevron-forward" size={16} color="#A3ACB9" />}
+                ) : <Ionicons name="chevron-forward" size={16} color="#A4B0AA" />}
               </Pressable>
             )) : (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 18, borderTopWidth: 1, borderColor: C.line }}>

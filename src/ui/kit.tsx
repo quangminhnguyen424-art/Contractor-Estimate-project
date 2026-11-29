@@ -404,7 +404,7 @@ export function ListRow({ icon, title, sub, right, onPress, tone, danger }: {
         {sub ? <Text style={{ color: C.muted, fontSize: 13 }} numberOfLines={2}>{sub}</Text> : null}
       </View>
       {right ? <Text style={{ color: C.muted, fontSize: 15, flexShrink: 1, maxWidth: '50%' }} numberOfLines={1}>{right}</Text> : null}
-      {danger ? null : <Ionicons name="chevron-forward" size={16} color="#A3ACB9" />}
+      {danger ? null : <Ionicons name="chevron-forward" size={16} color="#A4B0AA" />}
     </Pressable>
   );
 }
@@ -464,7 +464,7 @@ export const s = StyleSheet.create({
   chipText: { fontSize: 15, color: C.ink },
   seg: { flexDirection: 'row', backgroundColor: C.cardHi, borderRadius: 12, padding: 3, gap: 3 },
   segItem: { flex: 1, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  segOn: { backgroundColor: C.card, shadowColor: '#0B1324', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  segOn: { backgroundColor: C.card, shadowColor: '#0F2B24', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   segText: { fontSize: 14, color: C.muted, fontWeight: '500' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   rowText: { fontSize: 15, color: C.ink },

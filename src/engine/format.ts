@@ -16,3 +16,9 @@ export const dateFmt = (iso: string, lang?: 'en' | 'vi') =>
   new Date(iso).toLocaleDateString(lang === 'vi' ? 'vi-VN' : lang === 'en' ? 'en-US' : dateLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
 
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+/** Splits "$4,628.10" into the sign and the rest, so the $ can sit small and raised beside a big serif number. */
+export function splitMoney(value: string): { sign: string; body: string } {
+  const m = /^(-?)\$(.*)$/.exec(value.trim());
+  return m ? { sign: `${m[1]}$`, body: m[2] } : { sign: '', body: value };
+}

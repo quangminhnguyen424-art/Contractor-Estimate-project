@@ -76,9 +76,9 @@ export function ScheduleWide() {
                   return (
                     <Pressable key={d} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={dayLabel(d, today)} onPress={() => pick(d)}
                       style={hoverStyle((hovered) => ({ flex: 1, minWidth: 0, padding: 6, gap: 3, borderLeftWidth: di ? 1 : 0, borderColor: C.lineSoft,
-                        backgroundColor: on ? C.infoBg : hovered ? '#F7F9FC' : inMonth ? C.card : '#FAFBFC', ...clickable }))}>
+                        backgroundColor: on ? C.infoBg : hovered ? '#F2F5F1' : inMonth ? C.card : '#FAFBFC', ...clickable }))}>
                       <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: d === today ? C.accent : 'transparent' }}>
-                        <Text raw style={{ fontSize: 13.5, fontWeight: d === today || on ? '700' : '500', color: d === today ? '#FFFFFF' : inMonth ? C.ink : '#A3ACB9' }}>{String(Number(d.slice(8)))}</Text>
+                        <Text raw style={{ fontSize: 13.5, fontWeight: d === today || on ? '700' : '500', color: d === today ? '#FFFFFF' : inMonth ? C.ink : '#A4B0AA' }}>{String(Number(d.slice(8)))}</Text>
                       </View>
                       {list.slice(0, MAX_IN_DAY).map((e) => (
                         <Pressable key={e.id} accessibilityRole="link" accessibilityLabel={e.title} onPress={() => router.push(`/event?id=${e.id}`)}

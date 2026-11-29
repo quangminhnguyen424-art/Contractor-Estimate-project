@@ -7,8 +7,8 @@ import { Float, ScanBeam, Twinkle } from './motion';
  * Illustrations drawn for this app (simple vector scenes in the app's colors): near-black, safety orange,
  * sky blue and slate. Each is a viewBox of 320 x 200 and scales to any width.
  */
-// Light palette (design A): blue line drawings on white, orange highlights.
-const Y = '#FF6B1A', Y2 = '#F08A4B', SKY = '#2457F5', SKY2 = '#7C9BF8', SL = '#E3E8F0', SL2 = '#C9D6FF', INK = '#FFFFFF', W = '#3B4659';
+// Light palette: bank-green line drawings on white, orange and brass highlights.
+const Y = '#F2862E', Y2 = '#C9AA6B', SKY = '#0F2B24', SKY2 = '#5E8C7B', SL = '#DCE3DD', SL2 = '#C8DACF', INK = '#FFFFFF', W = '#3D4A45';
 
 const grid = `<g stroke="${SL}" stroke-width="1" opacity=".55">${Array.from({ length: 11 }, (_, i) => `<line x1="${i * 32}" y1="0" x2="${i * 32}" y2="200"/>`).join('')}${Array.from({ length: 7 }, (_, i) => `<line x1="0" y1="${i * 32}" x2="320" y2="${i * 32}"/>`).join('')}</g>`;
 const svg = (body: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">${body}</svg>`;
@@ -27,7 +27,7 @@ export const ART = {
   /** A phone scanning a room in 3D. */
   scan: svg(`${grid}
 <path d="M70 120 L160 75 L250 120 L160 165Z" fill="${INK}" stroke="${SKY}" stroke-width="2.5"/>
-<path d="M70 120 L70 62 L160 18 L160 75Z" fill="#EEF3FF" stroke="${SKY}" stroke-width="2.5"/>
+<path d="M70 120 L70 62 L160 18 L160 75Z" fill="#E7EFEA" stroke="${SKY}" stroke-width="2.5"/>
 <path d="M160 18 L250 62 L250 120 L160 75Z" fill="#DCE6FF" stroke="${SKY}" stroke-width="2.5"/>
 <rect x="190" y="70" width="26" height="22" fill="none" stroke="${Y2}" stroke-width="2" transform="skewY(26)"/>
 <path d="M96 76 L96 112 L120 100 L120 64Z" fill="none" stroke="${Y2}" stroke-width="2"/>
