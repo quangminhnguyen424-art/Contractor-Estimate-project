@@ -5,10 +5,11 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCloud } from '@/cloud/CloudProvider';
-import { BrandMark } from './BrandMark';
+import { DOOR, FrontDoor } from './FrontDoor';
 import { PUBLISHER } from '@/engine/legal';
 import { Banner, Button, C, Field } from './kit';
 import { Text } from './text';
+import { useWide } from './wide';
 
 type Mode = 'in' | 'up' | 'forgot';
 const okEmail = (e: string) => /^\S+@\S+\.\S+$/.test(e.trim());
@@ -25,6 +26,7 @@ export const PASSWORD_RULES = [
 export function LoginScreen({ gate }: { gate?: boolean }) {
   const cloud = useCloud();
   const insets = useSafeAreaInsets();
+  const wide = useWide();
   const [mode, setMode] = useState<Mode>('in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -67,24 +69,25 @@ export function LoginScreen({ gate }: { gate?: boolean }) {
   const cta = busy ? 'One moment…' : mode === 'in' ? 'Log in' : mode === 'up' ? 'Create account' : 'Send reset link';
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ flexGrow: 1, padding: 20, paddingTop: insets.top + 36, paddingBottom: insets.bottom + 24, gap: 16, width: '100%', maxWidth: 480, alignSelf: 'center' }}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: wide ? DOOR.ink : C.bg, flexDirection: wide ? 'row' : 'column' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {wide ? <FrontDoor tall topInset={insets.top + 24} /> : null}
+      <ScrollView keyboardShouldPersistTaps="handled" style={wide ? { flexGrow: 0, flexBasis: 520, backgroundColor: C.bg } : { backgroundColor: DOOR.ink }}
+        contentContainerStyle={{ flexGrow: 1 }}>
+        {wide ? null : <FrontDoor compact={mode !== 'in'} topInset={insets.top} />}
+        <View style={{
+          flexGrow: 1, gap: 16, padding: wide ? 48 : 20, paddingTop: wide ? insets.top + 72 : 28, paddingBottom: insets.bottom + 24,
+          backgroundColor: C.bg, borderTopLeftRadius: wide ? 0 : 28, borderTopRightRadius: wide ? 0 : 28, marginTop: wide ? 0 : -24,
+          width: '100%', maxWidth: wide ? 520 : 480, alignSelf: 'center',
+        }}>
         {!gate && router.canGoBack() ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} hitSlop={12}
-            style={{ position: 'absolute', top: insets.top + 8, right: 16, padding: 6 }}>
+            style={{ position: 'absolute', top: wide ? insets.top + 16 : 14, right: 16, padding: 6, zIndex: 2 }}>
             <Ionicons name="close" size={26} color={C.ink2} />
           </Pressable>
         ) : null}
 
-        <View style={{ alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <BrandMark size={56} />
-          <Text style={{ color: C.ink, fontSize: 26, fontWeight: '700', letterSpacing: -0.4 }}>Studwise AI</Text>
-          <Text style={{ color: C.muted, fontSize: 14, textAlign: 'center' }}>Estimates, job sites and clients, all in one place.</Text>
-        </View>
-
-        <View style={{ gap: 14, marginTop: 8 }}>
-          <Text style={{ color: C.ink, fontSize: 18, fontWeight: '600' }}>{title}</Text>
+        <View style={{ gap: 14 }}>
+          <Text accessibilityRole="header" style={{ color: C.ink, fontSize: 24, fontWeight: '700', letterSpacing: -0.4 }}>{title}</Text>
           {mode === 'forgot' ? (
             <Text style={{ color: C.ink2, fontSize: 14, lineHeight: 20 }}>Enter the email you signed up with. We’ll email you a link to choose a new password.</Text>
           ) : null}
@@ -147,6 +150,7 @@ export function LoginScreen({ gate }: { gate?: boolean }) {
         <Text style={{ color: C.muted, fontSize: 12, textAlign: 'center', lineHeight: 18 }}>
           Your account keeps your work backed up, turns on Studwise’s AI, and lets clients sign online. Next you’ll review the Terms of Use and AI notice.{'\n'}{PUBLISHER.split(',')[0]}
         </Text>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
