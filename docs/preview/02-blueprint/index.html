@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studwise AI</title>
+<meta name="description" content="Studwise AI writes remodeling estimates with your own prices, gets them signed from a link, and runs the job and the money after.">
+<link rel="icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --print:#0C2A63;      /* blueprint ground */
+  --print-deep:#081D47;
+  --chalk:#DCE7FF;      /* line work on blueprint */
+  --paper:#EEF2F6;      /* drafting film */
+  --ink:#0E1A33;
+  --ink-2:#4A5873;
+  --blue:#2457F5;       /* brand blue: line work on paper */
+  --orange:#FF7A1A;     /* the approval mark, used sparingly */
+  --hair:rgba(220,231,255,.22);
+  --hair-ink:rgba(14,26,51,.16);
+  --sans:"Archivo",system-ui,sans-serif;
+  --serif:"Newsreader",Georgia,serif;
+  --wrap:min(1240px, calc(100vw - 32px));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{background:var(--print);color:var(--chalk);font-family:var(--serif);font-size:19px;line-height:1.55;overflow-x:hidden;transition:background-color .9s ease}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:4px}
+.wrap{width:var(--wrap);margin:0 auto}
+.sans{font-family:var(--sans)}
+
+/* blueprint grid */
+.grid-bg{position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--hair) 1px,transparent 1px),
+    linear-gradient(90deg,var(--hair) 1px,transparent 1px),
+    linear-gradient(rgba(220,231,255,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(220,231,255,.07) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  background-position:-1px -1px;
+  mask-image:radial-gradient(ellipse 90% 80% at 60% 45%,#000 40%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 80% at 60% 45%,#000 40%,transparent 100%)}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:color .6s,background-color .9s;background:rgba(12,42,99,.78);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;border-bottom:1px solid var(--hair);transition:border-color .6s}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--sans);font-stretch:118%;font-weight:500;font-size:17px;letter-spacing:.01em}
+.brand img{width:26px;height:26px;border-radius:6px}
+.nav ul{display:flex;gap:34px;list-style:none;font-family:var(--sans);font-size:14.5px;font-stretch:96%}
+.nav ul a{text-decoration:none;opacity:.8;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s,opacity .3s;padding-bottom:2px}
+.nav ul a:hover{opacity:1;background-size:100% 1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-family:var(--sans);font-size:15.5px;font-weight:500;font-stretch:104%;text-decoration:none;border:1px solid transparent;transition:transform .2s,background-color .25s,color .25s,border-color .25s;cursor:pointer}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn-solid{background:var(--chalk);color:var(--print)}
+.btn-solid:hover{background:#fff}
+.btn-line{border-color:currentColor;color:inherit;background:transparent}
+.nav .btn{min-height:40px;padding:0 18px;font-size:14px}
+body.on-paper .nav{color:var(--ink);background:rgba(238,242,246,.82)}
+body.on-paper .nav .wrap{border-color:var(--hair-ink)}
+body.on-paper .nav .btn-solid{background:var(--ink);color:var(--paper)}
+
+/* ============ the drawing scene (hero + how it prices) ============ */
+.scene{position:relative;height:100vh;height:100svh;min-height:640px;overflow:hidden}
+.scene .wrap{position:relative;height:100%;display:grid;grid-template-columns:44fr 56fr;align-items:center;gap:40px;padding-top:68px}
+.layers{position:relative;height:min(600px,78vh)}
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-family:var(--sans);font-weight:300;font-stretch:114%;font-size:clamp(42px,5.3vw,84px);line-height:1.0;letter-spacing:-.025em;color:#fff;max-width:11ch}
+.hero p{margin-top:28px;max-width:31ch;font-size:clamp(18px,1.45vw,21px);color:var(--chalk);opacity:.88}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.steps{display:flex;gap:0;font-family:var(--sans);font-size:13.5px;font-stretch:92%;margin-bottom:34px;color:var(--chalk)}
+.steps span{position:relative;padding:12px 26px 0 0;opacity:.45;transition:opacity .4s}
+.steps span::before{content:"";position:absolute;top:0;left:0;right:8px;height:1px;background:currentColor}
+.steps span::after{content:"";position:absolute;top:-4px;left:0;width:1px;height:9px;background:currentColor}
+.steps span.on{opacity:1}
+.layer h2{font-family:var(--sans);font-weight:300;font-stretch:112%;font-size:clamp(32px,3.4vw,52px);line-height:1.04;letter-spacing:-.02em;color:#fff;max-width:13ch}
+.quote{margin-top:26px;font-style:italic;font-size:clamp(20px,1.8vw,25px);line-height:1.45;max-width:26ch;color:var(--chalk)}
+.quote-meta{margin-top:16px;font-family:var(--sans);font-size:13.5px;font-stretch:92%;opacity:.6}
+
+/* estimate sheet: drawn, not boxed */
+.sheet{margin-top:22px;max-width:440px;font-family:var(--sans);font-stretch:94%;font-size:15px;font-variant-numeric:tabular-nums;border-top:1px solid var(--chalk);position:relative}
+.sheet .hd{display:flex;justify-content:space-between;padding:12px 0 10px;font-size:13px;opacity:.65}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--hair)}
+.row b{font-weight:450;color:#fff}
+.row .n{color:#fff}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 6px;border-top:1px solid var(--chalk)}
+.total .lab{font-size:15px}
+.total .n{font-size:34px;font-weight:300;font-stretch:110%;color:#fff;letter-spacing:-.01em}
+.priv{overflow:hidden}
+.priv .row{color:var(--chalk);opacity:.7;border-top-style:dashed}
+.priv .tag{display:block;padding:8px 0 2px;font-size:12.5px;opacity:.55}
+.signed{position:absolute;left:0;right:0;bottom:-104px;display:flex;align-items:flex-end;justify-content:space-between}
+.sig{width:230px;height:64px}
+.sig path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sig line{stroke:var(--chalk);stroke-width:1;opacity:.6}
+.sig-cap{font-size:12.5px;opacity:.6;margin-top:4px}
+.stamp{width:74px;height:74px}
+
+/* plan */
+.plan{width:100%;height:auto;max-height:78vh;overflow:visible}
+.plan .w{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:square}
+.plan .f{fill:none;stroke:var(--chalk);stroke-width:1.2}
+.plan .d{fill:none;stroke:var(--chalk);stroke-width:.9;opacity:.85}
+.plan .t{fill:var(--chalk);font-family:var(--sans);font-size:12.5px;font-stretch:90%;letter-spacing:.02em}
+.plan .tb{fill:#fff;font-family:var(--sans);font-size:15px;font-stretch:110%;font-weight:300}
+.plan .hatch{fill:url(#hatch);opacity:0}
+.plan .fl{fill:rgba(220,231,255,.06)}
+
+/* ============ showcase: drawing set ============ */
+.set{position:relative;color:var(--ink)}
+.set-pin{height:100vh;height:100svh;min-height:680px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.track{display:flex;align-items:center;padding-left:max(16px,calc((100vw - 1240px)/2));will-change:transform}
+.intro{flex:0 0 auto;width:min(420px,80vw);margin-right:40px}
+.intro h2,.cut h2,.plans h2,.close h2{font-family:var(--sans);font-weight:300;font-stretch:112%;font-size:clamp(34px,4.2vw,62px);line-height:1.02;letter-spacing:-.022em}
+.intro p{margin-top:22px;max-width:30ch;color:var(--ink-2)}
+.panel{--ph:min(62vh,580px);--pw:calc(var(--ph) * .4614);flex:0 0 auto;width:calc(var(--pw) + 560px);display:flex;justify-content:center;position:relative}
+.phone{position:relative;width:var(--pw);height:var(--ph);margin-top:34px}
+.phone .scr{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:calc(var(--pw)*.11);border:1px solid var(--ink);background:#fff}
+.phone::before{content:"";position:absolute;inset:-9px;border:1px solid var(--hair-ink);border-radius:calc(var(--pw)*.11 + 9px);pointer-events:none}
+.dim{position:absolute;left:0;right:0;top:-44px;height:20px;font-family:var(--sans);font-size:13.5px;font-stretch:96%;color:var(--blue);text-align:center}
+.dim::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:currentColor}
+.dim i{position:absolute;top:2px;width:1px;height:16px;background:currentColor}
+.dim i:first-child{left:0;transform:skewX(-35deg)} .dim i:last-of-type{right:0;transform:skewX(-35deg)}
+.dim span{position:relative;background:var(--paper);padding:0 12px;transition:background-color .9s}
+.co{position:absolute;display:flex;align-items:center;width:270px;font-family:var(--sans);font-size:14.5px;font-stretch:94%;line-height:1.35;color:var(--ink)}
+.co .k{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid var(--blue);color:var(--blue);font-size:11.5px;display:grid;place-items:center;background:var(--paper);position:relative;z-index:1}
+.co .ln{flex:0 0 44px;height:1px;background:var(--blue);transform-origin:left center}
+.co p{padding:0 10px;max-width:190px}
+.co.r{left:calc(100% - 11px);flex-direction:row}
+.co.l{right:calc(100% - 11px);flex-direction:row-reverse;text-align:right}
+.co.l .ln{transform-origin:right center}
+.co{transform:translateY(-50%)}
+.sheetno{position:absolute;right:0;bottom:-52px;font-family:var(--sans);font-size:12.5px;font-stretch:92%;color:var(--ink-2)}
+
+/* ============ section cut: privacy ============ */
+.cut{position:relative;color:var(--ink);padding:150px 0 140px}
+.cut .lead{max-width:30ch;margin-top:20px;color:var(--ink-2)}
+.cut-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:72px;border-top:1px solid var(--ink)}
+.cut-grid > div{padding:34px 48px 10px 0;font-family:var(--sans);font-stretch:94%;font-variant-numeric:tabular-nums}
+.cut-grid > div + div{padding-left:48px;padding-right:0}
+.cut-grid h3{font-weight:400;font-stretch:108%;font-size:22px;margin-bottom:22px}
+.cut-grid .row{border-top:1px solid var(--hair-ink);font-size:16px;padding:12px 0}
+.cut-grid .row b,.cut-grid .row .n{color:var(--ink)}
+.cut-grid .row.gone{color:var(--ink-2)}
+.cut-grid .row.gone .n{font-size:13.5px;color:var(--ink-2)}
+.cut-grid .total .n{color:var(--ink);font-size:30px}
+.cut-grid .total{border-color:var(--ink)}
+.cutline{position:absolute;left:50%;top:-40px;bottom:-30px;width:0;border-left:1.5px dashed var(--blue)}
+.cutline::before,.cutline::after{content:"A";position:absolute;left:-17px;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--blue);display:grid;place-items:center;font-family:var(--sans);font-size:13px;color:var(--blue);background:var(--paper);transition:background-color .9s}
+.cutline::before{top:-32px}.cutline::after{bottom:-32px}
+.cut-note{margin-top:68px;font-family:var(--sans);font-size:14px;font-stretch:94%;color:var(--ink-2);max-width:60ch}
+
+/* ============ plans: a schedule ============ */
+.plans{color:var(--ink);padding:90px 0 150px}
+.plans .lead{margin-top:20px;color:var(--ink-2);max-width:36ch}
+.sched{width:100%;margin-top:64px;border-collapse:collapse;font-family:var(--sans);font-stretch:94%}
+.sched th{text-align:left;font-weight:400;font-size:13.5px;color:var(--ink-2);padding:0 20px 14px 0;border-bottom:1px solid var(--ink)}
+.sched td{padding:30px 20px 30px 0;border-bottom:1px solid var(--hair-ink);vertical-align:top;font-size:16px;line-height:1.5}
+.sched td.pn{font-size:28px;font-weight:300;font-stretch:112%;width:18%}
+.sched td.pr{width:16%;font-variant-numeric:tabular-nums}
+.sched td.pr strong{font-size:40px;font-weight:300;font-stretch:108%;letter-spacing:-.02em}
+.sched td.pr small{font-size:14px;color:var(--ink-2)}
+.sched td.fit{width:24%;color:var(--ink-2);font-family:var(--serif);font-size:18px}
+.sched tr.pro td.pn::after{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--orange);margin-left:12px;vertical-align:middle}
+.sched ul{list-style:none}
+.sched li{padding-left:18px;position:relative}
+.sched li::before{content:"";position:absolute;left:0;top:.75em;width:9px;height:1px;background:var(--blue)}
+.plans .foot{display:flex;flex-wrap:wrap;align-items:center;gap:24px;margin-top:44px}
+.plans .foot p{font-family:var(--sans);font-size:14.5px;font-stretch:94%;color:var(--ink-2)}
+body.on-paper .plans .btn-solid,.plans .btn-solid{background:var(--ink);color:var(--paper)}
+
+/* ============ close + title block footer ============ */
+.close{position:relative;color:var(--chalk);padding:160px 0 0;overflow:hidden}
+.close h2{color:#fff;font-size:clamp(44px,7vw,112px);max-width:10ch}
+.close p{margin-top:26px;max-width:32ch;opacity:.88}
+.close .acts{margin-top:38px;display:flex;flex-wrap:wrap;gap:12px}
+.close-plan{position:absolute;right:max(16px,calc((100vw - 1240px)/2));top:120px;width:min(440px,40vw);opacity:.5}
+.tblock{position:relative;margin-top:140px;display:grid;grid-template-columns:2fr 1.4fr 1.4fr 1fr;border:1px solid var(--hair);font-family:var(--sans);font-stretch:94%;font-size:14px;margin-bottom:32px}
+.tblock > div{padding:16px 18px;border-left:1px solid var(--hair)}
+.tblock > div:first-child{border-left:0}
+.tblock small{display:block;font-size:12px;opacity:.55;margin-bottom:6px}
+.tblock a{text-decoration:none}
+.tblock a:hover{text-decoration:underline}
+
+/* ============ phone width ============ */
+@media (max-width:860px){
+  .nav ul{display:none}
+  .scene .wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;align-items:start;padding-top:76px}
+  .plan-wrap{order:-1;height:34svh;display:flex;justify-content:center}
+  .plan{height:100%;width:auto;max-width:100%}
+  .layers{height:calc(100svh - 34svh - 92px)}
+  .layer{justify-content:flex-start;padding-top:8px}
+  .hero h1{font-size:clamp(36px,10.4vw,46px)}
+  .hero p{margin-top:16px;font-size:17px}
+  .hero .acts{margin-top:22px}
+  .hero .acts .btn{width:100%}
+  .steps{margin-bottom:16px}
+  .layer h2{font-size:26px;max-width:none}
+  .sheet .hd,.priv{display:none}
+  .sheet{border-top:0}
+  .quote{font-size:19px;margin-top:14px}
+  .sheet{font-size:14px;margin-top:12px}
+  .row{padding:5px 0}
+  .total .n{font-size:26px}
+  .signed{bottom:-80px}
+  .sig{width:170px;height:48px}.stamp{width:56px;height:56px}
+  .set-pin{height:auto;min-height:0;display:block;padding:110px 0 60px}
+  .track{display:block;padding:0 16px}
+  .intro{width:auto;margin:0 0 40px}
+  .panel{--pw:min(62vw,250px);--ph:calc(var(--pw)/.4614);width:auto;flex-direction:column;align-items:center;margin-bottom:90px}
+  .co{position:static;transform:none;width:100%;max-width:340px;margin-top:14px;flex-direction:row!important;text-align:left!important}
+  .co .ln{display:none}
+  .co p{padding-left:12px}
+  .phone{margin-bottom:24px;height:auto}
+  .phone .scr{height:var(--ph)}
+  .phone .dot{display:block}
+  .sheetno{position:static;margin-top:16px}
+  .cut{padding:90px 0}
+  .cut-grid{grid-template-columns:1fr;margin-top:48px}
+  .cut-grid > div,.cut-grid > div + div{padding:28px 0 8px}
+  .cutline{display:none}
+  .cut-grid > div + div{border-top:1.5px dashed var(--blue)}
+  .sched thead{display:none}
+  .sched,.sched tbody,.sched tr,.sched td{display:block;width:auto!important}
+  .sched tr{border-bottom:1px solid var(--hair-ink);padding:26px 0}
+  .sched td{border:0;padding:4px 0}
+  .plans .foot .btn{width:100%}
+  .close{padding-top:110px}
+  .close-plan{position:relative;right:auto;top:auto;width:80%;margin:0 0 30px}
+  .close .acts .btn{width:100%}
+  .tblock{grid-template-columns:1fr 1fr;margin-top:90px}
+  .tblock > div:nth-child(3){border-left:0}
+  .tblock > div:nth-child(n+3){border-top:1px solid var(--hair)}
+}
+/* keynote dots on the phone (desktop: positioned by callouts) */
+.phone .dot{display:none;position:absolute;right:-11px;width:22px;height:22px;border-radius:50%;border:1px solid var(--blue);background:var(--paper);color:var(--blue);font-family:var(--sans);font-size:11.5px;place-items:center;transform:translateY(-50%)}
+@media (max-width:860px){.phone .dot{display:grid}}
+
+/* static fallback (reduced motion) */
+.static .layers{height:auto}
+.static .layer{position:relative;inset:auto;margin-bottom:60px}
+.static .scene{height:auto;min-height:0;padding:110px 0 120px}
+.static .scene .wrap{height:auto;align-items:start}
+.static .signed{position:relative;bottom:auto;margin-top:24px}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Studwise AI home"><img src="../icon.png" alt="">Studwise</a>
+    <ul>
+      <li><a href="#how">How it prices</a></li>
+      <li><a href="#screens">The app</a></li>
+      <li><a href="#private">Private numbers</a></li>
+      <li><a href="#plans">Plans</a></li>
+    </ul>
+    <a class="btn btn-solid" href="#plans">Start free trial</a>
+  </div>
+</header>
+
+<main id="top">
+<!-- ============ hero + how it prices: one drawing ============ -->
+<section class="scene" id="how" data-bg="print" aria-label="Price the job before you leave the driveway">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="layers">
+      <div class="layer hero" id="L0">
+        <h1>Price the job before you leave the driveway.</h1>
+        <p>Say what the job is, or snap a few photos. Studwise writes the estimate with your own prices, and your client signs it from a link.</p>
+        <div class="acts">
+          <a class="btn btn-solid" href="#plans">Start your 14-day free trial</a>
+          <a class="btn btn-line" href="#screens">See the app</a>
+        </div>
+      </div>
+
+      <div class="layer" id="L1">
+        <div class="steps" aria-hidden="true"><span class="on">1 Describe</span><span>2 Price</span><span>3 Sign</span></div>
+        <h2>Talk it through like you would with your crew.</h2>
+        <p class="quote">“Lee kitchen. Fourteen by twelve-six. New cabinets on two walls, quartz tops, island stays. Tile the walls behind the counters.”</p>
+        <p class="quote-meta">Spoken in the driveway, 40 seconds</p>
+      </div>
+
+      <div class="layer" id="L2">
+        <div class="steps" aria-hidden="true"><span>1 Describe</span><span class="on" id="s2">2 Price</span><span id="s3">3 Sign</span></div>
+        <h2 id="L2h">Your prices. Your markup.</h2>
+        <div class="sheet" id="sheet">
+          <div class="hd"><span>Lee kitchen remodel</span><span>3307 Linden Ave S, Tacoma</span></div>
+          <div class="row li"><b>Site protection &amp; cleanup</b><span class="n">$1,268</span></div>
+          <div class="row li"><b>Demolition &amp; haul-off</b><span class="n">$1,742</span></div>
+          <div class="row li"><b>Cabinets, supply &amp; install</b><span class="n">$5,310</span></div>
+          <div class="row li"><b>Quartz countertops</b><span class="n">$2,964</span></div>
+          <div class="row li"><b>Tile walls, 45 SF</b><span class="n">$1,958</span></div>
+          <div class="row li"><b>Plumbing &amp; electrical</b><span class="n">$2,185</span></div>
+          <div class="total"><span class="lab">Client price</span><span class="n" id="tot">$15,427</span></div>
+          <div class="priv" id="priv">
+            <span class="tag">Only you see these</span>
+            <div class="row"><span>Your cost</span><span>$12,855</span></div>
+            <div class="row"><span>Markup 20%</span><span>$2,572</span></div>
+          </div>
+          <div class="signed" id="signed">
+            <div>
+              <svg class="sig" viewBox="0 0 230 64" aria-hidden="true"><path id="sigp" d="M6 46c10-22 18-34 22-30s-8 30-4 32 14-26 20-24-2 20 4 20 10-14 16-14 2 12 8 12 12-18 20-18-6 18 2 18 18-22 26-24 2 22 10 20 22-18 34-16 24 8 54 2"/><line x1="0" y1="58" x2="230" y2="58"/></svg>
+              <div class="sig-cap">Signed by J. Lee from the quote link</div>
+            </div>
+            <svg class="stamp" id="stamp" viewBox="0 0 74 74" aria-label="Quote signed"><circle cx="37" cy="37" r="34" fill="none" stroke="#FF7A1A" stroke-width="1.5"/><circle cx="37" cy="37" r="27" fill="#FF7A1A"/><path d="M25 38l8 8 16-18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plan-wrap">
+      <svg class="plan" id="plan" viewBox="0 0 640 480" role="img" aria-label="Floor plan of the Lee kitchen, 14 feet by 12 feet 6 inches, with cabinets on two walls, an island, and tiled walls behind the counters">
+        <defs>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#DCE7FF" stroke-width="1.2"/></pattern>
+        </defs>
+        <rect class="fl" id="floor" x="84" y="70" width="392" height="350" opacity="0"/>
+        <!-- walls -->
+        <path class="w draw" data-k="demo" d="M300 426 H78 V64 H482 V426 H370"/>
+        <path class="w draw" data-k="demo" d="M300 420 H84 V70 H180 M300 70 H476 V420 H370"/>
+        <path class="w draw" d="M300 420 V426 M370 420 V426 M180 64 V70 M300 64 V70"/>
+        <path class="f draw" d="M180 67 H300"/>
+        <path class="f draw" d="M370 420 V352 M370 352 A68 68 0 0 0 302 420"/>
+        <!-- tile -->
+        <rect class="hatch" id="tileN" x="140" y="70" width="280" height="9"/>
+        <rect class="hatch" id="tileE" x="467" y="126" width="9" height="204"/>
+        <!-- counters + cabinets -->
+        <path class="f draw" data-k="cab" d="M140 126 H420 V330 H476"/>
+        <path class="f draw" data-k="cab" d="M200 210 H340 V294 H200 Z"/>
+        <path class="f draw" data-k="cab" d="M86 72 H140 V130 H86 Z M86 72 L140 130 M140 72 L86 130"/>
+        <path class="f draw" data-k="top" d="M140 120 H414 V330"/>
+        <!-- sink + range -->
+        <path class="f draw" data-k="mep" d="M214 80 H270 V118 H214 Z M220 86 H264 V112 H220 Z"/>
+        <path class="f draw" data-k="mep" d="M428 180 H468 V236 H428 Z"/>
+        <g class="f draw-c" data-k="mep"><circle class="f draw" cx="440" cy="194" r="7"/><circle class="f draw" cx="456" cy="194" r="7"/><circle class="f draw" cx="440" cy="222" r="7"/><circle class="f draw" cx="456" cy="222" r="7"/></g>
+        <!-- dimensions -->
+        <g class="dimg">
+          <path class="d draw" d="M78 58 V22 M482 58 V22 M70 34 H490 M73 39 L83 29 M477 39 L487 29"/>
+          <text class="t lbl" x="280" y="26" text-anchor="middle">14'-0"</text>
+          <path class="d draw" d="M72 64 H28 M72 426 H28 M40 56 V434 M35 69 L45 59 M35 431 L45 421"/>
+          <text class="t lbl" x="0" y="0" text-anchor="middle" transform="translate(32 245) rotate(-90)">12'-6"</text>
+          <path class="d draw" d="M200 302 V316 M340 302 V316 M194 310 H346"/>
+          <text class="t lbl" x="270" y="330" text-anchor="middle">Island 5'-0"</text>
+          <path class="d draw" d="M476 160 L520 132 H632"/>
+          <text class="t lbl" x="524" y="124">Tile walls</text>
+          <text class="t lbl" x="524" y="150">45 SF</text>
+        </g>
+        <text class="tb lbl" x="270" y="376" text-anchor="middle">Kitchen</text>
+        <g class="lbl" transform="translate(560 410)"><circle class="d" r="16"/><path class="d" d="M0 -22 V22"/><path d="M0 -16 L6 2 L0 -3 L-6 2 Z" fill="#DCE7FF"/><text class="t" y="-28" text-anchor="middle">N</text></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ the app, as a drawing set ============ -->
+<section class="set" id="screens" data-bg="paper">
+  <div class="set-pin">
+    <div class="track" id="track">
+      <div class="intro">
+        <h2>From the driveway to the last receipt.</h2>
+        <p>Seven screens from the real app, marked up the way you would mark a plan.</p>
+      </div>
+
+      <div class="panel"><div class="phone">
+        <div class="dim"><i></i><i></i><span>Describe</span></div>
+        <img class="scr" src="../2-new-estimate.webp" alt="New estimate screen: describe the job, size in square feet, client and address" loading="eager">
+        <div class="co l" style="top:39%"><span class="k">1</span><span class="ln"></span><p>Square feet is the one number it never guesses.</p></div>
+        <div class="co r" style="top:87%"><span class="k">2</span><span class="ln"></span><p>Say the job out loud or type it.</p></div>
+        <span class="sheetno">Sheet 1 of 7</span>
+      </div></div>
+
+      <div class="panel"><div class="phone">
+        <div class="dim"><i></i><i></i><span>Price</span></div>
+        <img class="scr" src="../3-price-details.webp" alt="Price details: client price $15,427, labor, materials, markup 20%" loading="eager">
+        <div class="co r" style="top:22%"><span class="k">1</span><span class="ln"></span><p>Client price, worked out from your own unit prices.</p></div>
+        <div class="co l" style="top:41%"><span class="k">2</span><span class="ln"></span><p>Markup you set, with your own minimum.</p></div>
+        <div class="co r" style="top:56%"><span class="k">3</span><span class="ln"></span><p>Checked against your price per square foot.</p></div>
+        <span class="sheetno">Sheet 2 of 7</span>
+      </div></div>
+
+      <div class="panel"><div class="phone">
+        <div class="dim"><i></i><i></i><span>Quote</span></div>
+        <img class="scr" src="../4-client-quote.webp" alt="Client quote screen with language choice, line items and send button" loading="eager">
+        <div class="co l" style="top:18%"><span class="k">1</span><span class="ln"></span><p>Written in your client’s language.</p></div>
+        <div class="co r" style="top:68%"><span class="k">2</span><span class="ln"></span><p>Tap any line to change its words or price.</p></div>
+        <div class="co l" style="top:95%"><span class="k">3</span><span class="ln"></span><p>Sent as a link, signed on their phone.</p></div>
+        <span class="sheetno">Sheet 3 of 7</span>
+      </div></div>
+
+      <div class="panel"><div class="phone">
+        <div class="dim"><i></i><i></i><span>Run the job</span></div>
+        <img class="scr" src="../5-job-money.webp" alt="Job money screen: client pays, paid so far, planned profit, job code for receipts" loading="eager">
+        <div class="co l" style="top:17%"><span class="k">1</span><span class="ln"></span><p>Estimate, sent, signed, finished.</p></div>
+        <div class="co r" style="top:40%"><span class="k">2</span><span class="ln"></span><p>Planned profit. Only you see it.</p></div>
+        <div class="co l" style="top:73%"><span class="k">3</span><span class="ln"></span><p>A job code files every receipt to this job.</p></div>
+        <span class="sheetno">Sheet 4 of 7</span>
+      </div></div>
+
+      <div class="panel"><div class="phone">
+        <div class="dim"><i></i><i></i><span>Know what you made</span></div>
+        <img class="scr" src="../6-money-sheet.webp" alt="Money sheet: revenue, cost and profit per job" loading="eager">
+        <div class="co r" style="top:30%"><span class="k">1</span><span class="ln"></span><p>Revenue, cost and profit across every job.</p></div>
+        <div class="co l" style="top:57%"><span class="k">2</span><span class="ln"></span><p>One row per job, from receipts and crew days.</p></div>
+        <span class="sheetno">Sheet 5 of 7</span>
+      </div></div>
+
+      <div class="panel"><div class="phone">
+        <div class="dim"><i></i><i></i><span>Schedule</span></div>
+        <img class="scr" src="../7-schedule.webp" alt="Schedule: crew days, site visits and inspections" loading="eager">
+        <div class="co l" style="top:30%"><span class="k">1</span><span class="ln"></span><p>Crew days, site visits and inspections.</p></div>
+        <div class="co r" style="top:80%"><span class="k">2</span><span class="ln"></span><p>Reminders ring on your phone.</p></div>
+        <span class="sheetno">Sheet 6 of 7</span>
+      </div></div>
+
+      <div class="panel"><div class="phone">
+        <div class="dim"><i></i><i></i><span>Home</span></div>
+        <img class="scr" src="../1-home.webp" alt="Home screen: money to collect, what needs you today, recent jobs" loading="eager">
+        <div class="co r" style="top:21%"><span class="k">1</span><span class="ln"></span><p>What you’re owed, first thing in the morning.</p></div>
+        <div class="co l" style="top:50%"><span class="k">2</span><span class="ln"></span><p>Receipts, crew check-ins and money warnings in one list.</p></div>
+        <div class="co r" style="top:88%"><span class="k">3</span><span class="ln"></span><p>Ask about any job.</p></div>
+        <span class="sheetno">Sheet 7 of 7</span>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ section cut ============ -->
+<section class="cut" id="private" data-bg="paper">
+  <div class="wrap">
+    <h2>Your cost and markup never reach your client.</h2>
+    <p class="lead">Same job, cut down the middle. Your side carries every number. Theirs carries the price and a place to sign.</p>
+    <div class="cut-grid">
+      <span class="cutline" aria-hidden="true"></span>
+      <div>
+        <h3>What you see</h3>
+        <div class="row"><b>Labor</b><span class="n">$8,220</span></div>
+        <div class="row"><b>Materials</b><span class="n">$4,635</span></div>
+        <div class="row"><b>Markup 20%</b><span class="n">$2,572</span></div>
+        <div class="row"><b>Planned profit</b><span class="n">$2,572</span></div>
+        <div class="total"><span class="lab">Client price</span><span class="n">$15,427</span></div>
+      </div>
+      <div>
+        <h3>What Mrs. Lee sees</h3>
+        <div class="row"><b>Cabinets, supply &amp; install</b><span class="n">$5,310</span></div>
+        <div class="row gone"><span>Labor and materials</span><span class="n">Not shown</span></div>
+        <div class="row gone"><span>Markup</span><span class="n">Not shown</span></div>
+        <div class="row"><b>Tile walls, 45 SF</b><span class="n">$1,958</span></div>
+        <div class="total"><span class="lab">Total</span><span class="n">$15,427</span></div>
+      </div>
+    </div>
+    <p class="cut-note">The same rule holds on crew work orders: your crew gets the work in their own language, never the money.</p>
+  </div>
+</section>
+
+<!-- ============ plans as a schedule ============ -->
+<section class="plans" id="plans" data-bg="paper">
+  <div class="wrap">
+    <h2>Three plans, one price book.</h2>
+    <p class="lead">Every plan starts with 14 days free. Cancel any time before it ends.</p>
+    <table class="sched">
+      <thead><tr><th scope="col">Plan</th><th scope="col">Per month</th><th scope="col">Made for</th><th scope="col">Includes</th></tr></thead>
+      <tbody>
+        <tr><td class="pn">Starter</td><td class="pr"><strong>$19</strong> <small>a month</small></td><td class="fit">One contractor writing estimates</td>
+          <td><ul><li>Estimates from voice, text or photos</li><li>Your own price book and markup</li><li>Quotes signed from a link</li></ul></td></tr>
+        <tr class="pro"><td class="pn">Pro</td><td class="pr"><strong>$39</strong> <small>a month</small></td><td class="fit">A busy remodeler running jobs</td>
+          <td><ul><li>Everything in Starter</li><li>Contracts, invoices and change orders</li><li>Receipts filed to the job, one money sheet</li></ul></td></tr>
+        <tr><td class="pn">Team</td><td class="pr"><strong>$79</strong> <small>a month</small></td><td class="fit">A contractor with a crew</td>
+          <td><ul><li>Everything in Pro</li><li>Crew work orders in each worker’s language</li><li>Shared schedule and photos by area</li></ul></td></tr>
+      </tbody>
+    </table>
+    <div class="foot">
+      <a class="btn btn-solid" href="#close">Start your 14-day free trial</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ close ============ -->
+<section class="close" id="close" data-bg="print">
+  <div class="grid-bg"></div>
+  <div class="wrap" style="position:relative">
+    <svg class="close-plan" viewBox="0 0 400 300" aria-hidden="true">
+      <path d="M20 280 V20 H380 V280 H230 M170 280 H20" fill="none" stroke="#DCE7FF" stroke-width="1.5"/>
+      <path d="M60 20 V60 H300 V200 H380" fill="none" stroke="#DCE7FF" stroke-width="1"/>
+      <circle cx="380" cy="280" r="0"/>
+      <path d="M150 300 l20 -20 M230 300 l20 -20" stroke="#DCE7FF"/>
+      <circle cx="320" cy="250" r="26" fill="none" stroke="#FF7A1A" stroke-width="1.5"/>
+      <path d="M309 251l7 7 14-15" fill="none" stroke="#FF7A1A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2>Know what you made.</h2>
+    <p>Every job ends with one number you trust: what came in, what went out, and what stayed with you.</p>
+    <div class="acts">
+      <a class="btn btn-solid" href="#plans">Start your 14-day free trial</a>
+      <a class="btn btn-line" href="#how">Watch it price a kitchen</a>
+    </div>
+    <footer class="tblock">
+      <div><small>Project</small>Studwise AI, estimating and job app for remodelers</div>
+      <div><small>Drawn by</small>YM LLC, licensed general contractor</div>
+      <div><small>Location</small>Seattle–Tacoma, WA</div>
+      <div><small>Sheet</small><a href="https://studwise.ai">studwise.ai</a></div>
+    </footer>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const body = document.body;
+
+  // background follows the section in view
+  function setBg(kind){ body.style.backgroundColor = kind==='paper' ? '#EEF2F6' : '#0C2A63'; body.classList.toggle('on-paper', kind==='paper'); }
+
+  if (reduce || !window.gsap) {
+    document.documentElement.classList.add('static');
+    const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) setBg(e.target.dataset.bg); }),{rootMargin:'-45% 0px -50% 0px'});
+    $$('[data-bg]').forEach(s=>io.observe(s));
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+
+  // smooth scroll
+  if (window.Lenis) {
+    const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+    $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href')); if(t){e.preventDefault(); lenis.scrollTo(t,{offset:0});}}));
+  }
+
+
+  // prepare stroke drawing
+  const prep = el => { const L = el.getTotalLength ? el.getTotalLength() : 600; el.style.strokeDasharray = L; el.style.strokeDashoffset = L; return el; };
+  const walls = $$('#plan .w.draw, #plan > path.f.draw').map(prep);
+  const fixtures = $$('#plan [data-k].draw, #plan g[data-k] circle').map(prep);
+  const dims = $$('#plan .dimg .draw').map(prep);
+  prep($('#sigp'));
+
+  gsap.set(['#L1','#L2'], { autoAlpha:0, y:30 });
+  gsap.set('.lbl', { opacity:0 });
+  gsap.set('.li', { opacity:0, y:10 });
+  gsap.set('#stamp', { scale:0, transformOrigin:'50% 50%' });
+  gsap.set('.sig-cap', { opacity:0 });
+  gsap.set('#tot', { opacity:0 });
+  gsap.set('#priv', { opacity:0 });
+
+  // page-load: the walls draw themselves
+  const intro = gsap.timeline({ defaults:{ ease:'power2.inOut' } });
+  intro.from('.hero h1', { y:24, opacity:0, duration:1.1, ease:'power3.out' }, 0.1)
+       .from('.hero p, .hero .acts', { y:16, opacity:0, duration:.9, stagger:.12, ease:'power3.out' }, .35)
+       .to(walls, { strokeDashoffset:0, duration:1.8, stagger:.12 }, .2)
+       .to(fixtures, { strokeDashoffset:0, duration:1.2, stagger:.05 }, 1.1)
+       .to('#floor', { opacity:1, duration:1 }, 1.6)
+       .to('.tb', { opacity:1, duration:.8 }, 2)
+       .to('.lbl[transform^="translate(560"]', { opacity:1, duration:.8 }, 2.1);
+
+  // scroll: the plan turns into a priced, signed estimate
+  const money = { v:0 };
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+  const prices = [1268,1742,5310,2964,1958,2185];
+  const keys = ['floor','demo','cab','top','tile','mep'];
+  const lite = '#FF9A52';
+  const tl = gsap.timeline({ defaults:{ ease:'none' },
+    scrollTrigger:{ trigger:'.scene', start:'top top', end:'+=3600', pin:true, scrub:1, anticipatePin:1 } });
+
+  tl.to('#L0', { autoAlpha:0, y:-40, duration:.6 }, 0)
+    .to('#L1', { autoAlpha:1, y:0, duration:.6 }, .45)
+    .to(dims, { strokeDashoffset:0, duration:1, stagger:.08 }, .5)
+    .to('.dimg .lbl', { opacity:1, duration:.4, stagger:.1 }, 1.1)
+    .to('.hatch', { opacity:.9, duration:.5 }, 1.4)
+    .to('#L1', { autoAlpha:0, y:-30, duration:.5 }, 2.3)
+    .to('#L2', { autoAlpha:1, y:0, duration:.5 }, 2.6)
+    .to('#tot', { opacity:1, duration:.3 }, 2.9);
+
+  let t = 3.0, run = 0;
+  $$('.li').forEach((row,i)=>{
+    const k = keys[i];
+    let targets = k==='floor' ? ['#floor'] : k==='tile' ? ['.hatch'] : $$(`#plan [data-k="${k}"]`);
+    const from = run; run += prices[i];
+    tl.to(row, { opacity:1, y:0, duration:.35 }, t);
+    tl.to(money, { v:run, duration:.45, onUpdate:()=>{ $('#tot').textContent = fmt(money.v); } }, t);
+    if (k==='floor') tl.to('#floor', { fill:'rgba(255,154,82,.16)', duration:.25 }, t).to('#floor', { fill:'rgba(220,231,255,.06)', duration:.3 }, t+.45);
+    else if (k==='tile') tl.to('.hatch', { opacity:1, filter:'drop-shadow(0 0 3px #FF9A52)', duration:.25 }, t).to('.hatch', { filter:'none', duration:.3 }, t+.45);
+    else tl.to(targets, { stroke:lite, duration:.25 }, t).to(targets, { stroke: k==='demo' ? '#ffffff' : '#DCE7FF', duration:.3 }, t+.45);
+    t += .5;
+  });
+  tl.to('#priv', { opacity:1, duration:.4 }, t)
+    // step 3: the client view, signed
+    .add(()=>{}, t + .6)
+    .to('#s2', { opacity:.45, duration:.2 }, t + .7)
+    .to('#s3', { opacity:1, duration:.2 }, t + .7)
+    .to('#L2h', { opacity:0, duration:.25 }, t + .7)
+    .to('#L2h', { opacity:1, duration:.25 }, t + .95)
+    .to('#priv', { height:0, opacity:0, duration:.5 }, t + .8)
+    .to('#sigp', { strokeDashoffset:0, duration:.9 }, t + 1.1)
+    .to('.sig-cap', { opacity:.6, duration:.3 }, t + 1.7)
+    .to('#stamp', { scale:1, duration:.4, ease:'back.out(2)' }, t + 1.8)
+    .to({}, { duration:.6 });
+
+  // swap heading text for step 3 at the right moment, in both directions
+  const h = $('#L2h');
+  const cut = (t + .95) / tl.duration();
+  tl.eventCallback('onUpdate', () => {
+    const want = tl.progress() > cut ? 'Signed from a link.' : 'Your prices. Your markup.';
+    if (h.textContent !== want) h.textContent = want;
+  });
+
+  // drawing set: horizontal pan on wide screens
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 861px)', () => {
+    const track = $('#track');
+    const dist = () => track.scrollWidth - innerWidth + Math.max(16,(innerWidth-1240)/2);
+    $$('.co .ln').forEach(l => gsap.set(l, { scaleX:0 }));
+    $$('.co p').forEach(p => gsap.set(p, { opacity:0 }));
+    const pan = gsap.to(track, { x:()=>-dist(), ease:'none',
+      scrollTrigger:{ trigger:'.set', start:'top top', end:()=>'+=' + dist(), pin:true, scrub:1, invalidateOnRefresh:true, anticipatePin:1 } });
+    $$('.panel').forEach(panel => {
+      const lines = panel.querySelectorAll('.co .ln'), texts = panel.querySelectorAll('.co p');
+      gsap.timeline({ scrollTrigger:{ trigger:panel, containerAnimation:pan, start:'left 78%', end:'left 38%', scrub:true } })
+        .from(panel.querySelector('.dim'), { scaleX:0, duration:.5 }, 0)
+        .to(lines, { scaleX:1, duration:.5, stagger:.15 }, .2)
+        .to(texts, { opacity:1, duration:.4, stagger:.15 }, .45);
+    });
+  });
+
+  // created after the pins so their positions include pin spacing
+  $$('[data-bg]').forEach(s => ScrollTrigger.create({ trigger: s.parentElement.classList.contains('pin-spacer') ? s.parentElement : s, start:'top 55%', end:'bottom 55%', onToggle:self=>{ if(self.isActive) setBg(s.dataset.bg); } }));
+  ScrollTrigger.refresh();
+
+  // section cut: the cut line draws down
+  gsap.from('.cutline', { scaleY:0, transformOrigin:'50% 0', ease:'none', scrollTrigger:{ trigger:'.cut-grid', start:'top 80%', end:'top 35%', scrub:true } });
+})();
+</script>
+</body>
+</html>

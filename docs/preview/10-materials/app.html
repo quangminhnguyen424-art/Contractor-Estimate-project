@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studwise app screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --concrete:#CBC7C0; --plaster:#ECE8E1; --oak:#C7A273; --steel:#A7ACB0; --graphite:#2A2C2E; --copper:#A8643A; --verdigris:#3E6E63;
+  --ink:#24262A; --ink-soft:#5A5D62; --signal:#FF8A3D; --brand:#2457F5;
+  --tx-noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter x='0' y='0' width='1' height='1' id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --tx-concrete:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB' id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.22 0 0 0 .69 .22 0 0 0 .675 .22 0 0 0 .645 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  --tx-oak:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='320'%3E%3Cfilter x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB' id='o'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0035 .16' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.36 0 0 0 .62 .32 0 0 0 .5 .26 0 0 0 .35 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23o)'/%3E%3C/svg%3E");
+  --tx-steel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB' id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0015 .85' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.22 0 0 0 .55 .22 0 0 0 .575 .22 0 0 0 .6 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  --tx-darksteel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB' id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0015 .85' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.1 0 0 0 .13 .1 0 0 0 .14 .1 0 0 0 .15 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  --tx-plaster:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cfilter x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB' id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.12 0 0 0 .87 .12 0 0 0 .855 .12 0 0 0 .825 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  --tx-patina:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB' id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='6' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .55 0 0 0 0 .49 2.2 0 0 0 -1.0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
+  --tx-wool:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB' id='w'%3E%3CfeTurbulence type='turbulence' baseFrequency='.05 .3' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.32 0 0 0 .7 .3 0 0 0 .58 .24 0 0 0 .42 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:64px 48px;
+  background:radial-gradient(60% 50% at 50% 45%,rgba(255,255,255,.25),transparent),var(--concrete) var(--tx-concrete);background-size:420px 420px;font-family:'Archivo',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.row{display:flex;gap:48px;align-items:flex-start}
+.device{width:410px;padding:10px;border-radius:64px;background:var(--steel) var(--tx-steel);background-size:600px 300px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,0,0,.3),0 50px 80px -40px rgba(40,30,20,.7),0 18px 30px -18px rgba(40,30,20,.5)}
+.screen{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;background:var(--plaster) var(--tx-plaster);background-size:500px 500px}
+.status{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 40px;font-size:16px;font-weight:600;z-index:5}
+.status .island{position:absolute;left:50%;top:11px;width:122px;height:35px;border-radius:20px;background:#0E0F10;transform:translateX(-50%)}
+.status .bars{display:flex;gap:6px;align-items:center}
+.status .bars i{display:block;width:17px;height:11px;border-radius:3px;border:1.5px solid currentColor;position:relative}
+.status .bars i::after{content:"";position:absolute;inset:1.5px 4px 1.5px 1.5px;background:currentColor;border-radius:1px}
+.status .bars svg{width:17px;height:12px}
+.x{font-stretch:125%;letter-spacing:-.03em}
+.serif{font-family:'Newsreader',Georgia,serif;font-style:italic}
+
+/* ---------- 1. welcome ---------- */
+.welcome{background:radial-gradient(120% 70% at 50% 30%,#F2EEE7 0%,#E3D8C8 55%,#CDB797 100%)}
+.disc{position:absolute;border-radius:50%;box-shadow:inset 0 2px 3px rgba(255,255,255,.55),inset 0 -6px 12px rgba(0,0,0,.22),0 18px 26px -14px rgba(60,40,20,.55)}
+.disc::after{content:"";position:absolute;inset:8% 22% 55% 14%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55),transparent);filter:blur(2px)}
+.d-concrete{background:var(--concrete) var(--tx-concrete);background-size:300px}
+.d-oak{background:var(--oak) var(--tx-oak);background-size:400px 180px}
+.d-steel{background:var(--steel) var(--tx-steel);background-size:400px 200px}
+.d-dark{background:var(--graphite) var(--tx-darksteel);background-size:400px 200px}
+.d-patina{background:var(--tx-patina),linear-gradient(135deg,#B8703F,#8C4E2C);background-size:300px,100%}
+.d-wool{background:#C49A6A var(--tx-wool);background-size:200px}
+.d-plaster{background:var(--plaster) var(--tx-plaster);background-size:300px}
+.d-tile{background:#F1EEE8;background-image:linear-gradient(#C9C3B8 2px,transparent 2px),linear-gradient(90deg,#C9C3B8 2px,transparent 2px);background-size:26px 13px}
+.curve{position:absolute;left:0;right:0;top:350px;width:390px;height:240px}
+.curve text{font-family:'Archivo',sans-serif;font-stretch:125%;font-weight:650;font-size:44px;letter-spacing:-1.6px;fill:var(--ink)}
+.plate{position:absolute;left:50%;top:300px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 18px 10px 10px;border-radius:14px;
+  background:var(--steel) var(--tx-steel);background-size:600px 300px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 2px rgba(0,0,0,.25),0 10px 18px -10px rgba(40,30,20,.6);font-weight:650;font-stretch:118%;font-size:17px;white-space:nowrap}
+.plate img{width:30px;height:30px;border-radius:8px}
+.welcome .lede{position:absolute;left:36px;right:36px;top:560px;text-align:center;font-size:16px;line-height:1.5;color:var(--ink-soft)}
+.pill{display:flex;align-items:center;justify-content:center;height:58px;border-radius:999px;font-weight:600;font-stretch:112%;font-size:17px;color:#F3F0EA;
+  background:var(--graphite) var(--tx-darksteel);background-size:600px 300px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 24px -14px rgba(20,20,22,.7)}
+.welcome .pill{position:absolute;left:28px;right:28px;bottom:84px}
+.welcome .alt{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:15px;color:var(--ink-soft)}
+.welcome .alt b{color:var(--ink);font-weight:600;border-bottom:1px solid currentColor}
+
+/* ---------- 2. home ---------- */
+.home{background:#D9D5CE var(--tx-concrete);background-size:420px 420px}
+.pad{position:absolute;left:0;right:0;top:54px;bottom:0;padding:12px 20px 120px;overflow:hidden}
+.hello{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 4px 0}
+.hello h1{font-size:30px;font-weight:620;line-height:1.05}
+.hello p{margin-top:6px;font-size:14px;color:var(--ink-soft)}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:15px;color:var(--ink);background:var(--oak) var(--tx-oak);background-size:300px 140px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 10px -4px rgba(0,0,0,.4)}
+.money{margin-top:18px;border-radius:26px;padding:22px 22px 20px;color:#ECE8E1;background:var(--graphite) var(--tx-darksteel);background-size:600px 300px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 34px -22px rgba(20,20,22,.8);position:relative;overflow:hidden}
+.money::before{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:var(--tx-patina),linear-gradient(135deg,#B8703F,#7E4526);background-size:300px,100%;opacity:.9;box-shadow:inset 0 -8px 16px rgba(0,0,0,.35)}
+.money small{position:relative;font-size:14px;color:#B9BBBD}
+.money .big{position:relative;font-size:54px;font-weight:600;line-height:1;margin-top:10px;font-variant-numeric:tabular-nums}
+.money .sub{position:relative;margin-top:10px;font-size:14px;color:#C9CACB}
+.money .go{position:relative;margin-top:16px;display:inline-flex;height:38px;align-items:center;padding:0 16px;border-radius:999px;background:var(--plaster);color:var(--ink);font-weight:600;font-size:14px;font-stretch:110%}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stat{border-radius:20px;padding:14px 16px;background:var(--plaster) var(--tx-plaster);background-size:500px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 18px -14px rgba(40,30,20,.5)}
+.stat small{font-size:13px;color:var(--ink-soft)}
+.stat b{display:block;font-size:26px;font-weight:600;font-stretch:125%;margin-top:2px}
+h2.sh{font-size:15px;font-weight:600;margin:20px 4px 8px;display:flex;justify-content:space-between}
+h2.sh span{font-weight:500;color:var(--ink-soft)}
+.list{border-radius:22px;background:var(--plaster) var(--tx-plaster);background-size:500px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 18px -14px rgba(40,30,20,.5);overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:13px 14px;font-size:14.5px;line-height:1.3}
+.li + .li{border-top:1px solid rgba(36,38,42,.08)}
+.li .sw{flex:0 0 30px;height:30px;border-radius:50%;box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 3px 6px -3px rgba(0,0,0,.45)}
+.li .t{flex:1}
+.li .a{font-weight:600;font-size:14px;color:var(--ink);font-stretch:110%;padding:7px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.2px rgba(36,38,42,.35)}
+.sched .li .time{flex:0 0 52px;font-weight:600;font-stretch:115%;font-size:14px;font-variant-numeric:tabular-nums}
+.sched .li .t small{display:block;color:var(--ink-soft);font-size:13px;margin-top:2px}
+.sched .li .bar{width:4px;align-self:stretch;border-radius:2px}
+.dock{position:absolute;left:20px;right:20px;bottom:26px;height:70px;border-radius:999px;display:flex;align-items:center;justify-content:space-around;padding:0 10px;z-index:6;
+  background:rgba(42,44,46,.92) var(--tx-darksteel);background-size:600px 300px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 30px -14px rgba(20,20,22,.7);color:#AEB0B2}
+.dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dock .on{color:#F3F0EA}
+.dock .plus{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--signal);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 14px -6px rgba(255,138,61,.7)}
+.dock .plus svg{stroke-width:2.4}
+.fade{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,rgba(217,213,206,.95) 60%);z-index:4;pointer-events:none}
+
+/* ---------- 3. job ---------- */
+.job{background:var(--plaster) var(--tx-plaster);background-size:500px}
+.hero{position:absolute;left:0;right:0;top:0;height:330px;overflow:hidden;
+  background-color:#EEEAE3;
+  background-image:
+    linear-gradient(180deg,rgba(20,18,16,.3),rgba(20,18,16,0) 26%,rgba(20,18,16,.12) 40%,rgba(20,18,16,.7) 82%),
+    radial-gradient(80% 60% at 70% 20%,rgba(255,250,240,.6),transparent 70%),
+    linear-gradient(#BDB6AA 1.5px,transparent 1.5px),
+    linear-gradient(90deg,#BDB6AA 1.5px,transparent 1.5px),
+    linear-gradient(90deg,#BDB6AA 1.5px,transparent 1.5px),
+    linear-gradient(180deg,#F4F1EB,#DCD6CC);
+  background-size:100% 100%,100% 100%,100% 30px,60px 60px,60px 60px,100% 100%;
+  background-position:0 0,0 0,0 0,0 0,30px 30px,0 0}
+.hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 30px,transparent 30px 60px);}
+.counter{position:absolute;left:0;right:0;bottom:0;height:62px;background:var(--oak) var(--tx-oak);background-size:500px 230px;box-shadow:0 -4px 10px rgba(0,0,0,.25)}
+.counter::before{content:"";position:absolute;left:0;right:0;top:-10px;height:12px;background:linear-gradient(#5E6164,#2E3032);}
+.hero .top{position:absolute;top:58px;left:20px;right:20px;display:flex;justify-content:space-between;z-index:3}
+.round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(236,232,225,.88);backdrop-filter:blur(8px);box-shadow:0 4px 10px -4px rgba(0,0,0,.35)}
+.round svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero .title{position:absolute;left:24px;right:24px;bottom:84px;color:#FAF7F2;z-index:3;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.hero .title h1{font-size:34px;font-weight:620;line-height:1.02}
+.hero .title p{margin-top:8px;font-size:14.5px;opacity:.9}
+.sheet{position:absolute;left:0;right:0;top:300px;bottom:0;border-radius:30px 30px 0 0;padding:22px 20px 0;background:var(--plaster) var(--tx-plaster);background-size:500px;box-shadow:0 -10px 24px -12px rgba(0,0,0,.35)}
+.stages{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-soft)}
+.stages span{display:flex;align-items:center;gap:6px}
+.stages i{display:block;width:9px;height:9px;border-radius:50%;background:rgba(36,38,42,.2)}
+.stages .done i{background:var(--verdigris)}
+.stages .now{color:var(--ink);font-weight:600}
+.stages .now i{background:var(--signal);box-shadow:0 0 0 4px rgba(255,138,61,.22)}
+.stages hr{flex:1;border:0;height:1px;background:rgba(36,38,42,.18)}
+.price{display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px}
+.price small{font-size:13px;color:var(--ink-soft)}
+.price b{display:block;font-size:46px;font-weight:600;line-height:1;margin-top:4px}
+.signedtag{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;padding:8px 12px;border-radius:999px;background:rgba(62,110,99,.12);color:var(--verdigris)}
+.signedtag svg{width:16px;height:16px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;border-radius:20px;overflow:hidden;color:#ECE8E1;background:var(--graphite) var(--tx-darksteel);background-size:600px 300px;box-shadow:0 14px 22px -16px rgba(20,20,22,.8)}
+.trio div{padding:14px 14px 13px}
+.trio div + div{border-left:1px solid rgba(255,255,255,.08)}
+.trio small{font-size:12.5px;color:#AEB0B2}
+.trio b{display:block;font-size:21px;font-weight:600;font-stretch:122%;margin-top:3px;letter-spacing:-.02em}
+.private{margin-top:9px;font-size:13px;color:var(--ink-soft);display:flex;gap:6px;align-items:center}
+.private svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.areas{display:flex;gap:10px;margin-top:10px}
+.area{flex:1}
+.area .ph{height:92px;border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 14px -10px rgba(40,30,20,.6);position:relative}
+.area .ph em{position:absolute;right:8px;bottom:8px;font-style:normal;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(236,232,225,.9)}
+.area p{font-size:13.5px;margin-top:6px;font-weight:500}
+.ph.tile{background-color:#EEEAE3;background-image:linear-gradient(#BDB6AA 1.5px,transparent 1.5px),linear-gradient(90deg,#BDB6AA 1.5px,transparent 1.5px);background-size:100% 14px,28px 28px}
+.ph.cab{background:linear-gradient(90deg,transparent 49%,rgba(60,40,20,.35) 49.5%,transparent 50.5%),linear-gradient(transparent 46%,#6E7275 46%,#6E7275 49%,transparent 49%),var(--oak) var(--tx-oak);background-size:100%,100%,400px 180px}
+.ph.floor{background:var(--concrete) var(--tx-concrete);background-size:300px}
+.job .actions{position:absolute;left:20px;right:20px;bottom:30px;display:flex;gap:10px}
+.job .actions .pill{flex:1}
+.job .actions .sq{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--plaster);box-shadow:inset 0 0 0 1.2px rgba(36,38,42,.3)}
+.job .actions .sq svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div class="row">
+
+  <!-- 1. Welcome -->
+  <div class="device"><div class="screen welcome">
+    <div class="status"><span>9:41</span><div class="island"></div><div class="bars"><svg viewBox="0 0 17 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9zM13 11h2V1h-2z" fill="currentColor"/></svg><i></i></div></div>
+    <div class="disc d-oak" style="left:-30px;top:70px;width:130px;height:130px"></div>
+    <div class="disc d-patina" style="left:124px;top:84px;width:72px;height:72px"></div>
+    <div class="disc d-concrete" style="left:220px;top:50px;width:110px;height:110px"></div>
+    <div class="disc d-steel" style="left:330px;top:150px;width:84px;height:84px"></div>
+    <div class="disc d-tile" style="left:52px;top:200px;width:60px;height:60px"></div>
+    <div class="disc d-wool" style="left:186px;top:178px;width:46px;height:46px"></div>
+    <div class="disc d-dark" style="left:268px;top:210px;width:50px;height:50px"></div>
+    <div class="disc d-plaster" style="left:-14px;top:268px;width:40px;height:40px"></div>
+    <div class="disc d-oak" style="left:356px;top:40px;width:40px;height:40px"></div>
+    <div class="plate"><img src="../icon.png" alt="">Studwise AI</div>
+    <svg class="curve" viewBox="0 0 390 240" aria-label="Your prices. Your markup.">
+      <defs>
+        <path id="arc1" d="M -10 92 Q 195 10 400 92"/>
+        <path id="arc2" d="M -10 156 Q 195 74 400 156"/>
+      </defs>
+      <text text-anchor="middle"><textPath href="#arc1" startOffset="50%">Your prices.</textPath></text>
+      <text text-anchor="middle"><textPath href="#arc2" startOffset="50%">Your markup.</textPath></text>
+    </svg>
+    <p class="lede">Estimates written from your own prices, signed from a link, tracked to the last receipt.</p>
+    <div class="pill">Start 14-day free trial</div>
+    <p class="alt">Already have an account? <b>Sign in</b></p>
+  </div></div>
+
+  <!-- 2. Home -->
+  <div class="device"><div class="screen home">
+    <div class="status"><span>9:41</span><div class="island"></div><div class="bars"><svg viewBox="0 0 17 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9zM13 11h2V1h-2z" fill="currentColor"/></svg><i></i></div></div>
+    <div class="pad">
+      <div class="hello">
+        <div><h1 class="x">Morning, Minh</h1><p>Saturday, November 28</p></div>
+        <div class="avatar">M</div>
+      </div>
+      <div class="money">
+        <small>To collect today</small>
+        <div class="big x">$4,628</div>
+        <div class="sub">Lee kitchen deposit, quote signed</div>
+        <div class="go">Send invoice</div>
+      </div>
+      <div class="duo">
+        <div class="stat"><small>Quotes out</small><b>2</b></div>
+        <div class="stat"><small>Active jobs</small><b>2</b></div>
+      </div>
+      <h2 class="sh">Jobs that need you <span>3</span></h2>
+      <div class="list">
+        <div class="li"><div class="sw d-tile"></div><div class="t">Order tile for Lee kitchen, 45 SF of walls</div><div class="a">Order</div></div>
+        <div class="li"><div class="sw d-concrete"></div><div class="t">2 receipts need a job</div><div class="a">Sort</div></div>
+        <div class="li"><div class="sw d-oak"></div><div class="t">Hall bath: crew day at 8:00, check in Luis</div><div class="a">Check in</div></div>
+      </div>
+      <h2 class="sh">Today <span>Schedule</span></h2>
+      <div class="list sched">
+        <div class="li"><div class="time">8:00</div><div class="bar" style="background:var(--verdigris)"></div><div class="t">Hall bath, tiled shower<small>Crew day, Luis and Tuan</small></div></div>
+        <div class="li"><div class="time">1:30</div><div class="bar" style="background:var(--signal)"></div><div class="t">Lee kitchen remodel<small>Measure for cabinets</small></div></div>
+      </div>
+    </div>
+    <div class="fade"></div>
+    <nav class="dock" aria-label="App">
+      <svg class="on" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></svg>
+      <div class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+    </nav>
+  </div></div>
+
+  <!-- 3. Job -->
+  <div class="device"><div class="screen job">
+    <div class="status" style="color:#FAF7F2"><span>9:41</span><div class="island"></div><div class="bars"><svg viewBox="0 0 17 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9zM13 11h2V1h-2z" fill="currentColor"/></svg><i></i></div></div>
+    <div class="hero">
+      <div class="top">
+        <div class="round"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+        <div class="round"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></div>
+      </div>
+      <div class="title"><h1 class="x">Lee kitchen remodel</h1><p>2214 Alder Crest Ln, Tacoma</p></div>
+      <div class="counter"></div>
+    </div>
+    <div class="sheet">
+      <div class="stages">
+        <span class="done"><i></i>Quote</span><hr>
+        <span class="now"><i></i>Signed</span><hr>
+        <span><i></i>Building</span><hr>
+        <span><i></i>Paid</span>
+      </div>
+      <div class="price">
+        <div><small>Client price</small><b class="x">$15,427</b></div>
+        <div class="signedtag"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#3E6E63"/><path d="M4.6 8.3l2.2 2.1 4.6-4.7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Quote signed</div>
+      </div>
+      <div class="trio">
+        <div><small>Markup</small><b>20%</b></div>
+        <div><small>Planned profit</small><b>$2,572</b></div>
+        <div><small>Paid so far</small><b>$0</b></div>
+      </div>
+      <p class="private"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Only you see markup and profit.</p>
+      <h2 class="sh" style="margin-top:18px">Photos by area <span>12</span></h2>
+      <div class="areas">
+        <div class="area"><div class="ph tile"><em>45 SF</em></div><p>Tile walls</p></div>
+        <div class="area"><div class="ph cab"></div><p>Cabinets</p></div>
+        <div class="area"><div class="ph floor"></div><p>Floor</p></div>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="pill">Send deposit invoice</div>
+      <div class="sq"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+    </div>
+  </div></div>
+
+</div>
+</body>
+</html>

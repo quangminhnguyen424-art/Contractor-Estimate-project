@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Studwise — 10 thiết kế</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#11151B;--paper:#EEF0F2;--muted:#69727F;--orange:#FF6A1A;--blue:#2457F5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 'Geist',system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:48px 16px 80px}
+h1{font:700 clamp(36px,6vw,64px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;margin:0 0 12px}
+p.lede{color:var(--muted);max-width:40em;margin:0 0 40px}
+h2{font:600 22px/1.2 'Bricolage Grotesque',sans-serif;margin:40px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:#fff;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.card.top{box-shadow:inset 0 0 0 2px var(--orange)}
+.card b{font:600 20px/1.2 'Bricolage Grotesque',sans-serif}
+.card .rank{font-size:13px;color:var(--orange);font-weight:500}
+.card p{margin:0;color:#3A424E;font-size:15px}
+.links{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.links a{flex:1;text-align:center;text-decoration:none;padding:11px 0;border-radius:999px;font-weight:500;font-size:15px;background:var(--ink);color:#fff}
+.links a+a{background:var(--paper);color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>10 thiết kế cho Studwise</h1>
+<p class="lede">Mỗi bản là một trang web thật (cuộn để xem hiệu ứng) và 3 màn app. Ba bản có viền cam là ba bản được chọn. Trang này ẩn, Google không thấy.</p>
+
+<h2>3 bản được chọn</h2>
+<div class="grid">
+  <div class="card top"><span class="rank">Hạng 1</span><b>Private bank for builders</b><p>Xanh rêu đậm như ngân hàng tư nhân, chữ serif mảnh. Lợi nhuận là con số lớn tự đếm lên, bảng tính ráp từng dòng khi cuộn. App sang và rõ tiền nhất.</p><div class="links"><a href="08-ledger/">Xem web</a><a href="08-ledger/app.html">Xem app</a></div></div>
+  <div class="card top"><span class="rank">Hạng 2</span><b>Cinematic night</b><p>Phòng trưng bày ban đêm, chữ serif Bodoni khổng lồ, ánh đèn vàng ấm. Màn báo giá mở tung ra toàn màn hình khi cuộn. Sang nhất, giống reel bất động sản cao cấp.</p><div class="links"><a href="01-cinematic/">Xem web</a><a href="01-cinematic/app.html">Xem app</a></div></div>
+  <div class="card top"><span class="rank">Hạng 3</span><b>Living blueprint</b><p>Bản vẽ xanh kỹ thuật: mặt bằng bếp tự vẽ ra, rồi biến thành bản estimate và chữ ký khi cuộn. Khác biệt nhất và đúng nghề thợ nhất.</p><div class="links"><a href="02-blueprint/">Xem web</a><a href="02-blueprint/app.html">Xem app</a></div></div>
+</div>
+
+<h2>7 bản còn lại</h2>
+<div class="grid">
+  <div class="card"><b>Swiss precision</b><p>Đen trắng, một màu cam, con số làm nhân vật chính. Rất gần top 3.</p><div class="links"><a href="07-swiss/">Xem web</a><a href="07-swiss/app.html">Xem app</a></div></div>
+  <div class="card"><b>Architectural magazine</b><p>Tạp chí kiến trúc, serif mảnh, rất thoáng và êm.</p><div class="links"><a href="03-editorial/">Xem web</a><a href="03-editorial/app.html">Xem app</a></div></div>
+  <div class="card"><b>Kinetic type</b><p>Chữ khổng lồ uốn cong, nón bảo hộ và thước dây 3D. Vui và mạnh.</p><div class="links"><a href="04-kinetic/">Xem web</a><a href="04-kinetic/app.html">Xem app</a></div></div>
+  <div class="card"><b>Glass and light</b><p>Kính mờ, khối cầu óng ánh đi theo suốt trang.</p><div class="links"><a href="05-glass/">Xem web</a><a href="05-glass/app.html">Xem app</a></div></div>
+  <div class="card"><b>One object, many colors</b><p>Một điện thoại xoay 3D, mỗi bước một màu nền.</p><div class="links"><a href="06-chroma/">Xem web</a><a href="06-chroma/app.html">Xem app</a></div></div>
+  <div class="card"><b>Built materials</b><p>Bê tông, gỗ sồi, thép; bức tường dựng từng lớp khi cuộn.</p><div class="links"><a href="10-materials/">Xem web</a><a href="10-materials/app.html">Xem app</a></div></div>
+  <div class="card"><b>Soft and friendly</b><p>Trời pastel, thẻ bo tròn chồng lên nhau, thanh dưới nổi.</p><div class="links"><a href="09-soft/">Xem web</a><a href="09-soft/app.html">Xem app</a></div></div>
+</div>
+</main>
+</body>
+</html>

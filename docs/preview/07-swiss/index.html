@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studwise AI</title>
+<meta name="description" content="Estimates from your own prices, quotes signed from a link, and one money sheet for every job.">
+<link rel="icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --ink:#000000; --ink-2:#4A4A4A; --rule:#DADADA; --rule-soft:#EFEFEF;
+  --signal:#FF5A00; --brand:#2457F5;
+  --m:48px; --g:24px; --cols:12;
+  --f:'Inter Tight', 'Helvetica Neue', Helvetica, sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+@media (max-width:860px){ :root{ --m:16px; --g:12px; --cols:4; } }
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.5;
+  font-feature-settings:"tnum" 1,"ss02" 1;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--signal);color:#fff}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+img{display:block;max-width:100%}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);column-gap:var(--g);padding:0 var(--m)}
+
+/* column guides */
+.guides{position:fixed;inset:0;padding:0 var(--m);display:grid;grid-template-columns:repeat(var(--cols),1fr);
+  column-gap:var(--g);pointer-events:none;z-index:50;mix-blend-mode:difference}
+.guides i{border-left:1px solid rgba(255,255,255,.075);border-right:1px solid rgba(255,255,255,.075);transform-origin:top}
+@media (max-width:860px){.guides i:nth-child(n+5){display:none}}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;height:64px;align-items:center;background:rgba(255,255,255,.0);transition:background .3s}
+.nav.solid{background:#fff;box-shadow:0 1px 0 var(--rule)}
+.nav.on-dark{background:#000;color:#fff;box-shadow:0 1px 0 #262626}
+.nav.on-dark .btn{background:#fff;color:#000}.nav.on-dark .btn:hover{background:var(--signal);color:#fff}
+.brand{grid-column:1/4;display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;text-decoration:none}
+.brand img{width:26px;height:26px;border-radius:6px}
+.nav ul{grid-column:6/10;display:flex;gap:32px;list-style:none;font-size:15px}
+.nav ul a{text-decoration:none;color:inherit;opacity:.72}
+.nav ul a:hover{opacity:1}
+.nav .cta{grid-column:10/13;justify-self:end}
+.btn{display:inline-flex;align-items:center;height:44px;padding:0 20px;background:var(--ink);color:#fff;text-decoration:none;
+  font-size:15px;font-weight:500;letter-spacing:-.005em;border-radius:0;transition:background .25s var(--ease)}
+.btn:hover{background:var(--signal)}
+.btn.inv{background:#fff;color:#000}
+.btn.inv:hover{background:var(--signal);color:#fff}
+.btn.lg{height:56px;padding:0 28px;font-size:17px}
+.link{font-size:15px;text-underline-offset:5px;text-decoration-thickness:1px}
+@media (max-width:860px){.nav ul{display:none}.brand{grid-column:1/3}.nav .cta{grid-column:3/5}.nav .btn{height:38px;padding:0 14px;font-size:14px}}
+
+/* odometer */
+.odo{display:inline-flex;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.odo .d{display:inline-block;height:1em;overflow:hidden;position:relative}
+.odo .d span{display:flex;flex-direction:column}
+.odo .d span b{display:block;height:1em;font-weight:inherit}
+.odo .s{display:inline-block}
+
+/* hero */
+.hero{min-height:100svh;padding-top:120px;padding-bottom:40px;align-content:space-between;row-gap:40px}
+.hero h1{grid-column:1/9;font-weight:500;font-size:clamp(2.6rem,5.6vw,5.75rem);line-height:.98;letter-spacing:-.045em}
+.hero .lede{grid-column:9/13;align-self:end;font-size:18px;color:var(--ink-2);max-width:36ch}
+.hero .lede .actions{display:flex;gap:24px;align-items:center;margin-top:24px}
+.big{grid-column:1/-1;font-weight:400;font-size:clamp(5.4rem,23.4vw,22rem);letter-spacing:-.065em;line-height:.8;margin-left:-.04em}
+.spec{grid-column:1/-1;display:grid;grid-template-columns:subgrid;border-top:1px solid var(--ink);padding-top:14px;font-size:14px}
+.spec div{grid-column:span 3}
+.spec div em{font-style:normal;color:var(--ink-2);display:block}
+.spec .ok{color:var(--signal)}
+.mask{display:block;overflow:hidden}
+.mask>span{display:block}
+@media (max-width:860px){
+  .hero{padding-top:96px;row-gap:28px;align-content:start}
+  .hero h1{grid-column:1/-1;font-size:44px}
+  .hero .lede{grid-column:1/-1;font-size:17px}
+  .hero .lede .actions{flex-wrap:wrap;gap:16px}.hero .btn{white-space:nowrap}
+  .hero .btn.lg{height:52px;padding:0 22px;font-size:16px}
+  .big{font-size:26vw}
+  .spec div{grid-column:span 2;margin-bottom:12px}
+}
+
+/* section heads */
+.sec{padding-top:160px;padding-bottom:160px}
+.h2{font-weight:500;font-size:clamp(2.25rem,4.4vw,4.25rem);line-height:1;letter-spacing:-.04em}
+.body{color:var(--ink-2);max-width:40ch}
+
+/* pinned quote */
+.assemble{height:100svh;align-items:center;padding-top:64px}
+.story{grid-column:1/5;position:relative;height:280px}
+.step{position:absolute;inset:0}
+.step h3{font-weight:500;font-size:clamp(2rem,3.4vw,3.25rem);line-height:1.02;letter-spacing:-.04em;margin-bottom:20px}
+.step p{color:var(--ink-2);max-width:32ch}
+.steps-meter{position:absolute;left:0;bottom:-36px;display:flex;gap:6px}
+.steps-meter i{width:28px;height:2px;background:var(--rule)}
+.steps-meter i.on{background:var(--ink)}
+.doc{grid-column:6/13;border-top:2px solid var(--ink);padding-top:20px;font-size:16px}
+.doc-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.doc-head b{font-weight:600;font-size:22px;letter-spacing:-.02em}
+.doc-head span{color:var(--ink-2);font-size:14px}
+.prompt{color:var(--ink-2);font-size:15px;margin:10px 0 22px;max-width:56ch;min-height:2.9em}
+.prompt .caret{display:inline-block;width:2px;height:1em;background:var(--signal);vertical-align:-2px;margin-left:2px}
+.cols{display:grid;grid-template-columns:1fr 90px 120px 120px;gap:0 16px;font-size:13px;color:var(--ink-2);padding-bottom:8px}
+.row{display:grid;grid-template-columns:1fr 90px 120px 120px;gap:0 16px;padding:9px 0;position:relative;align-items:baseline}
+.row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--rule);transform:scaleX(var(--rx,1));transform-origin:left}
+.r{text-align:right}
+.own{color:inherit}
+.total{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;padding-top:16px;border-top:2px solid var(--ink)}
+.total .lbl{font-size:15px}
+.total .odo{font-size:clamp(3rem,6vw,5.5rem);letter-spacing:-.05em;font-weight:400}
+.mark{display:flex;justify-content:space-between;color:var(--signal);font-size:15px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.sign{display:flex;align-items:flex-end;justify-content:space-between;margin-top:18px;height:56px}
+.sign svg{width:200px;height:56px}
+.sign svg path{fill:none;stroke:#000;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sign .stamp{font-size:15px;display:flex;align-items:center;gap:8px}
+.sign .stamp i{width:10px;height:10px;background:var(--signal);display:inline-block}
+@media (max-width:860px){
+  .assemble{align-items:start;padding-top:84px;height:100svh}
+  .story{grid-column:1/-1;height:150px}
+  .step h3{font-size:28px;margin-bottom:8px}
+  .step p{font-size:15px}
+  .steps-meter{bottom:6px}
+  .doc{grid-column:1/-1;font-size:14px;padding-top:12px}
+  .doc-head b{font-size:18px}
+  .prompt{font-size:13px;margin:6px 0 10px}
+  .cols,.row{grid-template-columns:1fr 54px 70px 74px;gap:0 8px}
+  .cols{font-size:11px}
+  .row{padding:6px 0}
+  .total .odo{font-size:52px}
+  .sign{height:44px;margin-top:10px}
+  .sign svg{width:140px;height:44px}
+}
+
+/* runs the job */
+.runs .h2{grid-column:1/7}
+.runs .body{grid-column:8/12;align-self:end}
+.list{grid-column:1/-1;display:grid;grid-template-columns:subgrid;margin-top:96px;row-gap:56px}
+.item{grid-column:span 4;padding-top:16px;position:relative}
+.item::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--ink);transform:scaleX(var(--lx,1));transform-origin:left}
+.item h4{font-weight:500;font-size:24px;letter-spacing:-.025em;margin-bottom:8px}
+.item p{color:var(--ink-2);font-size:16px;max-width:34ch}
+@media (max-width:860px){.runs .h2,.runs .body{grid-column:1/-1}.runs .body{margin-top:20px}.item{grid-column:1/-1}.list{margin-top:56px;row-gap:36px}.sec{padding-top:104px;padding-bottom:104px}}
+
+/* screens */
+.screens{height:100svh;overflow:hidden;padding-top:96px;padding-bottom:40px;display:flex;flex-direction:column}
+.screens-head{align-items:end;margin-bottom:32px}
+.screens .h2{font-size:clamp(2rem,3.4vw,3.25rem)}
+.screens-head .h2{grid-column:1/7}
+.screens-head .body{grid-column:8/12}
+.track-wrap{flex:1;min-height:0;position:relative}
+.track{display:flex;gap:var(--g);height:100%;padding:0 var(--m);width:max-content}
+.shot{height:100%;display:flex;flex-direction:column;gap:12px;flex:none}
+.shot .ph{height:calc(100% - 32px);width:auto;aspect-ratio:645/1398;background:#F4F4F4;overflow:hidden;outline:1px solid var(--rule)}
+.shot .ph img{width:100%;height:100%;object-fit:cover;object-position:top}
+.shot figcaption{font-size:14px;display:flex;gap:10px}
+.shot figcaption b{font-weight:500}
+.shot figcaption span{color:var(--ink-2)}
+.progress{margin:28px var(--m) 0;height:1px;background:var(--rule);position:relative}
+.progress i{position:absolute;inset:0;background:var(--signal);transform:scaleX(0);transform-origin:left;height:2px;top:-.5px}
+@media (max-width:860px){
+  .screens{height:auto;padding:104px 0 40px}
+  .screens-head .h2,.screens-head .body{grid-column:1/-1}.screens-head .body{margin-top:16px}
+  .track-wrap{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .track{height:auto}
+  .shot{height:auto;width:62vw;scroll-snap-align:start}
+  .shot .ph{height:auto;width:100%}
+  .progress{display:none}
+}
+
+/* money (dark) */
+.money{background:#000;color:#fff}
+.money .h2{grid-column:1/7}
+.money .body{grid-column:8/12;color:#A8A8A8;align-self:end}
+.ledger{grid-column:1/-1;margin-top:96px}
+.lrow{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:baseline;padding:22px 0 18px;position:relative}
+.lrow::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#3A3A3A;transform:scaleX(var(--lx,1));transform-origin:left}
+.ledger{display:grid;grid-template-columns:subgrid}
+.lrow .k{grid-column:1/5;font-size:18px}
+.lrow .k em{display:block;font-style:normal;color:#8C8C8C;font-size:15px}
+.lrow .v{grid-column:5/13;justify-self:end;font-size:clamp(3.4rem,9vw,8.5rem);letter-spacing:-.055em;font-weight:300}
+.lrow.p .v{color:var(--signal);font-weight:400}
+.money .foot{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:24px;color:#8C8C8C;font-size:14px}
+@media (max-width:860px){.money .h2,.money .body{grid-column:1/-1}.money .body{margin-top:20px}.ledger{margin-top:56px}.lrow .k{grid-column:1/-1}.lrow .v{grid-column:1/-1;font-size:64px;margin-top:6px}.money .foot{flex-direction:column;gap:4px}}
+
+/* plans */
+.plans .h2{grid-column:1/7}
+.plans .body{grid-column:8/12;align-self:end}
+.tiers{grid-column:1/-1;display:grid;grid-template-columns:subgrid;margin-top:96px}
+.tier{grid-column:span 4;border-top:1px solid var(--ink);padding-top:18px;display:flex;flex-direction:column}
+.tier.mid{border-top:3px solid var(--signal);padding-top:16px}
+.tier h4{font-weight:500;font-size:20px;letter-spacing:-.02em;display:flex;justify-content:space-between}
+.tier h4 span{font-weight:400;font-size:14px;color:var(--ink-2)}
+.price{display:flex;align-items:flex-start;margin:28px 0 10px;font-weight:300}
+.price .cur{font-size:clamp(2rem,3vw,3rem);line-height:1.1;letter-spacing:-.04em;margin-right:4px}
+.price .odo{font-size:clamp(7rem,13vw,12.5rem);letter-spacing:-.07em}
+.price .per{align-self:flex-end;font-size:15px;color:var(--ink-2);margin-left:10px;padding-bottom:1.2em;font-weight:400}
+.tier p{color:var(--ink-2);font-size:16px;max-width:30ch;min-height:4.5em}
+.tier ul{list-style:none;margin:24px 0 32px;font-size:15px}
+.tier li{padding:10px 0;border-bottom:1px solid var(--rule-soft)}
+.tier .btn{align-self:flex-start;margin-top:auto}
+@media (max-width:860px){.plans .h2,.plans .body{grid-column:1/-1}.plans .body{margin-top:20px}.tiers{margin-top:56px;row-gap:64px}.tier{grid-column:1/-1}.price .odo{font-size:128px}.tier p{min-height:0}}
+
+/* close */
+.close{background:#000;color:#fff;padding:180px 0 0}
+.close h2{grid-column:1/11;font-weight:500;font-size:clamp(3rem,8vw,8.25rem);line-height:.94;letter-spacing:-.055em}
+.close .act{grid-column:1/-1;display:flex;gap:28px;align-items:center;margin-top:56px}
+.close .act span{color:#A8A8A8;font-size:15px}
+footer.grid{margin-top:180px;border-top:1px solid #333;padding-top:24px;padding-bottom:32px;font-size:14px;color:#8C8C8C}
+footer .f1{grid-column:1/4;display:flex;gap:10px;align-items:center;color:#fff}
+footer .f1 img{width:22px;height:22px;border-radius:5px}
+footer .f2{grid-column:5/9}
+footer .f3{grid-column:9/13;justify-self:end;display:flex;gap:24px}
+footer a{text-decoration:none}
+footer a:hover{color:#fff}
+@media (max-width:860px){.close{padding-top:120px}.close h2{grid-column:1/-1;font-size:52px}.close .act{flex-direction:column;align-items:flex-start}footer.grid{margin-top:110px;row-gap:14px}footer .f1,footer .f2,footer .f3{grid-column:1/-1;justify-self:start}}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="guides" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<header class="nav grid" id="nav">
+  <a class="brand" href="#top"><img src="../icon.png" alt="">Studwise</a>
+  <ul>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#screens">Screens</a></li>
+    <li><a href="#plans">Plans</a></li>
+  </ul>
+  <div class="cta"><a class="btn" href="#plans">Start free trial</a></div>
+</header>
+
+<main id="top">
+<section class="hero grid" aria-label="Introduction">
+  <h1><span class="mask"><span>Price the job before</span></span><span class="mask"><span>you leave the driveway.</span></span></h1>
+  <div class="lede">
+    <p>Say what the job is. Studwise writes the estimate from your own prices, your client signs from a link, and your cost and markup stay with you.</p>
+    <div class="actions"><a class="btn lg" href="#plans">Start 14-day free trial</a><a class="link" href="#how">See a quote get built</a></div>
+  </div>
+  <div class="big" aria-label="$15,427"><span class="odo" data-odo="$15,427" id="heroOdo"></span></div>
+  <div class="spec">
+    <div><em>Job</em>Lee kitchen remodel</div>
+    <div><em>Tile walls</em>45 SF</div>
+    <div><em>Markup</em>20%</div>
+    <div><em>Quote</em><span class="ok">Signed</span></div>
+  </div>
+</section>
+
+<section id="how" aria-label="How a quote gets built">
+  <div class="assemble grid" id="assemble">
+    <div class="story">
+      <div class="step"><h3>Say the job out loud.</h3><p>Talk, type or send photos from the driveway. Studwise turns it into line items.</p></div>
+      <div class="step"><h3>Your prices fill every line.</h3><p>Quantities from what you described, priced from your own list. Not a market average.</p></div>
+      <div class="step"><h3>Your prices. Your markup.</h3><p>You see cost, markup and planned profit on every line while you build the quote.</p></div>
+      <div class="step"><h3>Signed from a link.</h3><p>Your client gets a clean quote and signs on their phone. Your cost and markup never reach them.</p></div>
+      <div class="steps-meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="doc" aria-label="Sample quote">
+      <div class="doc-head"><b>Lee kitchen remodel</b><span>2214 Alder Lane, Tacoma</span></div>
+      <p class="prompt" id="prompt" data-text="Gut the kitchen, new shaker cabinets, quartz tops, tile the wall behind the range, about 45 square feet."></p>
+      <div class="cols"><span>Item</span><span class="r">Qty</span><span class="r own c-own">Your cost</span><span class="r">Client</span></div>
+      <div class="rows">
+        <div class="row"><span>Demolition and haul-off</span><span class="r">1 job</span><span class="r own c-own">983</span><span class="r">1,180</span></div>
+        <div class="row"><span>Cabinets, supply and install</span><span class="r">22 LF</span><span class="r own c-own">4,700</span><span class="r">5,640</span></div>
+        <div class="row"><span>Quartz countertop</span><span class="r">48 SF</span><span class="r own c-own">2,383</span><span class="r">2,860</span></div>
+        <div class="row"><span>Tile walls</span><span class="r">45 SF</span><span class="r own c-own">1,013</span><span class="r">1,215</span></div>
+        <div class="row"><span>Plumbing, sink and dishwasher</span><span class="r">1 job</span><span class="r own c-own">1,208</span><span class="r">1,450</span></div>
+        <div class="row"><span>Electrical and lighting</span><span class="r">6 pts</span><span class="r own c-own">1,100</span><span class="r">1,320</span></div>
+        <div class="row"><span>Paint and finish</span><span class="r">1 job</span><span class="r own c-own">1,468</span><span class="r">1,762</span></div>
+      </div>
+      <div class="mark" id="mark"><span>Markup 20%</span><span>Planned profit $2,572</span></div>
+      <div class="total"><span class="lbl">Client price</span><span class="odo" data-odo="$15,427" id="totalOdo"></span></div>
+      <div class="sign" id="sign">
+        <svg viewBox="0 0 200 56" aria-hidden="true"><path id="sigPath" d="M6 40 C 16 12, 26 10, 24 30 S 30 50, 40 26 S 52 14, 54 34 C 56 44, 64 40, 70 28 C 74 20, 80 22, 80 32 C 80 42, 92 40, 98 26 L 104 36 C 110 22, 120 22, 122 34 C 124 44, 140 30, 150 30 C 162 30, 176 34, 194 26"/></svg>
+        <span class="stamp" id="stamp"><i></i>Signed by client</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec runs grid" aria-label="Runs the job">
+  <h2 class="h2">After the signature, the job runs here too.</h2>
+  <p class="body">One place for the paperwork, the crew and the money, so nothing lives in a text thread.</p>
+  <div class="list">
+    <div class="item"><h4>Contract and invoices</h4><p>Built from the signed quote. Deposit, progress and final invoices go out from the job.</p></div>
+    <div class="item"><h4>Change orders</h4><p>Priced from your list, signed from a link, added to the job total.</p></div>
+    <div class="item"><h4>Photos by area</h4><p>Kitchen, bath, exterior. Every photo filed where you will look for it.</p></div>
+    <div class="item"><h4>Crew work orders</h4><p>Each worker reads the work order in their own language.</p></div>
+    <div class="item"><h4>Schedule</h4><p>Who is on which job today, and what they are doing.</p></div>
+    <div class="item"><h4>Receipts</h4><p>Snap a receipt and it files itself to the right job.</p></div>
+  </div>
+</section>
+
+<section class="screens" id="screens" aria-label="App screens">
+  <div class="screens-head grid">
+    <h2 class="h2">From the driveway to paid, on one phone.</h2>
+    <p class="body">The real app, with sample data.</p>
+  </div>
+  <div class="track-wrap"><div class="track" id="track">
+    <figure class="shot"><div class="ph"><img src="../1-home.webp" alt="Home screen" loading="lazy"></div><figcaption><b>Home</b><span>What needs you today</span></figcaption></figure>
+    <figure class="shot"><div class="ph"><img src="../2-new-estimate.webp" alt="New estimate screen" loading="lazy"></div><figcaption><b>New estimate</b><span>Describe the job</span></figcaption></figure>
+    <figure class="shot"><div class="ph"><img src="../3-price-details.webp" alt="Price details screen" loading="lazy"></div><figcaption><b>Price details</b><span>Cost, markup, profit</span></figcaption></figure>
+    <figure class="shot"><div class="ph"><img src="../4-client-quote.webp" alt="Client quote screen" loading="lazy"></div><figcaption><b>Client quote</b><span>What your client sees</span></figcaption></figure>
+    <figure class="shot"><div class="ph"><img src="../5-job-money.webp" alt="Job money screen" loading="lazy"></div><figcaption><b>Job money</b><span>Paid, owed, spent</span></figcaption></figure>
+    <figure class="shot"><div class="ph"><img src="../6-money-sheet.webp" alt="Money sheet screen" loading="lazy"></div><figcaption><b>Money sheet</b><span>Every job, one sheet</span></figcaption></figure>
+    <figure class="shot"><div class="ph"><img src="../7-schedule.webp" alt="Schedule screen" loading="lazy"></div><figcaption><b>Schedule</b><span>Crew by day</span></figcaption></figure>
+  </div></div>
+  <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+</section>
+
+<section class="sec money grid" aria-label="Money">
+  <h2 class="h2">Know what you made.</h2>
+  <p class="body">Receipts file themselves to the job. One money sheet shows revenue, cost and profit for every job, while it is still running.</p>
+  <div class="ledger">
+    <div class="lrow"><div class="k">Client price<em>Lee kitchen remodel</em></div><div class="v"><span class="odo" data-odo="$15,427"></span></div></div>
+    <div class="lrow"><div class="k">Your cost<em>Materials, labor, subs</em></div><div class="v"><span class="odo" data-odo="$12,855"></span></div></div>
+    <div class="lrow p"><div class="k">Planned profit<em>At 20% markup</em></div><div class="v"><span class="odo" data-odo="$2,572"></span></div></div>
+  </div>
+  <div class="foot"><span>Sample job. Your numbers come from your own prices and receipts.</span><span>Only you see this sheet.</span></div>
+</section>
+
+<section class="sec plans grid" id="plans" aria-label="Plans">
+  <h2 class="h2">Three plans. Every one starts with 14 days free.</h2>
+  <p class="body">Billed monthly. Change plans or cancel from settings.</p>
+  <div class="tiers">
+    <div class="tier">
+      <h4>Starter<span>One person</span></h4>
+      <div class="price"><span class="cur">$</span><span class="odo" data-odo="19"></span><span class="per">per month</span></div>
+      <p>Estimates from your own prices and quotes your clients sign from a link.</p>
+      <ul><li>Voice, text and photo estimates</li><li>Your price list and markup</li><li>Signed quotes</li></ul>
+      <a class="btn" href="#">Start with Starter</a>
+    </div>
+    <div class="tier mid">
+      <h4>Pro<span>Runs the job</span></h4>
+      <div class="price"><span class="cur">$</span><span class="odo" data-odo="39"></span><span class="per">per month</span></div>
+      <p>Everything in Starter, plus the paperwork and the money after the signature.</p>
+      <ul><li>Contracts, invoices, change orders</li><li>Receipts filed to the job</li><li>Money sheet per job</li></ul>
+      <a class="btn" href="#">Start with Pro</a>
+    </div>
+    <div class="tier">
+      <h4>Team<span>With a crew</span></h4>
+      <div class="price"><span class="cur">$</span><span class="odo" data-odo="79"></span><span class="per">per month</span></div>
+      <p>Everything in Pro, plus your crew on the schedule and on the work orders.</p>
+      <ul><li>Crew work orders in each language</li><li>Shared schedule</li><li>Photos by area from the crew</li></ul>
+      <a class="btn" href="#">Start with Team</a>
+    </div>
+  </div>
+</section>
+
+<section class="close" aria-label="Get started">
+  <div class="grid">
+    <h2>Price the next job before you leave the driveway.</h2>
+    <div class="act"><a class="btn inv lg" href="#plans">Start 14-day free trial</a><span>Set up your price list in the first session.</span></div>
+  </div>
+  <footer class="grid">
+    <div class="f1"><img src="../icon.png" alt="">Studwise AI</div>
+    <div class="f2">Made by YM LLC, a licensed general contractor in Seattle–Tacoma.</div>
+    <div class="f3"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">studwise.ai</a></div>
+  </footer>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // build odometers
+  document.querySelectorAll('[data-odo]').forEach(el=>{
+    el.setAttribute('aria-label', el.dataset.odo);
+    [...el.dataset.odo].forEach(ch=>{
+      if(/\d/.test(ch)){
+        const d=document.createElement('span'); d.className='d'; d.setAttribute('aria-hidden','true');
+        const col=document.createElement('span');
+        for(let k=0;k<20;k++){const b=document.createElement('b'); b.textContent=k%10; col.appendChild(b);}
+        d.appendChild(col); d.dataset.v=ch; el.appendChild(d);
+      } else { const s=document.createElement('span'); s.className='s'; s.setAttribute('aria-hidden','true'); s.textContent=ch; el.appendChild(s); }
+    });
+  });
+  const odoCols = el => [...el.querySelectorAll('.d>span')];
+  const odoTarget = c => -((10+ +c.parentNode.dataset.v)/20)*100;
+  function setOdo(el, on){ odoCols(el).forEach(c=>c.style.transform = on ? `translateY(${odoTarget(c)}%)` : 'translateY(0)'); }
+  function rollOdo(el, opts={}){
+    return gsap.fromTo(odoCols(el), {yPercent:0}, {yPercent:(i,c)=>odoTarget(c), duration:opts.duration||1.6, ease:'expo.out', stagger:{each:.07, from:'end'}, delay:opts.delay||0});
+  }
+
+  // typed prompt text
+  const prompt=document.getElementById('prompt'); const ptext=prompt.dataset.text;
+  function setPrompt(p){ const n=Math.round(ptext.length*p); prompt.innerHTML = ptext.slice(0,n) + (p<1?'<span class="caret"></span>':''); }
+
+  const nav=document.getElementById('nav');
+  const sig=document.getElementById('sigPath'); const sigLen=sig.getTotalLength();
+
+  if(reduce || !window.gsap){
+    document.querySelectorAll('[data-odo]').forEach(el=>setOdo(el,true));
+    setPrompt(1);
+    window.addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>40));
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+
+  const lenis = new Lenis({lerp:.09, wheelMultiplier:1});
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href'); if(id.length>1){e.preventDefault(); lenis.scrollTo(id==='#top'?0:id,{duration:1.4});}}));
+
+  // load: guides extend, headline snaps, hero counter rolls
+  const tl=gsap.timeline({defaults:{ease:'expo.out'}});
+  tl.from('.guides i',{scaleY:0,duration:1.4,stagger:.04})
+    .from('.hero h1 .mask>span',{yPercent:105,duration:1.1,stagger:.08},.2)
+    .from('.hero .lede',{opacity:0,y:16,duration:1},.5)
+    .add(rollOdo(document.getElementById('heroOdo'),{duration:2}),.45)
+    .from('.spec div',{opacity:0,y:10,duration:.8,stagger:.06},.9);
+
+  // nav background
+  lenis.on('scroll',({scroll})=>nav.classList.toggle('solid',scroll>60)); window.addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>60));
+
+  // pinned quote assembly
+  const rows=gsap.utils.toArray('.rows .row'); const steps=gsap.utils.toArray('.step'); const meter=gsap.utils.toArray('.steps-meter i');
+  const totalOdo=document.getElementById('totalOdo');
+  gsap.set(steps.slice(1),{autoAlpha:0,y:20});
+  gsap.set(rows,{autoAlpha:0,'--rx':0});
+  gsap.set(rows.map(r=>r.children),{y:14});
+  gsap.set(['#mark','.total','#stamp'],{autoAlpha:0});
+  gsap.set(sig,{strokeDasharray:sigLen,strokeDashoffset:sigLen});
+  setPrompt(0);
+  const showStep=i=>{steps.forEach((s,k)=>gsap.to(s,{autoAlpha:k===i?1:0,y:k===i?0:(k<i?-20:20),duration:.5,ease:'expo.out',overwrite:true})); meter.forEach((m,k)=>m.classList.toggle('on',k<=i));};
+  let cur=0;
+  const q=gsap.timeline({scrollTrigger:{trigger:'#assemble',pin:true,start:'top top',end:'+=420%',scrub:.6,
+    onUpdate:s=>{const p=s.progress; const i=p<.18?0:p<.55?1:p<.75?2:3; if(i!==cur){cur=i;showStep(i);}}}});
+  const pr={v:0};
+  q.to(pr,{v:1,duration:1.6,ease:'none',onUpdate:()=>setPrompt(pr.v)});
+  rows.forEach((r,i)=>{
+    q.to(r,{autoAlpha:1,'--rx':1,duration:.5,ease:'expo.out'}, 1.8+i*.55)
+     .to(r.children,{y:0,duration:.5,ease:'expo.out',stagger:.03}, 1.8+i*.55);
+  });
+  q.to('.total',{autoAlpha:1,duration:.3},6)
+   .fromTo(odoCols(totalOdo),{yPercent:0},{yPercent:(i,c)=>odoTarget(c),duration:1.4,ease:'power3.out',stagger:{each:.08,from:'end'}},6)
+   .to('#mark',{autoAlpha:1,duration:.4},7.6)
+   .to('.c-own',{color:'#FF5A00',duration:.3},7.6)
+   .to({},{duration:.6})
+   .to(['.c-own','#mark'],{autoAlpha:0,duration:.5},9)
+   .to('#mark',{height:0,paddingTop:0,paddingBottom:0,borderBottomWidth:0,duration:.5,ease:'expo.inOut'},9.2)
+   .to(sig,{strokeDashoffset:0,duration:1.4,ease:'power1.inOut'},9.6)
+   .to('#stamp',{autoAlpha:1,duration:.4},10.8)
+   .to({},{duration:.8});
+
+  // runs list: rules extend
+  gsap.utils.toArray('.item').forEach((it,i)=>{
+    gsap.from(it,{'--lx':0,duration:1.2,ease:'expo.out',delay:(i%3)*.08,scrollTrigger:{trigger:it,start:'top 88%'}});
+    gsap.from(it.children,{y:24,opacity:0,duration:1,ease:'expo.out',delay:(i%3)*.08+.1,stagger:.05,scrollTrigger:{trigger:it,start:'top 88%'}});
+  });
+
+  // screens horizontal pin (desktop)
+  const mm=gsap.matchMedia();
+  mm.add('(min-width:861px)',()=>{
+    const track=document.getElementById('track');
+    const dist=()=>track.scrollWidth-innerWidth;
+    gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'#screens',pin:true,start:'top top',end:()=>'+='+dist(),scrub:.5,invalidateOnRefresh:true}});
+    gsap.to('#prog',{scaleX:1,ease:'none',scrollTrigger:{trigger:'#screens',start:'top top',end:()=>'+='+dist(),scrub:true}});
+    gsap.from('.shot',{yPercent:12,opacity:0,duration:1.1,ease:'expo.out',stagger:.07,scrollTrigger:{trigger:'#screens',start:'top 60%'}});
+  });
+
+  // money ledger + plans: counters roll on enter
+  gsap.utils.toArray('.lrow').forEach((r,i)=>{
+    const el=r.querySelector('.odo'); setOdo(el,false);
+    ScrollTrigger.create({trigger:r,start:'top 85%',once:true,onEnter:()=>{rollOdo(el,{delay:i*.15,duration:1.8}); gsap.from(r,{'--lx':0,duration:1.4,ease:'expo.out',delay:i*.15});}});
+  });
+  gsap.utils.toArray('.tier').forEach((t,i)=>{
+    const el=t.querySelector('.odo');
+    ScrollTrigger.create({trigger:t,start:'top 80%',once:true,onEnter:()=>rollOdo(el,{delay:i*.12,duration:1.6})});
+  });
+
+  document.querySelectorAll('.money,.close').forEach(sec=>ScrollTrigger.create({trigger:sec,start:'top 64px',end:'bottom 64px',onToggle:s=>nav.classList.toggle('on-dark',s.isActive)}));
+  ScrollTrigger.refresh();
+
+  // close headline snaps into grid
+  gsap.from('.close h2',{yPercent:20,opacity:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'.close',start:'top 70%'}});
+})();
+</script>
+</body>
+</html>

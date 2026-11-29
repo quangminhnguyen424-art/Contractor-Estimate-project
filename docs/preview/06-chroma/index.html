@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studwise AI</title>
+<meta name="description" content="Studwise AI writes estimates from your own prices, sends quotes clients sign from a link, and tracks the money on every job.">
+<link rel="icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2457F5; --orange:#FF8A3D; --navy:#101C5C; --yellow:#F6C445; --green:#0C6A4B; --sky:#A8D8F0; --white:#FFFFFF;
+  --bg:var(--blue); --fg:var(--white);
+  --gutter:clamp(16px,4vw,56px);
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Archivo",system-ui,sans-serif;font-variation-settings:"wdth" 100;background:var(--navy);color:var(--navy);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:4px}
+.display{font-weight:800;font-stretch:118%;font-variation-settings:"wdth" 118;letter-spacing:-.025em;line-height:.93}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:20px var(--gutter);color:var(--fg);background:var(--navbg,transparent);transition:color .3s,background-color .3s}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:750;font-variation-settings:"wdth" 112;font-size:19px;letter-spacing:-.01em}
+.brand img{width:34px;height:34px;border-radius:9px}
+.nav-links{display:flex;align-items:center;gap:28px;font-size:15px;font-weight:500}
+.nav-links a{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .3s var(--ease)}
+.nav-links a:hover{background-size:100% 1.5px}
+.nav-links .pill{border:1.5px solid currentColor;border-radius:99px;padding:10px 18px;background:none;transition:background .2s,color .2s}
+.nav-links .pill:hover{background:var(--fg);color:var(--bg)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:99px;font:inherit;font-weight:650;font-size:17px;text-decoration:none;border:0;cursor:pointer;transition:transform .2s var(--ease),filter .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-orange{background:var(--orange);color:var(--navy)}
+.btn-white{background:var(--white);color:var(--navy)}
+.btn-blue{background:var(--blue);color:var(--white)}
+.textlink{font-weight:600;font-size:17px;text-underline-offset:5px;text-decoration-thickness:1.5px}
+
+/* stage: one phone, many colors */
+.stage{position:relative;background:var(--bg);color:var(--fg)}
+.pin{position:relative;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;padding:0 var(--gutter);overflow:hidden;background:var(--pinbg,var(--bg))}
+.flood{position:absolute;inset:0;z-index:0;clip-path:circle(0 at 70% 50%);pointer-events:none}
+.copy,.phone-wrap,.rail{z-index:1}
+.copy{position:relative;display:grid;align-self:center;padding-top:40px}
+.step{grid-area:1/1;max-width:640px}
+.step h1,.step h2{font-size:clamp(48px,6.6vw,112px)}
+.step h1{font-size:clamp(46px,5.9vw,100px)}
+.step p{margin-top:28px;font-size:clamp(18px,1.45vw,22px);line-height:1.45;max-width:30em;font-weight:420}
+.step .actions{margin-top:36px;display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.step-shot{display:none}
+.phone-wrap{position:relative;height:78vh;height:78svh;aspect-ratio:645/1398;justify-self:center;perspective:2000px;margin-top:40px}
+.phone{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;border-radius:13.5%/6.2%;background:#0A1240;padding:2.4%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(7px)}
+.face.back{transform:rotateY(180deg) translateZ(7px)}
+.face img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:11.8%/5.4%;background:#fff}
+.side{position:absolute;top:7%;bottom:7%;width:14px;left:-7px;background:#1A2466;transform:rotateY(90deg)}
+.side.r{left:auto;right:-7px}
+.shade{position:absolute;left:8%;right:8%;bottom:-5%;height:4%;border-radius:50%;background:rgba(8,12,40,.28);filter:blur(14px);transform-origin:center}
+.rail{position:absolute;left:var(--gutter);bottom:34px;display:flex;gap:6px;list-style:none;font-size:14px;font-weight:600}
+.rail li{padding:7px 14px;border-radius:99px;opacity:.55;transition:opacity .3s,background .3s,color .3s}
+.rail li.on{opacity:1;background:var(--fg);color:var(--bg)}
+
+/* static fallback (no JS / reduced motion) */
+.stage:not(.live) .pin{height:auto;display:block;padding:0;overflow:visible;background:none}
+.stage:not(.live) .phone-wrap,.stage:not(.live) .rail{display:none}
+.stage:not(.live) .copy{display:block;padding:0}
+.stage:not(.live) .step{max-width:none;min-height:100vh;padding:120px var(--gutter) 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;background:var(--c);color:var(--f)}
+.stage:not(.live) .step-shot{display:block;justify-self:center;height:72vh;width:auto;border-radius:36px;border:8px solid #0A1240}
+
+/* screens mosaic */
+.screens{background:var(--white);color:var(--navy)}
+.screens-head{padding:140px var(--gutter) 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:end}
+.screens-head h2{font-size:clamp(44px,5.4vw,88px)}
+.screens-head p{font-size:20px;line-height:1.45;max-width:28em}
+.mosaic{display:grid;grid-template-columns:repeat(4,1fr)}
+.tile{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--c);color:var(--f);padding:28px 28px 0}
+.tile.wide{grid-column:span 2;aspect-ratio:auto}
+.tile h3{font-size:22px;font-weight:700;font-variation-settings:"wdth" 112;letter-spacing:-.01em}
+.tile img{position:absolute;left:50%;top:96px;width:58%;transform:translateX(-50%);border-radius:22px;border:6px solid #0A1240;transition:transform .6s var(--ease)}
+.tile:hover img{transform:translateX(-50%) translateY(-6px)}
+.tile.wide p{max-width:22em;font-size:clamp(26px,2.6vw,40px);line-height:1.08;font-weight:750;font-variation-settings:"wdth" 115;letter-spacing:-.02em;padding-bottom:28px}
+.tile.wide{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:28px}
+.tile.wide .wide-copy{max-width:50%}
+.tile.wide img{left:auto;right:calc(25% - 14.5%);width:29%;transform:none}
+.tile.wide:hover img{transform:translateY(-6px)}
+.tile.wide .lede{font-size:18px;line-height:1.45;font-weight:420;font-variation-settings:"wdth" 100;letter-spacing:0;max-width:30em;padding:0}
+
+/* plans */
+.plans{background:var(--white);padding:150px var(--gutter) 130px}
+.plans h2{font-size:clamp(44px,5.4vw,88px);max-width:12em}
+.plans .sub{margin-top:22px;font-size:20px;line-height:1.45;max-width:30em}
+.plan-row{margin-top:72px;display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--navy)}
+.plan{padding:36px 36px 40px 0;display:flex;flex-direction:column;gap:18px}
+.plan + .plan{padding-left:36px;border-left:2px solid var(--navy)}
+.plan h3{font-size:24px;font-weight:700;font-variation-settings:"wdth" 112}
+.price{font-size:clamp(64px,6.6vw,104px)}
+.price small{font-size:20px;font-weight:500;font-variation-settings:"wdth" 100;letter-spacing:0;margin-left:6px}
+.plan p{font-size:17px;line-height:1.5;max-width:22em;flex:1}
+.plan .btn{align-self:flex-start}
+.plan.pro{background:var(--blue);color:var(--white);padding-left:36px;padding-right:36px;border-left:0;margin-top:-2px}
+.plan.pro + .plan{border-left:0}
+
+/* closing */
+.cta{background:var(--orange);color:var(--navy);min-height:100vh;padding:150px var(--gutter) 90px;display:flex;flex-direction:column;justify-content:space-between;gap:60px}
+.cta h2{font-size:clamp(56px,10.5vw,184px);max-width:9em}
+.cta-row{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.cta-row p{font-size:20px;line-height:1.45;max-width:26em}
+.cta .btn{background:var(--navy);color:var(--white);min-height:62px;padding:0 36px;font-size:19px}
+footer{background:var(--navy);color:#C9D2F5;padding:56px var(--gutter);display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;font-size:15px;line-height:1.6}
+footer .brand{color:var(--white)}
+footer nav{display:flex;gap:26px;flex-wrap:wrap}
+footer nav a{text-decoration:none}
+footer nav a:hover{color:var(--white)}
+
+/* phone width */
+@media (max-width:820px){
+  .nav-links a:not(.pill){display:none}
+  .nav{padding:16px var(--gutter)}
+  .brand{font-size:17px}.brand img{width:30px;height:30px}
+  .nav-links .pill{padding:9px 14px;font-size:14px}
+  .pin{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start;padding-top:86px}
+  .copy{padding-top:0}
+  .step h1,.step h2{font-size:clamp(36px,10.4vw,56px)}
+  .step h1{font-size:clamp(34px,9.6vw,52px)}
+  .step p{margin-top:14px;font-size:16px}
+  .step .actions{margin-top:18px;gap:18px}
+  .step .btn{min-height:48px;padding:0 22px;font-size:16px}
+  .phone-wrap{height:auto;width:min(52vw,230px);align-self:center;margin-top:8px}
+  .face{border-radius:13.5%/6.2%}
+  .rail{display:none}
+  .stage:not(.live) .step{grid-template-columns:1fr;padding-top:96px}
+  .stage:not(.live) .step-shot{height:auto;width:62vw}
+  .screens-head{grid-template-columns:1fr;padding-top:96px;padding-bottom:40px;gap:18px}
+  .screens-head p,.plans .sub,.cta-row p{font-size:17px}
+  .mosaic{grid-template-columns:1fr 1fr}
+  .tile{padding:18px 16px 0}
+  .tile h3{font-size:16px}
+  .tile img{top:64px;width:74%;border-radius:14px;border-width:4px}
+  .tile.wide{grid-column:span 2;padding:24px 16px;min-height:162vw;justify-content:flex-start;gap:14px}
+  .tile.wide .wide-copy{max-width:none}
+  .tile.wide img{top:auto;bottom:-30%;right:50%;transform:translateX(50%);width:46%}
+  .tile.wide:hover img{transform:translateX(50%) translateY(-6px)}
+  .plans{padding:96px var(--gutter)}
+  .plan-row{grid-template-columns:1fr;margin-top:44px}
+  .plan,.plan + .plan,.plan.pro{padding:28px 0;border-left:0;border-bottom:2px solid var(--navy)}
+  .plan.pro{padding:28px 20px;margin:0 calc(-1 * var(--gutter));padding-left:var(--gutter);padding-right:var(--gutter);border-bottom:0}
+  .cta{min-height:auto;padding:110px var(--gutter) 64px}
+  .cta .btn{width:100%}
+}
+@media (max-width:820px) and (max-height:760px){ .step p{display:none} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top"><img src="../icon.png" alt="">Studwise AI</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#screens">The app</a>
+    <a href="#plans">Plans</a>
+    <a href="#">Sign in</a>
+    <a class="pill" href="#start">Start free trial</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="stage" id="stage" aria-label="How Studwise works">
+  <div class="pin">
+    <div class="flood" aria-hidden="true"></div>
+    <div class="copy">
+      <article class="step" style="--c:var(--blue);--f:#fff">
+        <div>
+          <h1 class="display">Price the job before you leave the driveway.</h1>
+          <p>Studwise writes the estimate from your own prices, sends a quote your client signs from a link, and keeps the money straight until the last invoice.</p>
+          <div class="actions"><a class="btn btn-orange" href="#start">Start 14-day free trial</a><a class="textlink" href="#plans">See plans</a></div>
+        </div>
+        <img class="step-shot" src="../1-home.webp" alt="Studwise home screen with money to collect and today's tasks">
+      </article>
+      <article class="step" style="--c:var(--orange);--f:var(--navy)">
+        <div>
+          <h2 class="display">Say the job out loud.</h2>
+          <p>Talk, type or snap the room. Studwise turns “retile the kitchen walls, about 45 square feet” into line items you can read at a glance.</p>
+        </div>
+        <img class="step-shot" src="../2-new-estimate.webp" alt="New estimate screen where the job is described">
+      </article>
+      <article class="step" style="--c:var(--navy);--f:#fff">
+        <div>
+          <h2 class="display">Your prices. Your markup.</h2>
+          <p>Every line is priced with the unit prices you set, not a national average. Cost and markup stay on your side. They never reach your client.</p>
+        </div>
+        <img class="step-shot" src="../3-price-details.webp" alt="Price details screen with cost and markup per line">
+      </article>
+      <article class="step" style="--c:var(--yellow);--f:var(--navy)">
+        <div>
+          <h2 class="display">Signed from a link.</h2>
+          <p>Your client opens a clean quote in their own language, reads the scope and signs on their phone. No printer, no second visit.</p>
+        </div>
+        <img class="step-shot" src="../4-client-quote.webp" alt="Client quote ready to send">
+      </article>
+      <article class="step" style="--c:var(--green);--f:#fff">
+        <div>
+          <h2 class="display">Know what you made.</h2>
+          <p>Receipts file themselves to the job. What the client pays, what you've spent and your planned profit sit on one screen only you can see.</p>
+        </div>
+        <img class="step-shot" src="../5-job-money.webp" alt="Job money screen with revenue, cost and profit">
+      </article>
+      <article class="step" style="--c:var(--sky);--f:var(--navy)">
+        <div>
+          <h2 class="display">Run the crew, not the paperwork.</h2>
+          <p>Work orders go out in each worker's language. Crew days, site visits and inspections sit on one schedule.</p>
+        </div>
+        <img class="step-shot" src="../7-schedule.webp" alt="Schedule screen with crew days">
+      </article>
+    </div>
+
+    <div class="phone-wrap" aria-hidden="true">
+      <div class="shade"></div>
+      <div class="phone">
+        <div class="side"></div><div class="side r"></div>
+        <div class="face front"><img src="../1-home.webp" alt=""></div>
+        <div class="face back"><img src="../2-new-estimate.webp" alt=""></div>
+      </div>
+    </div>
+
+    <ol class="rail" aria-hidden="true">
+      <li class="on">Start</li><li>Describe</li><li>Price</li><li>Sign</li><li>Profit</li><li>Run</li>
+    </ol>
+  </div>
+</section>
+
+<section class="screens" id="screens" data-bg="#FFFFFF" data-fg="#101C5C">
+  <div class="screens-head">
+    <h2 class="display">Each part of the job has its own color.</h2>
+    <p>Pricing is blue, money is green, the schedule is sky. After a week you stop reading the menus and go by color.</p>
+  </div>
+  <div class="mosaic">
+    <div class="tile" style="--c:var(--blue);--f:#fff"><h3>Home</h3><img src="../1-home.webp" alt="Home screen" loading="lazy"></div>
+    <div class="tile" style="--c:var(--orange);--f:var(--navy)"><h3>Describe the job</h3><img src="../2-new-estimate.webp" alt="New estimate screen" loading="lazy"></div>
+    <div class="tile" style="--c:var(--navy);--f:#fff"><h3>Price details</h3><img src="../3-price-details.webp" alt="Price details screen" loading="lazy"></div>
+    <div class="tile" style="--c:var(--yellow);--f:var(--navy)"><h3>Client quote</h3><img src="../4-client-quote.webp" alt="Client quote screen" loading="lazy"></div>
+    <div class="tile" style="--c:var(--green);--f:#fff"><h3>Job money</h3><img src="../5-job-money.webp" alt="Job money screen" loading="lazy"></div>
+    <div class="tile" style="--c:#0A4D37;--f:#fff"><h3>Money sheet</h3><img src="../6-money-sheet.webp" alt="Money sheet screen" loading="lazy"></div>
+    <div class="tile wide" style="--c:var(--sky);--f:var(--navy)">
+      <h3>Schedule</h3>
+      <div class="wide-copy"><p>Your cost and markup never reach your client.</p><p class="lede">The client sees a clean quote, a contract and invoices. You see what every line cost you and what the job is earning.</p></div>
+      <img src="../7-schedule.webp" alt="Schedule screen" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="plans" id="plans" data-bg="#FFFFFF" data-fg="#101C5C">
+  <h2 class="display">One price a month. Cancel any time.</h2>
+  <p class="sub">Every plan starts with 14 days free. Pick the one that matches how many people are on your jobs.</p>
+  <div class="plan-row">
+    <div class="plan">
+      <h3>Starter</h3>
+      <div class="price display">$19<small>/ month</small></div>
+      <p>For one contractor who wants estimates priced from their own numbers and quotes signed from a link.</p>
+      <a class="btn btn-blue" href="#start">Start free trial</a>
+    </div>
+    <div class="plan pro">
+      <h3>Pro</h3>
+      <div class="price display">$39<small>/ month</small></div>
+      <p>Adds the job side: contracts, invoices, change orders, photos by area and the money sheet.</p>
+      <a class="btn btn-orange" href="#start">Start free trial</a>
+    </div>
+    <div class="plan">
+      <h3>Team</h3>
+      <div class="price display">$79<small>/ month</small></div>
+      <p>For a crew: work orders in each worker's language and one schedule everyone can see.</p>
+      <a class="btn btn-blue" href="#start">Start free trial</a>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="start" data-bg="#FF8A3D" data-fg="#101C5C">
+  <h2 class="display">Price your next job tonight.</h2>
+  <div class="cta-row">
+    <p>Add your unit prices once. Describe the next job on your phone. Send the quote before dinner.</p>
+    <a class="btn" href="#">Start 14-day free trial</a>
+  </div>
+</section>
+</main>
+
+<footer data-bg="#101C5C" data-fg="#FFFFFF">
+  <div>
+    <a class="brand" href="#top"><img src="../icon.png" alt="">Studwise AI</a>
+    <p style="margin-top:14px;max-width:34em">Built by YM LLC, a licensed general contractor in Seattle–Tacoma, for remodelers and small builders.</p>
+  </div>
+  <nav aria-label="Footer"><a href="#plans">Plans</a><a href="#">Sign in</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">studwise.ai</a></nav>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !window.gsap || !window.ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  if (window.Lenis) {
+    var lenis = new Lenis({ lerp: 0.085 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
+    gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(function(a){
+      a.addEventListener('click', function(e){ var id=a.getAttribute('href'); if(id.length>1){ var el=document.querySelector(id); if(el){ e.preventDefault(); lenis.scrollTo(el,{duration:1.6}); } } });
+    });
+  }
+
+  var root = document.documentElement;
+  var stage = document.getElementById('stage');
+  stage.classList.add('live');
+
+  var colors = [['#2457F5','#FFFFFF'],['#FF8A3D','#101C5C'],['#101C5C','#FFFFFF'],['#F6C445','#101C5C'],['#0C6A4B','#FFFFFF'],['#A8D8F0','#101C5C']];
+  var shots = ['1-home','2-new-estimate','3-price-details','4-client-quote','5-job-money','7-schedule'].map(function(n){ return '../'+n+'.webp'; });
+  shots.forEach(function(s){ var i=new Image(); i.src=s; });
+  var steps = gsap.utils.toArray('.step');
+  var rail = gsap.utils.toArray('.rail li');
+  var phone = document.querySelector('.phone');
+  var shade = document.querySelector('.shade');
+  var front = document.querySelector('.face.front img');
+  var back = document.querySelector('.face.back img');
+  var n = steps.length;
+  var mix = gsap.utils.interpolate;
+  var clamp = gsap.utils.clamp(0,1);
+  function smooth(t){ t = clamp((t - 0.18) / 0.64); return t*t*(3-2*t); } // hold, turn, hold
+
+  function setColors(bg, fg, nav){ root.style.setProperty('--bg', bg); root.style.setProperty('--fg', fg); root.style.setProperty('--navbg', nav || 'transparent'); }
+  var flood = document.querySelector('.flood');
+  var wrap = document.querySelector('.phone-wrap');
+  var pinEl = document.querySelector('.pin');
+  var geo = {x:0,y:0,r:0};
+  function measure(){
+    var pr = pinEl.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+    geo.x = wr.left - pr.left + wr.width/2; geo.y = wr.top - pr.top + wr.height/2;
+    geo.r = Math.hypot(Math.max(geo.x, pr.width - geo.x), Math.max(geo.y, pr.height - geo.y)) + 20;
+  }
+  measure(); ScrollTrigger.addEventListener('refresh', measure);
+
+  function render(p){
+    var raw = p * (n - 1);
+    var i = Math.min(n - 2, Math.floor(raw));
+    var e = smooth(raw - i);
+    var s = i + e;                                  // eased step position
+    // the next color floods out from behind the phone as it turns
+    var fe = clamp((e - 0.1) / 0.8); fe = 1 - Math.pow(1 - fe, 2.2);
+    var h = e < 0.5 ? i : i+1;
+    setColors(colors[h][0], colors[h][1]);
+    root.style.setProperty('--pinbg', colors[i][0]);
+    flood.style.background = colors[i+1][0];
+    flood.style.clipPath = 'circle(' + (fe * geo.r).toFixed(1) + 'px at ' + geo.x.toFixed(1) + 'px ' + geo.y.toFixed(1) + 'px)';
+    var ang = s * 180;
+    var edge = Math.abs(Math.sin(ang * Math.PI / 180));
+    gsap.set(phone, { rotationY: ang - 16, rotationX: 4, scale: 1 - edge * 0.06, y: -edge * 14 });
+    gsap.set(shade, { scaleX: 1 - edge * 0.55, opacity: 1 - edge * 0.5 });
+    var f = Math.min(n - 1, Math.round(s / 2) * 2);
+    var b = Math.min(n - 1, Math.max(1, Math.round((s - 1) / 2) * 2 + 1));
+    if (front.getAttribute('src') !== shots[f]) front.setAttribute('src', shots[f]);
+    if (back.getAttribute('src') !== shots[b]) back.setAttribute('src', shots[b]);
+    steps.forEach(function(el, k){
+      var d = s - k;
+      var o = clamp(1 - Math.abs(d) * 2.4);
+      el.style.opacity = o;
+      el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
+      el.style.transform = 'translateY(' + (-d * 60) + 'px)';
+    });
+    var on = Math.round(s);
+    rail.forEach(function(li, k){ li.classList.toggle('on', k === on); });
+  }
+  render(0);
+
+  ScrollTrigger.create({
+    trigger: stage, pin: '.pin', start: 'top top',
+    end: function(){ return '+=' + (window.innerHeight * (n - 1) * 1.1); },
+    scrub: 0.6,
+    onUpdate: function(self){ render(self.progress); }
+  });
+
+  // nav color follows whichever flat field is under it
+  gsap.utils.toArray('[data-bg]').forEach(function(sec){
+    ScrollTrigger.create({ trigger: sec, start: 'top 40px', end: 'bottom 40px',
+      onToggle: function(self){ if (self.isActive) setColors(sec.dataset.bg, sec.dataset.fg, sec.dataset.bg); } });
+  });
+  ScrollTrigger.create({ trigger: stage, start: 'top top', end: 'bottom 40px', onEnterBack: function(){ render(1); } });
+
+  // one entrance: the phone arrives turning
+  gsap.from(phone, { rotationY: -80, y: 60, opacity: 0, duration: 1.4, ease: 'expo.out', clearProps: 'opacity' });
+  gsap.from('.step:first-child > div > *', { y: 40, opacity: 0, duration: 1.1, stagger: 0.08, ease: 'expo.out' });
+})();
+</script>
+</body>
+</html>

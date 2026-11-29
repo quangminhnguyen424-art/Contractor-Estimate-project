@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studwise app screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&family=Onest:wght@400..600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141B36;--ink-2:#4A5273;--blue:#2457F5;--orange:#FF7A2F;--serif:"Fraunces",Georgia,serif;--sans:"Onest",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(60vw 50vw at 10% 0%,#FFE0D0,transparent 60%),radial-gradient(60vw 60vw at 100% 100%,#CFDBFF,transparent 60%),#F1F1F7}
+.stage{display:flex;gap:40px;justify-content:center;padding:60px 20px;flex-wrap:wrap}
+.dev{width:390px;height:844px;border-radius:54px;position:relative;overflow:hidden;flex:none;
+  box-shadow:0 0 0 1px rgba(255,255,255,.8),0 0 0 9px #E9EAF1,0 0 0 10px rgba(20,27,54,.12),0 60px 100px -40px rgba(20,30,80,.45)}
+.sb{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-size:15px;font-weight:600;z-index:10}
+.sb .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.sb .bat{width:26px;height:12px;border-radius:4px;border:1.5px solid currentColor;position:relative}.sb .bat::after{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:currentColor;border-radius:2px}
+.display{font-family:var(--serif);font-weight:330;font-variation-settings:"SOFT" 100,"opsz" 144;letter-spacing:-.025em;line-height:1}
+.glass{background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 20px 40px -26px rgba(26,36,90,.35)}
+.blob{position:absolute;border-radius:50%;filter:blur(40px)}
+.chk{width:22px;height:22px;border-radius:50%;background:var(--orange);display:inline-grid;place-items:center;flex:none}.chk svg{width:12px;height:12px}
+.ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
+.ico svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* orb */
+.orb{position:absolute;border-radius:50%;
+  background:radial-gradient(circle at 31% 26%,rgba(255,255,255,.95) 0 3%,rgba(255,255,255,.35) 11%,transparent 30%),radial-gradient(circle at 68% 80%,rgba(255,255,255,.5),transparent 24%),radial-gradient(circle,rgba(255,255,255,.08) 55%,rgba(255,255,255,.3) 70%,rgba(255,255,255,.05) 71%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset -18px -24px 50px rgba(36,87,245,.22),inset 24px 20px 50px rgba(255,255,255,.5),0 40px 70px -30px rgba(30,45,120,.45);
+  -webkit-backdrop-filter:blur(3px) saturate(1.7);backdrop-filter:blur(3px) saturate(1.7)}
+.orb::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 40deg,#86A9FF,#FFC2A6,#FFE7A8,#9FEBDD,#FFB0C6,#9DB6FF,#86A9FF);
+  -webkit-mask:radial-gradient(circle,transparent 54%,#000 71%,#000 72%,transparent 73%);mask:radial-gradient(circle,transparent 54%,#000 71%,#000 72%,transparent 73%);filter:blur(5px);opacity:.95;mix-blend-mode:screen}
+
+/* ---------- 1 sign in ---------- */
+.s1{background:linear-gradient(170deg,#FFE3D3 0%,#F8E9EE 40%,#DDE5FF 100%)}
+.b{position:absolute;border-radius:50%;width:var(--s);height:var(--s);left:var(--x);top:var(--y)}
+.bg{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(255,255,255,.15) 40%,rgba(198,212,255,.3) 80%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset -6px -8px 14px rgba(36,87,245,.12)}
+.ph{background-repeat:no-repeat;background-color:#fff;background-size:calc(645px * var(--z)) auto;background-position:calc(var(--s) / 2 - var(--cx) * var(--z) * 1px) calc(var(--s) / 2 - var(--cy) * var(--z) * 1px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 18px 30px -16px rgba(26,36,90,.45)}
+.ph::after,.tx::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.8),transparent 30%);box-shadow:inset 0 -10px 20px rgba(36,87,245,.12)}
+.tx{box-shadow:0 18px 30px -16px rgba(26,36,90,.45)}
+.tile{background:linear-gradient(#fff 0 0) 0 0/100% 100%,#E8ECF4;background:repeating-linear-gradient(0deg,#DCE2EE 0 2px,transparent 2px 22px),repeating-linear-gradient(90deg,#DCE2EE 0 2px,transparent 2px 44px),linear-gradient(135deg,#FAFBFF,#E9EEF8)}
+.wood{background:repeating-linear-gradient(100deg,rgba(120,72,40,.18) 0 2px,transparent 2px 9px),linear-gradient(135deg,#E9C29A,#C98D5E)}
+.quartz{background:radial-gradient(circle at 70% 30%,rgba(150,160,180,.35),transparent 30%),linear-gradient(120deg,transparent 40%,rgba(140,150,170,.4) 42%,transparent 46%),linear-gradient(135deg,#FBFBFD,#E5E7EE)}
+.paint{background:radial-gradient(circle at 30% 30%,#9FB6FF,#2457F5)}
+.slate{background:repeating-linear-gradient(45deg,#4E566E 0 14px,#5A6380 14px 28px)}
+.s1 .center{position:absolute;left:50%;top:300px;transform:translate(-50%,-50%);width:210px;height:210px}
+.s1 .center .word{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-weight:400;font-size:34px;letter-spacing:-.02em;color:var(--ink);font-variation-settings:"SOFT" 100,"opsz" 72}
+.s1 .bottom{position:absolute;left:0;right:0;bottom:0;padding:0 28px 44px;text-align:center}
+.s1 h1{font-size:46px}
+.s1 p{color:var(--ink-2);font-size:16px;margin:14px auto 26px;max-width:28ch;line-height:1.5}
+.pillbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:999px;background:var(--ink);color:#fff;font-weight:550;font-size:17px;box-shadow:0 16px 30px -14px rgba(20,27,54,.7)}
+.s1 .alt{margin-top:16px;font-size:15px;color:var(--ink-2)}.s1 .alt b{color:var(--blue);font-weight:550}
+
+/* ---------- shared app chrome ---------- */
+.app{background:linear-gradient(180deg,#F4F2F8,#EAF0FF)}
+.pad{position:absolute;inset:50px 0 0;padding:14px 20px 0}
+.top{display:flex;justify-content:space-between;align-items:center;height:40px}
+.top .brand{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:19px}
+.top .brand img{width:24px;height:24px;border-radius:7px}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#C6D4FF,#FFD2BC);display:grid;place-items:center;font-size:14px;font-weight:600}
+.hello{font-size:38px;margin-top:14px}
+.date{color:var(--ink-2);font-size:15px;margin-top:6px}
+.money{margin-top:18px;border-radius:30px;padding:22px 22px 20px;color:#EEF1FF;position:relative;overflow:hidden;background:linear-gradient(150deg,#1B2550,#141B36 60%);box-shadow:0 30px 50px -26px rgba(20,27,54,.8)}
+.money .orb{width:170px;height:170px;right:-46px;top:-56px;opacity:.9}
+.money .l{font-size:14px;color:rgba(238,241,255,.7)}
+.money .big{font-size:62px;margin:8px 0 6px;font-weight:300}
+.money .row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:rgba(238,241,255,.75)}
+.money .act{background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:550;font-size:14px}
+.h2{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 10px;font-family:var(--serif);font-size:21px;font-weight:420;letter-spacing:-.01em}
+.h2 a{font-family:var(--sans);font-size:14px;color:var(--blue);font-weight:550}
+.list{border-radius:26px;padding:4px 14px}
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:15px;line-height:1.3}
+.li+.li{border-top:1px solid rgba(20,27,54,.07)}
+.li .t{flex:1}.li small{display:block;color:var(--ink-2);font-size:13px;margin-top:2px}
+.li .go{color:var(--blue);font-weight:550;font-size:14px}
+.sched{display:grid;grid-template-columns:52px 1fr;gap:0 10px;font-size:15px}
+.sched .tm{color:var(--ink-2);font-size:13.5px;padding-top:12px;text-align:right;font-variant-numeric:tabular-nums}
+.sched .ev{padding:10px 0 10px 16px;border-left:2px solid rgba(36,87,245,.25);position:relative}
+.sched .ev::before{content:"";position:absolute;left:-6px;top:16px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--blue)}
+.sched .ev.now::before{background:var(--blue)}
+.sched small{display:block;color:var(--ink-2);font-size:13px}
+.tab{position:absolute;left:16px;right:16px;bottom:22px;height:68px;border-radius:999px;display:flex;align-items:center;justify-content:space-around;padding:0 10px;z-index:5}
+.tab svg{width:24px;height:24px;stroke:var(--ink-2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab .on svg{stroke:var(--ink)}
+.tab .plus{width:52px;height:52px;border-radius:50%;background:var(--orange);display:grid;place-items:center;box-shadow:0 12px 24px -10px var(--orange)}
+.tab .plus svg{stroke:#fff;stroke-width:2.2}
+
+/* ---------- job ---------- */
+.back{display:flex;align-items:center;gap:6px;color:var(--blue);font-size:16px;font-weight:550}
+.back svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.jt{font-size:36px;margin-top:12px}
+.addr{color:var(--ink-2);font-size:14.5px;margin-top:6px}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:18px}
+.stages div{font-size:12px;color:var(--ink-2)}
+.stages div::before{content:"";display:block;height:4px;border-radius:4px;background:rgba(20,27,54,.12);margin-bottom:6px}
+.stages .done::before{background:var(--ink)}.stages .cur{color:var(--ink);font-weight:600}.stages .cur::before{background:var(--blue)}
+.pricec{margin-top:16px;border-radius:30px;padding:20px 22px;position:relative;overflow:hidden}
+.pricec .orb{width:150px;height:150px;right:-40px;bottom:-60px}
+.pricec .l{font-size:14px;color:var(--ink-2);display:flex;justify-content:space-between;align-items:center}
+.pricec .big{font-size:58px;margin-top:6px;font-weight:300}
+.signed{display:inline-flex;align-items:center;gap:7px;background:#FFF1E8;color:#B4480E;font-size:13px;font-weight:600;padding:4px 11px 4px 4px;border-radius:999px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stat{border-radius:24px;padding:14px 16px}
+.stat .l{font-size:13px;color:var(--ink-2)}
+.stat b{display:block;font-family:var(--serif);font-weight:380;font-size:28px;letter-spacing:-.02em;margin:4px 0 2px}
+.stat small{font-size:12.5px;color:var(--ink-2)}
+.priv{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2);margin:10px 4px 0}
+.priv svg{width:15px;height:15px;stroke:var(--blue);fill:none;stroke-width:1.8;flex:none}
+.areas{display:flex;gap:14px;margin-top:2px}
+.area{text-align:center;font-size:12.5px;color:var(--ink-2);width:72px}
+.area .c{width:68px;height:68px;border-radius:50%;margin:0 auto 7px;position:relative}
+.area .c::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.8),transparent 32%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 -8px 16px rgba(36,87,245,.12)}
+.area .c{box-shadow:0 14px 24px -14px rgba(26,36,90,.5)}
+.area .add{background:rgba(255,255,255,.5);display:grid;place-items:center;color:var(--blue);font-size:28px;font-weight:300}
+.job .cta{position:absolute;left:20px;right:20px;bottom:30px}
+</style>
+</head>
+<body>
+<div class="stage">
+
+<!-- 1 SIGN IN -->
+<div class="dev s1">
+  <div class="sb"><span>9:41</span><i class="isl"></i><span class="bat"></span></div>
+  <div class="b bg" style="--s:54px;--x:28px;--y:70px"></div>
+  <div class="b ph" style="--s:96px;--x:240px;--y:66px;--z:.42;--cx:480;--cy:307;background-image:url(../3-price-details.webp)"></div>
+  <div class="b tx tile" style="--s:74px;--x:40px;--y:150px"></div>
+  <div class="b bg" style="--s:30px;--x:180px;--y:96px"></div>
+  <div class="b tx wood" style="--s:64px;--x:310px;--y:200px"></div>
+  <div class="b ph" style="--s:84px;--x:-16px;--y:262px;--z:.45;--cx:460;--cy:560;background-image:url(../5-job-money.webp)"></div>
+  <div class="b tx quartz" style="--s:58px;--x:318px;--y:300px"></div>
+  <div class="b bg" style="--s:42px;--x:96px;--y:400px"></div>
+  <div class="b tx paint" style="--s:36px;--x:262px;--y:418px"></div>
+  <div class="b ph" style="--s:70px;--x:300px;--y:384px;--z:.42;--cx:130;--cy:298;background-image:url(../1-home.webp)"></div>
+  <div class="b tx slate" style="--s:40px;--x:20px;--y:420px"></div>
+  <div class="b bg" style="--s:22px;--x:140px;--y:40px"></div>
+  <div class="center"><div class="orb" style="inset:0"></div><div class="word">Studwise</div></div>
+  <div class="bottom">
+    <h1 class="display">Your prices.<br>Your markup.</h1>
+    <p>Estimates written with your own numbers, signed from a link.</p>
+    <div class="pillbtn">Continue with email</div>
+    <div class="alt">New here? <b>Start 14-day free trial</b></div>
+  </div>
+</div>
+
+<!-- 2 HOME -->
+<div class="dev app">
+  <div class="blob" style="width:260px;height:260px;left:-80px;top:-40px;background:#FFD9C6"></div>
+  <div class="blob" style="width:260px;height:260px;right:-90px;top:380px;background:#C6D4FF"></div>
+  <div class="sb"><span>9:41</span><i class="isl"></i><span class="bat"></span></div>
+  <div class="pad">
+    <div class="top"><span class="brand"><img src="../icon.png" alt="">Studwise</span><span class="av">M</span></div>
+    <h1 class="display hello">Morning, Minh</h1>
+    <p class="date">Saturday, November 28</p>
+    <div class="money">
+      <div class="orb"></div>
+      <div class="l">To collect today</div>
+      <div class="display big">$4,628</div>
+      <div class="row"><span>Lee kitchen deposit, 30%</span><span class="act">Send invoice</span></div>
+    </div>
+    <div class="h2">Needs you<a>See all</a></div>
+    <div class="list glass">
+      <div class="li"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6"/></svg></span><span class="t">2 receipts need a job</span><span class="go">Sort</span></div>
+      <div class="li"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5M15 14.5c3 0 5 1.6 5 4.5"/></svg></span><span class="t">Crew check-in, hall bath<small>2 of 3 here</small></span><span class="go">Open</span></div>
+    </div>
+    <div class="h2">Today<a>Schedule</a></div>
+    <div class="sched">
+      <span class="tm">8:00</span><div class="ev now">Hall bath, tile day<small>Crew of 3</small></div>
+      <span class="tm">1:30</span><div class="ev">Lee kitchen, final measure<small>418 Cedar Hollow Rd</small></div>
+    </div>
+  </div>
+  <nav class="tab glass">
+    <span class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span>
+    <span><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5h6v2"/></svg></span>
+    <span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    <span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+    <span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>
+  </nav>
+</div>
+
+<!-- 3 JOB -->
+<div class="dev app job">
+  <div class="blob" style="width:280px;height:280px;right:-100px;top:-60px;background:#C6D4FF"></div>
+  <div class="blob" style="width:240px;height:240px;left:-90px;top:470px;background:#FFDCCB"></div>
+  <div class="sb"><span>9:41</span><i class="isl"></i><span class="bat"></span></div>
+  <div class="pad">
+    <div class="top"><span class="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Jobs</span><span class="ico" style="width:36px;height:36px"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg></span></div>
+    <h1 class="display jt">Lee kitchen remodel</h1>
+    <p class="addr">Grace Lee, 418 Cedar Hollow Rd, Renton</p>
+    <div class="stages"><div class="done">Estimate</div><div class="done">Sent</div><div class="cur">Signed</div><div>Underway</div><div>Finished</div></div>
+    <div class="pricec glass">
+      <div class="orb"></div>
+      <div class="l">Client price<span class="signed"><span class="chk"><svg viewBox="0 0 14 14" fill="none"><path d="M3 7.4l2.6 2.5L11 4.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Signed</span></div>
+      <div class="display big">$15,427</div>
+    </div>
+    <div class="stats">
+      <div class="stat glass"><span class="l">Planned profit</span><b>$2,572</b><small>after your cost</small></div>
+      <div class="stat glass"><span class="l">Markup</span><b>20%</b><small>on every line</small></div>
+    </div>
+    <p class="priv"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Only you see cost and profit.</p>
+    <div class="h2">Photos by area<a>Add</a></div>
+    <div class="areas">
+      <div class="area"><div class="c tile"></div>Tile walls</div>
+      <div class="area"><div class="c wood"></div>Cabinets</div>
+      <div class="area"><div class="c quartz"></div>Counter</div>
+      <div class="area"><div class="c add">+</div>New area</div>
+    </div>
+  </div>
+  <div class="cta"><div class="pillbtn">Send deposit invoice</div></div>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studwise app screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2457F5;--orange:#FF8A3D;--navy:#101C5C;--yellow:#F6C445;--green:#0C6A4B;--sky:#A8D8F0;--line:#E3E7F2;--mute:#5B6489}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Archivo",system-ui,sans-serif;background:#E8ECF5;color:var(--navy);-webkit-font-smoothing:antialiased;padding:64px 56px;min-height:100vh}
+.row{display:flex;gap:48px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.disp{font-weight:800;font-variation-settings:"wdth" 118;letter-spacing:-.025em;line-height:.94}
+.wide{font-variation-settings:"wdth" 112}
+.screen{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;background:#fff;box-shadow:0 0 0 10px #0A1240,0 40px 80px -30px rgba(16,28,92,.45);flex:none}
+.status{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0;font-size:16px;font-weight:650;z-index:3}
+.status .island{position:absolute;left:50%;top:11px;width:122px;height:35px;border-radius:20px;background:#000;transform:translateX(-50%)}
+.status svg{display:block}
+.sicons{display:flex;gap:6px;align-items:center}
+
+/* welcome */
+.welcome{background:var(--blue);color:#fff}
+.welcome .mark{position:absolute;top:118px;left:50%;width:210px;height:210px;transform:translateX(-50%);perspective:900px}
+.welcome .mark img{width:100%;height:100%;border-radius:48px;transform:rotateY(-24deg) rotateX(8deg);box-shadow:30px 40px 0 -6px rgba(10,18,64,.28),0 0 0 2px rgba(255,255,255,.15)}
+.welcome h1{position:absolute;left:28px;right:24px;top:388px;font-size:46px}
+.welcome p{position:absolute;left:28px;right:28px;top:600px;font-size:17px;line-height:1.45;color:#DCE4FF}
+.welcome .btns{position:absolute;left:24px;right:24px;bottom:44px;display:grid;gap:12px}
+.pill{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:99px;font:inherit;font-weight:650;font-size:17px;border:0}
+.pill.white{background:#fff;color:var(--navy)}
+.pill.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+
+/* home */
+.home .top{background:var(--blue);color:#fff;padding:66px 24px 64px;height:330px}
+.hello{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:600}
+.avatar{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;font-weight:750;font-size:15px}
+.home .lbl{margin-top:34px;font-size:16px;color:#DCE4FF}
+.home .big{margin-top:6px;font-size:66px}
+.tag{display:inline-flex;align-items:center;gap:6px;margin-top:14px;height:30px;padding:0 12px;border-radius:99px;font-size:14px;font-weight:650}
+.tag.orange{background:var(--orange);color:var(--navy)}
+.sheet{position:absolute;left:0;right:0;top:300px;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:26px 20px 0}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 12px}
+.sh h2{font-size:21px;font-weight:750;font-variation-settings:"wdth" 112;letter-spacing:-.01em}
+.sh a{font-size:15px;color:var(--blue);font-weight:600;text-decoration:none}
+.item{display:flex;gap:14px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.35}
+.item:last-child{border-bottom:0}
+.dot{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
+.item .act{margin-left:auto;color:var(--blue);font-weight:650;font-size:15px;white-space:nowrap}
+.day{margin-top:18px;background:var(--sky);border-radius:22px;padding:16px 18px}
+.day .t{display:flex;gap:14px;padding:7px 0;font-size:15px;line-height:1.35}
+.day .t b{flex:none;width:66px;font-weight:700}
+.day .t span{color:#24326E}
+
+/* bar */
+.bar{position:absolute;left:18px;right:18px;bottom:26px;height:68px;border-radius:99px;background:var(--navy);display:flex;align-items:center;justify-content:space-around;padding:0 10px;z-index:4;box-shadow:0 14px 30px -12px rgba(16,28,92,.6)}
+.bar span{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:#8E9AD0}
+.bar span.on{color:#fff}
+.bar .plus{width:52px;height:52px;background:var(--orange);color:var(--navy)}
+
+/* job */
+.job .top{background:var(--orange);color:var(--navy);padding:62px 24px 0;height:378px}
+.back{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600}
+.job h1{margin-top:22px;font-size:40px}
+.job .addr{margin-top:8px;font-size:15px;color:#3A2A40}
+.stages{margin-top:22px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.stages i{height:5px;border-radius:3px;background:rgba(16,28,92,.22)}
+.stages i.done{background:var(--navy)}
+.stg-l{display:flex;justify-content:space-between;margin-top:9px;font-size:13px;font-weight:600}
+.job .price{margin-top:22px;display:flex;align-items:baseline;justify-content:space-between}
+.job .price b{font-size:52px}
+.job .price span{font-size:15px;font-weight:600}
+.job .sheet{top:352px;padding-top:20px}
+.money{background:var(--green);color:#fff;border-radius:24px;padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.money .k{font-size:14px;color:#BFE5D4}
+.money .v{font-size:30px}
+.money .note{grid-column:1/-1;margin-top:10px;font-size:13.5px;color:#BFE5D4;display:flex;gap:8px;align-items:center}
+.photos{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:104px 76px;gap:8px}
+.ph{position:relative;border-radius:18px;overflow:hidden;padding:10px 12px;display:flex;align-items:flex-end;font-size:13px;font-weight:650}
+.ph span{background:rgba(255,255,255,.92);color:var(--navy);padding:4px 10px;border-radius:99px}
+.ph.tile{grid-row:span 2;background-color:#DDE6EE;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:30px 30px}
+.ph.cab{background:linear-gradient(90deg,#2C3E70 0 31%,#22325E 31% 33%,#2C3E70 33% 64%,#22325E 64% 66%,#2C3E70 66%)}
+.ph.floor{background:repeating-linear-gradient(90deg,#C9955F 0 46px,#B9824C 46px 48px)}
+.cap{color:#fff;font-size:15px}
+</style>
+</head>
+<body>
+<div class="row">
+
+  <!-- 1. welcome -->
+  <section class="screen welcome" aria-label="Welcome">
+    <div class="status"><span>9:41</span><div class="island"></div><div class="sicons"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/></svg></div></div>
+    <div class="mark"><img src="../icon.png" alt="Studwise AI"></div>
+    <h1 class="disp">Price the job before you leave the driveway.</h1>
+    <p>Your prices, your markup. Quotes your client signs from a link.</p>
+    <div class="btns">
+      <button class="pill white">Create account</button>
+      <button class="pill ghost">Sign in</button>
+    </div>
+  </section>
+
+  <!-- 2. home -->
+  <section class="screen home" aria-label="Home">
+    <div class="status" style="color:#fff"><span>9:41</span><div class="island"></div><div class="sicons"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/></svg></div></div>
+    <div class="top">
+      <div class="hello"><span>Morning, Minh</span><span class="avatar">MN</span></div>
+      <div class="lbl">To collect</div>
+      <div class="big disp">$101,932</div>
+      <span class="tag orange">1 invoice overdue</span>
+    </div>
+    <div class="sheet">
+      <div class="sh"><h2>Needs you</h2><a href="#">See all 11</a></div>
+      <div class="item"><span class="dot" style="background:#DDF0E8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C6A4B" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>2 receipts need a job<span class="act">Sort</span></div>
+      <div class="item"><span class="dot" style="background:#FDF1CC"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6200" stroke-width="2" stroke-linecap="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></span>Primary bath refresh: quote sent, not signed yet<span class="act">Nudge</span></div>
+      <div class="item"><span class="dot" style="background:#DDF0E8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C6A4B" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M16 7H10a3 3 0 000 6h4a3 3 0 010 6H7"/></svg></span>Hall bath: spent more than paid so far<span class="act">Invoice</span></div>
+      <div class="day">
+        <div class="sh" style="margin:0 0 6px"><h2>Today</h2><a href="#" style="color:var(--navy)">Schedule</a></div>
+        <div class="t"><b>8:00</b><span>Crew day: Hall bath with Luis and Tuan</span></div>
+        <div class="t"><b>10:00</b><span>Site visit: Primary bath refresh</span></div>
+      </div>
+    </div>
+    <nav class="bar" aria-label="Tabs">
+      <span class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></span>
+      <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/></svg></span>
+      <span class="plus"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+      <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M16 7H10a3 3 0 000 6h4a3 3 0 010 6H7"/></svg></span>
+    </nav>
+  </section>
+
+  <!-- 3. job -->
+  <section class="screen job" aria-label="Job: Lee kitchen remodel">
+    <div class="status"><span>9:41</span><div class="island"></div><div class="sicons"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/></svg></div></div>
+    <div class="top">
+      <div class="back"><span>‹ Jobs</span><span>Share quote</span></div>
+      <h1 class="disp">Lee kitchen remodel</h1>
+      <div class="addr">Grace Lee, 4410 Fircrest Ln, Tacoma</div>
+      <div class="stages"><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i></div>
+      <div class="stg-l"><span>Estimate</span><span>Sent</span><span>Signed</span><span style="opacity:.55">Underway</span><span style="opacity:.55">Done</span></div>
+      <div class="price"><b class="disp">$15,427</b><span>Client price</span></div>
+    </div>
+    <div class="sheet">
+      <div class="money">
+        <div><div class="k">Markup</div><div class="v disp">20%</div></div>
+        <div><div class="k">Planned profit</div><div class="v disp">$2,572</div></div>
+        <div class="note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Only you see this. Never on the client's quote.</div>
+      </div>
+      <div class="sh" style="margin-top:22px"><h2>Photos by area</h2><a href="#">Add</a></div>
+      <div class="photos">
+        <div class="ph tile"><span>Tile walls, 45 SF</span></div>
+        <div class="ph cab"><span>Cabinets</span></div>
+        <div class="ph floor"><span>Floor</span></div>
+      </div>
+    </div>
+    <nav class="bar" aria-label="Tabs">
+      <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></span>
+      <span class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 4h6v3h4a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9a2 2 0 012-2h4zm2 0v3h2V5h-2z"/></svg></span>
+      <span class="plus"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+      <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M16 7H10a3 3 0 000 6h4a3 3 0 010 6H7"/></svg></span>
+    </nav>
+  </section>
+</div>
+</body>
+</html>

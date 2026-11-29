@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studwise app screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#07090D;--night-2:#0E1117;--night-3:#151922;--ivory:#EEE8DC;--mute:#8E9099;--line:rgba(238,232,220,.11);--lamp:#F5B860;--brand:#2457F5;
+  --serif:"Bodoni Moda",Georgia,serif;--sans:"Schibsted Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(90% 70% at 50% 0%,#14110C,#050608 70%);color:var(--ivory);font:400 15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;
+  display:flex;justify-content:center;align-items:center;padding:60px 30px}
+.row{display:flex;gap:30px;flex-wrap:wrap;justify-content:center}
+.device{width:390px;height:844px;border-radius:54px;position:relative;overflow:hidden;background:var(--night);
+  box-shadow:0 0 0 10px #0B0C0F,0 0 0 11px rgba(255,255,255,.1),0 60px 120px -30px #000}
+.status{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0;font:600 15px var(--sans);z-index:5}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;transform:translateX(-50%);background:#000;border-radius:20px;z-index:6}
+.sig{display:flex;gap:5px;align-items:center}.sig i{display:block;width:17px;height:10px;border:1.5px solid var(--ivory);border-radius:3px;position:relative}
+.sig i::after{content:"";position:absolute;inset:1.5px 4px 1.5px 1.5px;background:var(--ivory);border-radius:1px}
+.serif{font-family:var(--serif);font-variation-settings:"opsz" 96;font-weight:400}
+.pill{display:flex;align-items:center;justify-content:center;height:56px;border-radius:999px;font:500 16px var(--sans);border:0;width:100%}
+.pill.lamp{background:var(--lamp);color:#1B1206}
+.muted{color:var(--mute)}
+
+/* drawn "photos": warm-lit finishes */
+.tile{background:
+  radial-gradient(70% 90% at 30% 10%,rgba(255,214,160,.38),transparent 65%),
+  repeating-linear-gradient(90deg,rgba(40,34,28,.55) 0 2px,transparent 2px 38px),
+  repeating-linear-gradient(0deg,rgba(40,34,28,.55) 0 2px,transparent 2px 19px),
+  linear-gradient(#CFC6B6,#9C9384)}
+.wood{background:
+  radial-gradient(80% 80% at 70% 0%,rgba(255,200,130,.35),transparent 60%),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 2px,transparent 2px 64px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 7px),
+  linear-gradient(#6A4A33,#3A2719)}
+.floorw{background:
+  radial-gradient(90% 70% at 50% 0%,rgba(255,210,150,.3),transparent 70%),
+  repeating-linear-gradient(45deg,rgba(0,0,0,.28) 0 2px,transparent 2px 26px),
+  repeating-linear-gradient(-45deg,rgba(0,0,0,.18) 0 1px,transparent 1px 52px),
+  linear-gradient(#8C6A4A,#5B4330)}
+.kitchen{position:relative;background:linear-gradient(#1A140F,#0B0907)}
+.kitchen .uppers{position:absolute;left:0;right:0;top:0;height:44%}
+.kitchen .splash{position:absolute;left:0;right:0;top:44%;height:26%}
+.kitchen .counter{position:absolute;left:0;right:0;top:70%;height:4%;background:linear-gradient(#E9E1D2,#A69C8C)}
+.kitchen .lowers{position:absolute;left:0;right:0;top:74%;bottom:0}
+.kitchen .pendant{position:absolute;top:0;width:2px;height:24%;background:#000}
+.kitchen .pendant::after{content:"";position:absolute;left:-13px;bottom:-14px;width:28px;height:16px;border-radius:14px 14px 4px 4px;background:#111;box-shadow:0 14px 40px 18px rgba(255,190,110,.55)}
+.shade{position:absolute;inset:0;background:linear-gradient(rgba(7,9,13,.25),rgba(7,9,13,0) 30%,rgba(7,9,13,.2) 55%,var(--night) 100%)}
+
+/* 1 welcome */
+.welcome .lightroom{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 34%,rgba(245,184,96,.2),transparent 70%)}
+.welcome .beam{position:absolute;left:50%;top:-80px;width:520px;height:560px;transform:translateX(-50%);
+  background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(245,184,96,.12) 172deg,rgba(255,220,170,.2) 180deg,rgba(245,184,96,.12) 188deg,transparent 200deg);filter:blur(14px);
+  -webkit-mask:linear-gradient(#000 50%,transparent);mask:linear-gradient(#000 50%,transparent)}
+.welcome .mark{position:absolute;left:50%;top:228px;width:112px;height:112px;transform:translateX(-50%) rotate(-6deg);border-radius:28px;
+  box-shadow:0 40px 60px -16px #000,0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.25)}
+.welcome .mark img{width:100%;height:100%;border-radius:28px}
+.welcome .plinthglow{position:absolute;left:50%;top:350px;width:260px;height:50px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(245,184,96,.35),transparent);filter:blur(6px)}
+.welcome .copy{position:absolute;left:28px;right:28px;bottom:44px}
+.welcome h1{font-size:70px;line-height:.92;letter-spacing:-.035em}
+.welcome .tag{font:italic 400 22px/1.25 var(--serif);color:var(--lamp);margin:16px 0 34px;max-width:16ch}
+.welcome .alt{display:block;text-align:center;margin-top:18px;color:var(--mute);font-size:15px}
+.welcome .alt b{color:var(--ivory);font-weight:500}
+
+/* 2 home */
+.home .wrap{padding:60px 22px 0}
+.home .top{display:flex;justify-content:space-between;align-items:center}
+.home .top .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#3A3F4A,#1A1D24);display:grid;place-items:center;font:500 14px var(--sans);box-shadow:inset 0 0 0 1px var(--line)}
+.hero-num{margin-top:18px;border-radius:30px;padding:20px 22px 18px;position:relative;overflow:hidden;
+  background:radial-gradient(90% 120% at 100% 0%,rgba(245,184,96,.22),transparent 60%),linear-gradient(160deg,#171A21,#0C0E13);box-shadow:inset 0 0 0 1px var(--line)}
+.hero-num .big{font-size:72px;line-height:1;letter-spacing:-.04em;margin:6px 0 8px}
+.hero-num .big sup{font-size:.42em;vertical-align:.95em;margin-right:2px}
+.hero-num .act{display:inline-flex;height:38px;align-items:center;padding:0 16px;border-radius:999px;background:var(--lamp);color:#1B1206;font-weight:500;font-size:14px;margin-top:14px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 10px}
+.sec h2{font:500 17px var(--sans)}
+.sec span{font-size:14px;color:var(--mute)}
+.jobs{display:flex;gap:12px}
+.jobcard{flex:1;height:150px;border-radius:24px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px var(--line)}
+.jobcard .ph{position:absolute;inset:0}
+.jobcard .grad{position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(7,9,13,.92))}
+.jobcard .t{position:absolute;left:14px;right:14px;bottom:13px}
+.jobcard .t b{display:block;font-weight:500;font-size:15px}
+.jobcard .t span{font-size:13px;color:rgba(238,232,220,.72)}
+.jobcard .dot{position:absolute;top:13px;left:13px;height:26px;padding:0 10px;border-radius:999px;background:rgba(7,9,13,.65);backdrop-filter:blur(8px);font-size:12px;display:flex;align-items:center;gap:6px}
+.jobcard .dot::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lamp)}
+.sched li{list-style:none;display:grid;grid-template-columns:58px 1fr;gap:12px;padding:10px 2px;border-top:1px solid var(--line)}
+.sched time{font:400 19px var(--serif);font-variation-settings:"opsz" 30}
+.sched b{font-weight:500;display:block}
+.sched span{font-size:13px;color:var(--mute)}
+.tabbar{position:absolute;left:22px;right:22px;bottom:26px;height:66px;border-radius:999px;background:rgba(21,25,34,.78);backdrop-filter:blur(18px);
+  box-shadow:inset 0 0 0 1px rgba(238,232,220,.1),0 20px 40px -10px #000;display:flex;align-items:center;justify-content:space-around;padding:0 10px}
+.tabbar svg{width:24px;height:24px;stroke:var(--mute);fill:none;stroke-width:1.6}
+.tabbar .on svg{stroke:var(--ivory)}
+.tabbar .plus{width:50px;height:50px;border-radius:50%;background:var(--lamp);display:grid;place-items:center}
+.tabbar .plus svg{stroke:#1B1206;stroke-width:2}
+
+/* 3 job */
+.job .hero{position:absolute;left:0;right:0;top:0;height:380px}
+.job .back{position:absolute;top:62px;left:20px;width:40px;height:40px;border-radius:50%;background:rgba(7,9,13,.55);backdrop-filter:blur(10px);display:grid;place-items:center;z-index:4}
+.job .back svg{width:18px;height:18px;stroke:var(--ivory);fill:none;stroke-width:2}
+.job .body{position:absolute;left:0;right:0;top:250px;padding:0 24px}
+.job .stage{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:999px;background:rgba(7,9,13,.6);backdrop-filter:blur(10px);font-size:13px;box-shadow:inset 0 0 0 1px var(--line)}
+.job .stage::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lamp);box-shadow:0 0 10px var(--lamp)}
+.job h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin-top:14px}
+.job .addr{color:var(--mute);font-size:14px;margin-top:4px}
+.job .price{font-size:84px;line-height:1;letter-spacing:-.045em;margin:20px 0 2px}
+.job .price sup{font-size:.4em;vertical-align:1em;margin-right:2px}
+.money{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.money div{padding:14px 0}
+.money div + div{padding-left:18px;border-left:1px solid var(--line)}
+.money b{display:block;font:400 28px/1.1 var(--serif);font-variation-settings:"opsz" 60}
+.money span{font-size:13px;color:var(--mute)}
+.only{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mute);margin-top:10px}
+.only svg{width:13px;height:13px;stroke:var(--mute);fill:none;stroke-width:2}
+.areas{display:flex;gap:10px;margin-top:20px}
+.areas figure{flex:1}
+.areas .ph{height:92px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
+.areas figcaption{font-size:12.5px;color:var(--mute);margin-top:7px}
+.job .cta{position:absolute;left:24px;right:24px;bottom:34px}
+</style>
+</head>
+<body>
+<div class="row">
+
+  <!-- 1 Welcome -->
+  <div class="device welcome">
+    <div class="island"></div>
+    <div class="status"><span>7:41</span><span class="sig"><i></i></span></div>
+    <div class="lightroom"></div><div class="beam"></div>
+    <div class="mark"><img src="../icon.png" alt="Studwise"></div>
+    <div class="plinthglow"></div>
+    <div class="copy">
+      <h1 class="serif">Studwise</h1>
+      <p class="tag">Price the job before you leave the driveway.</p>
+      <button class="pill lamp">Continue with email</button>
+      <span class="alt">Have an account? <b>Sign in</b></span>
+    </div>
+  </div>
+
+  <!-- 2 Home -->
+  <div class="device home">
+    <div class="island"></div>
+    <div class="status"><span>7:41</span><span class="sig"><i></i></span></div>
+    <div class="wrap">
+      <div class="top"><div><p class="muted">Tuesday morning</p></div><div class="avatar">QM</div></div>
+      <div class="hero-num">
+        <p class="muted">To collect today</p>
+        <p class="big serif"><sup>$</sup>4,628</p>
+        <p class="muted">Lee kitchen deposit, quote signed</p>
+        <span class="act">Send invoice</span>
+      </div>
+      <div class="sec"><h2>Jobs needing you</h2></div>
+      <div class="jobs">
+        <div class="jobcard"><div class="ph kitchen"><div class="uppers wood"></div><div class="splash tile"></div><div class="counter"></div><div class="lowers wood"></div></div><div class="grad"></div><span class="dot">Deposit</span><div class="t"><b>Lee kitchen</b><span>Signed, invoice ready</span></div></div>
+        <div class="jobcard"><div class="ph tile"></div><div class="grad"></div><span class="dot">Quote</span><div class="t"><b>Ortiz bath</b><span>Opened, not signed</span></div></div>
+      </div>
+      <div class="sec"><h2>Today</h2></div>
+      <ul class="sched">
+        <li><time>7:30</time><div><b>Lee kitchen, demo</b><span>Upper cabinets out, 2 crew</span></div></li>
+        <li><time>1:00</time><div><b>Ortiz bath, measure</b><span>Tile walls and floor</span></div></li>
+      </ul>
+    </div>
+    <nav class="tabbar" aria-label="Tabs">
+      <span class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg></span>
+      <span><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+      <span><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
+    </nav>
+  </div>
+
+  <!-- 3 Job -->
+  <div class="device job">
+    <div class="island"></div>
+    <div class="status"><span>7:41</span><span class="sig"><i></i></span></div>
+    <div class="hero kitchen">
+      <div class="uppers wood"></div><div class="splash tile"></div><div class="counter"></div><div class="lowers wood"></div>
+      <span class="pendant" style="left:30%"></span><span class="pendant" style="left:68%"></span>
+      <div class="shade"></div>
+    </div>
+    <span class="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+    <div class="body">
+      <span class="stage">Signed, demo today</span>
+      <h1 class="serif">Lee kitchen remodel</h1>
+      <p class="addr">2140 Alder Lane</p>
+      <p class="price serif"><sup>$</sup>15,427</p>
+      <p class="muted">Client price</p>
+      <div class="money">
+        <div><b>20%</b><span>Markup</span></div>
+        <div><b>$2,572</b><span>Planned profit</span></div>
+      </div>
+      <p class="only"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Only you see markup and profit</p>
+      <div class="areas">
+        <figure><div class="ph tile"></div><figcaption>Tile walls, 45 SF</figcaption></figure>
+        <figure><div class="ph wood"></div><figcaption>Cabinets</figcaption></figure>
+        <figure><div class="ph floorw"></div><figcaption>Floor</figcaption></figure>
+      </div>
+    </div>
+    <div class="cta"><button class="pill lamp">Send deposit invoice</button></div>
+  </div>
+
+</div>
+</body>
+</html>

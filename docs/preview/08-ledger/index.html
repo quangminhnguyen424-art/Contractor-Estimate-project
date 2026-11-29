@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studwise AI</title>
+<meta name="description" content="Studwise AI writes your estimates with your own prices, gets them signed from a link, and shows what every job made.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Manrope:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0F2B24; --ink-2:#163A31; --ink-3:#21493F;
+  --paper:#EEF1EC; --white:#FFFFFF;
+  --text:#132420; --muted:#5B6964; --line:#D5DCD6;
+  --on-ink:#EAF0EA; --on-ink-muted:#9DB3AA; --ink-line:rgba(234,240,234,.14);
+  --brass:#C9AA6B; --mint:#93D7B4; --blue:#2457F5; --orange:#F2862E;
+  --serif:"Newsreader",Georgia,serif; --sans:"Manrope",system-ui,sans-serif;
+  --gut:clamp(20px,5vw,72px); --max:1240px;
+  --r-lg:30px; --r-md:20px; --r-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{background:var(--paper);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background-color .6s ease,color .6s ease}
+body.dark{background:var(--ink)}
+.hero,.split,.gallery,.plans{color:var(--text)}
+.tally,.money{color:var(--on-ink)}
+body.dark .nav{color:var(--on-ink)}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
+.num{font-variant-numeric:tabular-nums lining-nums}
+h1,h2,h3{font-family:var(--serif);font-weight:300;letter-spacing:-.02em;line-height:1.02}
+h2{font-size:clamp(44px,6.4vw,92px)}
+.lede{font-size:clamp(17px,1.4vw,19px);color:var(--muted);max-width:34ch}
+.tally .lede,.money .lede,.close .lede{color:var(--on-ink-muted)}
+
+/* buttons: one pair */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:600 16px/1 var(--sans);text-decoration:none;border:1px solid transparent;transition:transform .2s ease,background-color .2s ease,border-color .2s ease}
+.btn:hover{transform:translateY(-1px)} .btn:active{transform:translateY(1px) scale(.99)}
+.btn-solid{background:var(--ink);color:var(--on-ink)}
+.btn-solid:hover{background:var(--ink-3)}
+.btn-line{border-color:var(--line);color:var(--text)}
+.btn-line:hover{border-color:var(--text)}
+.on-ink .btn-solid{background:var(--on-ink);color:var(--ink)}
+.on-ink .btn-solid:hover{background:#fff}
+.on-ink .btn-line{border-color:var(--ink-line);color:var(--on-ink)}
+.on-ink .btn-line:hover{border-color:var(--on-ink)}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:50;padding:18px 0;transition:background .4s,backdrop-filter .4s}
+.nav.solid{background:rgba(238,241,236,.82);backdrop-filter:blur(14px)}
+body.dark .nav.solid{background:rgba(15,43,36,.82)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font:600 17px var(--sans);text-decoration:none;letter-spacing:-.01em}
+.brand img{width:30px;height:30px;border-radius:8px}
+.nav-links{display:flex;gap:34px;align-items:center;font-size:15px}
+.nav-links a{text-decoration:none;color:var(--muted);background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .3s,color .3s}
+body.dark .nav-links a{color:var(--on-ink-muted)}
+.nav-links a:hover{background-size:100% 1px;color:inherit}
+.nav .btn{min-height:42px;padding:0 20px;font-size:15px}
+body.dark .nav .btn-solid{background:var(--on-ink);color:var(--ink)}
+
+/* hero */
+.hero{min-height:100svh;display:flex;align-items:center;padding:120px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,80px);align-items:center;width:100%}
+.hero h1{font-size:clamp(60px,8.6vw,132px);margin-bottom:28px}
+.hero h1 span{display:block}
+.hero .lede{margin-bottom:36px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.fineprint{margin-top:18px;font-size:14px;color:var(--muted)}
+
+/* the dark balance card */
+.card-dark{background:radial-gradient(120% 90% at 85% 0%,#1E4A3E 0%,var(--ink) 55%) ,var(--ink);color:var(--on-ink);border-radius:var(--r-lg);padding:clamp(26px,3vw,40px);position:relative;overflow:hidden;box-shadow:0 40px 80px -40px rgba(15,43,36,.55)}
+.card-dark::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(201,170,107,.28);pointer-events:none}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:clamp(36px,5vw,64px)}
+.job-name{font-weight:600;font-size:16px}
+.job-addr{font-size:14px;color:var(--on-ink-muted)}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:rgba(147,215,180,.12);color:var(--mint);white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.big-label{font-size:15px;color:var(--on-ink-muted);margin-bottom:6px}
+.big{font-family:var(--serif);font-weight:300;font-size:clamp(76px,9vw,140px);line-height:.9;letter-spacing:-.035em}
+.big sup{font-size:.4em;vertical-align:.95em;margin-right:.06em;color:var(--brass);letter-spacing:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(30px,4vw,48px);border-top:1px solid var(--ink-line)}
+.stats div{padding-top:18px}
+.stats div+div{padding-left:18px;border-left:1px solid var(--ink-line)}
+.stats dt{font-size:13px;color:var(--on-ink-muted)}
+.stats dd{font-size:20px;font-weight:600;margin-top:2px}
+
+/* tally (pinned how-it-works) */
+.tally{position:relative;color:var(--on-ink)}
+.tally-stage{min-height:100vh;display:flex;align-items:center;padding:100px 0 60px}
+.tally .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(32px,6vw,96px);align-items:center;width:100%}
+.steps{position:relative;min-height:330px}
+.step{position:absolute;inset:0 0 auto 0}
+.step .n{font-family:var(--serif);font-size:20px;color:var(--brass);margin-bottom:18px;display:block}
+.step h2{font-size:clamp(42px,5.2vw,76px);margin-bottom:22px}
+.step p{color:var(--on-ink-muted);max-width:36ch;font-size:18px}
+.progress{display:flex;gap:8px;margin-top:40px}
+.progress i{height:2px;flex:0 0 36px;background:var(--ink-line);border-radius:2px;overflow:hidden;position:relative}
+.progress i b{position:absolute;inset:0;background:var(--brass);transform:scaleX(0);transform-origin:left}
+.ledger{background:var(--ink-2);border-radius:var(--r-lg);padding:clamp(24px,3vw,40px);border:1px solid var(--ink-line)}
+.ledger-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:12px}
+.ledger-head .job-name{font-size:18px}
+.stamp{font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--brass);color:var(--brass)}
+.rows{list-style:none;border-top:1px solid var(--ink-line)}
+.rows li{display:flex;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--ink-line);font-size:16px}
+.rows li span:first-child{color:var(--on-ink-muted)}
+.rows li span:last-child{font-weight:600}
+.rows li.say span:first-child{color:var(--on-ink);font-family:var(--serif);font-size:21px;font-style:italic;font-weight:300}
+.private{font-size:12px;font-weight:600;color:var(--brass);margin-left:8px}
+.ledger-total{opacity:.28;display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px;gap:16px}
+.ledger-total .big{font-size:clamp(64px,7vw,112px)}
+.ledger-total small{display:block;font-size:14px;color:var(--on-ink-muted);margin-bottom:8px}
+
+/* privacy split */
+.split{padding:clamp(100px,14vw,180px) 0}
+.split-head{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:end;margin-bottom:clamp(56px,7vw,96px)}
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,80px);max-width:900px;margin:0 auto}
+.phone-col h3{font-family:var(--sans);font-weight:600;font-size:16px;letter-spacing:0;margin-bottom:6px}
+.phone-col p{font-size:15px;color:var(--muted);margin-bottom:24px;max-width:30ch}
+.phone{border-radius:clamp(26px,3.4vw,46px);padding:clamp(6px,.8vw,10px);background:#0C1F1A;box-shadow:0 50px 90px -50px rgba(15,43,36,.6);max-width:340px}
+.phone img{border-radius:clamp(20px,2.7vw,37px);width:100%;aspect-ratio:645/1398;object-fit:cover;background:#fff}
+.phone-col.client{padding-top:clamp(40px,10vw,140px)}
+
+/* gallery (pinned horizontal) */
+.gallery{overflow:hidden;background:var(--white)}
+.gallery-stage{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:90px 0 50px}
+.gallery-head{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:36px}
+.gallery-head h2{font-size:clamp(40px,4.6vw,68px)}
+.track{display:flex;gap:clamp(20px,3vw,44px);padding:0 max(var(--gut),calc((100vw - var(--max))/2 + var(--gut)));width:max-content;will-change:transform}
+.shot{width:clamp(200px,15.5vw,240px);flex:none}
+.shot .phone{max-width:none;box-shadow:0 30px 60px -36px rgba(15,43,36,.45)}
+.shot strong{display:block;font-size:15px;font-weight:600;margin-top:18px}
+.shot span{font-size:14px;color:var(--muted)}
+
+/* money chart */
+.money{padding:clamp(100px,14vw,180px) 0;color:var(--on-ink)}
+.money .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,96px);align-items:center}
+.money h2{margin-bottom:26px}
+.money .lede{margin-bottom:40px}
+.bar-card{background:var(--ink-2);border:1px solid var(--ink-line);border-radius:var(--r-lg);padding:clamp(26px,3vw,40px)}
+.bar-card .big-label{margin-bottom:4px}
+.bar-card .total{font-family:var(--serif);font-weight:300;font-size:clamp(48px,5vw,72px);line-height:1;letter-spacing:-.03em;margin-bottom:34px}
+.bar{display:flex;height:64px;border-radius:14px;overflow:hidden;gap:3px}
+.bar .cost{background:#3C6457;flex:0 0 83.33%;transform-origin:left}
+.bar .profit{background:var(--mint);flex:1;transform-origin:left}
+.legend{display:grid;grid-template-columns:1fr 1fr;margin-top:26px;gap:20px}
+.legend dt{font-size:14px;color:var(--on-ink-muted);display:flex;align-items:center;gap:8px}
+.legend dt i{width:10px;height:10px;border-radius:3px;background:#3C6457}
+.legend div:last-child dt i{background:var(--mint)}
+.legend dd{font-family:var(--serif);font-size:clamp(32px,3vw,44px);font-weight:300;letter-spacing:-.02em}
+.arc{margin-top:34px;padding-top:26px;border-top:1px solid var(--ink-line);display:flex;gap:22px;align-items:center}
+.arc svg{flex:none}
+.arc p{font-size:15px;color:var(--on-ink-muted);max-width:32ch}
+.money-phone{display:flex;justify-content:center}
+.money-phone .phone{max-width:320px;background:#081a15;box-shadow:0 60px 100px -50px rgba(0,0,0,.7)}
+
+/* plans */
+.plans{padding:clamp(100px,14vw,170px) 0}
+.plans-head{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:56px}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.plan{background:var(--white);color:var(--text);border-radius:var(--r-md);padding:34px 30px 30px;display:flex;flex-direction:column;border:1px solid var(--line)}
+.plan h3{font-family:var(--sans);font-size:18px;font-weight:600;letter-spacing:0}
+.price{font-family:var(--serif);font-weight:300;font-size:76px;line-height:1;letter-spacing:-.03em;margin:22px 0 6px}
+.price sup{font-size:.36em;vertical-align:1.1em;color:var(--brass)}
+.per{font-size:14px;color:var(--muted);margin-bottom:26px}
+.plan ul{list-style:none;font-size:15px;margin-bottom:30px;flex:1}
+.plan li{padding:11px 0;border-top:1px solid var(--line)}
+.plan.featured{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.plan.featured .per{color:var(--on-ink-muted)}
+.plan.featured li{border-color:var(--ink-line)}
+.plan .btn{width:100%}
+
+/* close */
+.close{background:var(--ink);color:var(--on-ink);padding:clamp(110px,16vw,200px) 0 0;overflow:hidden}
+.close h2{font-size:clamp(52px,9vw,148px);max-width:12ch;margin-bottom:40px}
+.close .lede{color:var(--on-ink-muted);margin-bottom:40px}
+footer{margin-top:clamp(90px,12vw,160px);border-top:1px solid var(--ink-line);padding:32px 0 40px;font-size:14px;color:var(--on-ink-muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer nav{display:flex;gap:26px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--on-ink)}
+
+/* phone layout */
+@media (max-width:860px){
+  .nav-links a{display:none}
+  .hero{padding-top:104px;align-items:flex-start}
+  .hero .wrap,.tally .wrap,.money .wrap,.split-head{grid-template-columns:1fr}
+  .hero h1{font-size:clamp(54px,15vw,84px);margin-bottom:20px}
+  .hero .lede{margin-bottom:26px}
+  .actions .btn{flex:1 1 100%}
+  .card-top{margin-bottom:28px}
+  .tally-stage{padding:84px 0 28px;align-items:flex-start}
+  .tally .wrap{gap:22px}
+  .steps{min-height:210px;order:2}
+  .step h2{font-size:38px;margin-bottom:10px}
+  .step p{font-size:16px}
+  .step .n{margin-bottom:8px}
+  .progress{display:none}
+  .ledger{order:1;padding:20px}
+  .ledger-head{margin-bottom:14px}
+  .rows li{padding:10px 0;font-size:14px}
+  .rows li.say span:first-child{font-size:17px}
+  .ledger-total{margin-top:14px}
+  .ledger-total .big{font-size:60px}
+  .phone-col.client{padding-top:60px}
+  .phone-col p{font-size:14px}
+  .gallery-head,.plans-head{flex-direction:column;align-items:flex-start}
+  .plan-grid{grid-template-columns:1fr}
+  .money-phone{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../icon.png" alt="">Studwise</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#screens">The app</a>
+      <a href="#plans">Plans</a>
+      <a class="btn btn-solid" href="#plans">Start free trial</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" data-bg="light">
+    <div class="wrap">
+      <div>
+        <h1 class="hero-title"><span>Know what</span><span>you made.</span></h1>
+        <p class="lede">Studwise writes the estimate with your own prices, gets it signed from a link, and keeps every job's money in one place. Profit first, every time you open it.</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="#plans">Start 14-day free trial</a>
+          <a class="btn btn-line" href="#how">See how a job adds up</a>
+        </div>
+        <p class="fineprint">For remodelers and small general contractors. Plans from $19 a month.</p>
+      </div>
+      <article class="card-dark hero-card" aria-label="Sample job: Lee kitchen remodel">
+        <div class="card-top">
+          <div><div class="job-name">Lee kitchen remodel</div><div class="job-addr">1177 Larkspur Bend, Seattle</div></div>
+          <span class="pill">Quote signed</span>
+        </div>
+        <div class="big-label">Planned profit</div>
+        <div class="big num"><sup>$</sup><span data-count="2572">2,572</span></div>
+        <dl class="stats num">
+          <div><dt>Client price</dt><dd>$15,427</dd></div>
+          <div><dt>Markup</dt><dd>20%</dd></div>
+          <div><dt>Tile walls</dt><dd>45 SF</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <!-- TALLY: pinned how-it-works -->
+  <section class="tally" id="how" data-bg="dark" aria-label="How it works">
+    <div class="tally-stage">
+      <div class="wrap on-ink">
+        <div>
+          <div class="steps">
+            <div class="step"><span class="n">1</span><h2>Say the job in the driveway.</h2><p>Talk it through, type it, or snap photos. Studwise writes the scope while you're still standing there.</p></div>
+            <div class="step"><span class="n">2</span><h2>Your prices. Your markup.</h2><p>Every line is priced from your own price list, not a national average. Your markup sits on top, set once.</p></div>
+            <div class="step"><span class="n">3</span><h2>Signed from a link.</h2><p>The client gets a clean quote in their language and signs on their phone. No printer, no second visit.</p></div>
+            <div class="step"><span class="n">4</span><h2>Know what you made.</h2><p>Receipts file themselves to the job. Price, cost and profit stay current while the work goes on.</p></div>
+          </div>
+          <div class="progress" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+        </div>
+        <div class="ledger" aria-label="Lee kitchen remodel, building up">
+          <div class="ledger-head"><span class="job-name">Lee kitchen remodel</span><span class="stamp" id="stamp">Signed</span></div>
+          <ul class="rows num">
+            <li class="say r1"><span>"Kitchen remodel, tile the walls, about 45 square feet."</span></li>
+            <li class="r2"><span>Your cost<span class="private">only you see this</span></span><span>$12,855</span></li>
+            <li class="r2"><span>Your markup<span class="private">only you see this</span></span><span>20%</span></li>
+            <li class="r3"><span>Client price, signed</span><span>$15,427</span></li>
+          </ul>
+          <div class="ledger-total">
+            <div><small>Planned profit</small><div class="big num"><sup>$</sup><span id="tallyNum">0</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY SPLIT -->
+  <section class="split" data-bg="light" aria-labelledby="split-h">
+    <div class="wrap">
+      <div class="split-head">
+        <h2 id="split-h">Your cost and markup never reach your client.</h2>
+        <p class="lede">You work from the full picture. Your client sees one clean price per line, in their language, ready to sign.</p>
+      </div>
+      <div class="phones">
+        <div class="phone-col">
+          <h3>What you see</h3><p>Every line with your cost, markup and price.</p>
+          <div class="phone par" data-speed="-6"><img src="../3-price-details.webp" alt="Price details screen showing cost and markup for each line" loading="lazy"></div>
+        </div>
+        <div class="phone-col client">
+          <h3>What your client sees</h3><p>The quote, a total, and a button to sign.</p>
+          <div class="phone par" data-speed="6"><img src="../4-client-quote.webp" alt="Client quote screen with line prices and a total" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="gallery" id="screens" data-bg="white" aria-labelledby="gal-h">
+    <div class="gallery-stage">
+      <div class="wrap gallery-head">
+        <h2 id="gal-h">The whole job, in your pocket.</h2>
+        <p class="lede">Real screens from the app, with sample jobs.</p>
+      </div>
+      <div class="track" id="track">
+        <figure class="shot"><div class="phone"><img src="../1-home.webp" alt="Home screen with money to collect and jobs needing attention" loading="lazy"></div><strong>Home</strong><span>Money to collect, and what needs you today</span></figure>
+        <figure class="shot"><div class="phone"><img src="../2-new-estimate.webp" alt="New estimate screen" loading="lazy"></div><strong>New estimate</strong><span>Describe the job, Studwise prices it</span></figure>
+        <figure class="shot"><div class="phone"><img src="../3-price-details.webp" alt="Price details screen" loading="lazy"></div><strong>Price details</strong><span>Your cost and markup per line</span></figure>
+        <figure class="shot"><div class="phone"><img src="../4-client-quote.webp" alt="Client quote screen" loading="lazy"></div><strong>Client quote</strong><span>Clean, translated, signed from a link</span></figure>
+        <figure class="shot"><div class="phone"><img src="../5-job-money.webp" alt="Job money screen" loading="lazy"></div><strong>Job money</strong><span>Paid, owed, cost so far, profit</span></figure>
+        <figure class="shot"><div class="phone"><img src="../6-money-sheet.webp" alt="Money sheet screen" loading="lazy"></div><strong>Money sheet</strong><span>Revenue, cost and profit by job</span></figure>
+        <figure class="shot"><div class="phone"><img src="../7-schedule.webp" alt="Schedule screen" loading="lazy"></div><strong>Schedule</strong><span>Crew days, site visits, reminders</span></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- MONEY -->
+  <section class="money" data-bg="dark" aria-labelledby="money-h">
+    <div class="wrap">
+      <div>
+        <h2 id="money-h">One sheet for every dollar.</h2>
+        <p class="lede">Snap a receipt and it lands on the right job. Each job shows what the client pays, what it costs you, and what's left. The money sheet adds them all up.</p>
+        <div class="bar-card on-ink">
+          <div class="big-label">Lee kitchen remodel, client price</div>
+          <div class="total num">$15,427</div>
+          <div class="bar" aria-hidden="true"><span class="cost"></span><span class="profit"></span></div>
+          <dl class="legend num">
+            <div><dt><i></i>Your cost</dt><dd>$12,855</dd></div>
+            <div><dt><i></i>Planned profit</dt><dd>$<span data-count="2572">2,572</span></dd></div>
+          </dl>
+          <div class="arc">
+            <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(234,240,234,.12)" stroke-width="6"/><circle class="arc-fg" cx="38" cy="38" r="32" fill="none" stroke="#93D7B4" stroke-width="6" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="167" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-family="Newsreader, serif" font-size="20" fill="#EAF0EA">17%</text></svg>
+            <p>A 20% markup on your cost is a 17% margin on the price. Studwise shows both, so you never mix them up.</p>
+          </div>
+        </div>
+      </div>
+      <div class="money-phone"><div class="phone par" data-speed="-8"><img src="../5-job-money.webp" alt="Job money screen showing paid, still owed and planned profit" loading="lazy"></div></div>
+    </div>
+  </section>
+
+  <!-- PLANS -->
+  <section class="plans" id="plans" data-bg="light" aria-labelledby="plans-h">
+    <div class="wrap">
+      <div class="plans-head">
+        <h2 id="plans-h">Simple plans.</h2>
+        <p class="lede">Every plan starts with 14 days free. Cancel any time.</p>
+      </div>
+      <div class="plan-grid">
+        <article class="plan">
+          <h3>Starter</h3>
+          <div class="price num"><sup>$</sup>19</div><div class="per">per month</div>
+          <ul><li>Estimates with your own prices</li><li>Client quotes signed from a link</li><li>Quotes in your client's language</li></ul>
+          <a class="btn btn-line" href="#">Start with Starter</a>
+        </article>
+        <article class="plan featured on-ink">
+          <h3>Pro</h3>
+          <div class="price num"><sup>$</sup>39</div><div class="per">per month</div>
+          <ul><li>Everything in Starter</li><li>Contracts, invoices and change orders</li><li>Receipts filed to the job, money sheet</li></ul>
+          <a class="btn btn-solid" href="#">Start with Pro</a>
+        </article>
+        <article class="plan">
+          <h3>Team</h3>
+          <div class="price num"><sup>$</sup>79</div><div class="per">per month</div>
+          <ul><li>Everything in Pro</li><li>Crew work orders in each worker's language</li><li>Shared schedule and job photos by area</li></ul>
+          <a class="btn btn-line" href="#">Start with Team</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="close on-ink" aria-labelledby="close-h">
+    <div class="wrap">
+      <h2 id="close-h">Price the job before you leave the driveway.</h2>
+      <p class="lede">Set up your prices once. Your next estimate takes minutes.</p>
+      <div class="actions"><a class="btn btn-solid" href="#plans">Start 14-day free trial</a></div>
+    </div>
+    <footer>
+      <div class="wrap">
+        <span>Studwise AI, by YM LLC, Seattle–Tacoma. studwise.ai</span>
+        <nav aria-label="Footer"><a href="#how">How it works</a><a href="#plans">Plans</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > 20), {passive:true});
+
+  const tallyNum = document.getElementById('tallyNum');
+  if (reduce || !window.gsap || !window.ScrollTrigger) {
+    tallyNum.textContent = '2,572'; document.querySelector('.ledger-total').style.opacity=1;
+    // background still follows sections, without animation
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.body.classList.toggle('dark', e.target.dataset.bg === 'dark'); }), {rootMargin:'-50% 0px -50% 0px'});
+    document.querySelectorAll('[data-bg]').forEach(s => io.observe(s));
+    document.querySelectorAll('.step').forEach((s,i) => { s.style.position = 'relative'; });
+    document.querySelector('.steps').style.minHeight = 'auto';
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+  const lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  // Hero: the one load moment — title rises, card arrives, the profit counts up
+  const heroNum = document.querySelector('.hero-card [data-count]');
+  const hv = {v:0};
+  gsap.timeline({defaults:{ease:'power3.out'}})
+    .from('.hero-title span', {yPercent:60, opacity:0, duration:1.1, stagger:.12})
+    .from('.hero .lede, .hero .actions, .fineprint', {y:18, opacity:0, duration:.8, stagger:.08}, '-=.7')
+    .from('.hero-card', {y:40, opacity:0, duration:1.1}, '-=.9')
+    .to(hv, {v:2572, duration:1.8, ease:'expo.out', onUpdate:() => heroNum.textContent = fmt(hv.v)}, '-=.6')
+    .from('.hero-card .stats > div', {opacity:0, y:10, duration:.6, stagger:.1}, '-=1.4');
+
+
+  // Signature: the pinned ledger tallies the job, the profit rolls up
+  const steps = gsap.utils.toArray('.step');
+  const bars = gsap.utils.toArray('.progress b');
+  gsap.set(steps.slice(1), {opacity:0, y:30});
+  gsap.set('.rows li, #stamp', {opacity:0, y:14});
+  const tv = {v:0};
+  const tl = gsap.timeline({ scrollTrigger:{ trigger:'.tally', start:'top top', end:'+=320%', pin:'.tally-stage', scrub:0.8, anticipatePin:1 }});
+  tl.to(bars[0], {scaleX:1, duration:1}, 0)
+    .to('.r1', {opacity:1, y:0, duration:.6}, .2)
+    .to(steps[0], {opacity:0, y:-30, duration:.4}, 1)
+    .to(steps[1], {opacity:1, y:0, duration:.4}, 1.2)
+    .to(bars[1], {scaleX:1, duration:1}, 1.2)
+    .to('.r2', {opacity:1, y:0, duration:.5, stagger:.25}, 1.3)
+    .to(steps[1], {opacity:0, y:-30, duration:.4}, 2.2)
+    .to(steps[2], {opacity:1, y:0, duration:.4}, 2.4)
+    .to(bars[2], {scaleX:1, duration:1}, 2.4)
+    .to('.r3', {opacity:1, y:0, duration:.5}, 2.5)
+    .to('#stamp', {opacity:1, y:0, duration:.4}, 2.8)
+    .to(steps[2], {opacity:0, y:-30, duration:.4}, 3.4)
+    .to(steps[3], {opacity:1, y:0, duration:.4}, 3.6)
+    .to(bars[3], {scaleX:1, duration:1}, 3.6)
+    .to('.ledger-total', {opacity:1, duration:.3}, 3.6)
+    .to(tv, {v:2572, duration:1, ease:'none', onUpdate:() => tallyNum.textContent = fmt(tv.v)}, 3.6)
+    .to({}, {duration:.4});
+
+  // Privacy phones drift apart
+  gsap.utils.toArray('.par').forEach(el => {
+    gsap.fromTo(el, {yPercent: -(+el.dataset.speed)}, {yPercent: +el.dataset.speed, ease:'none',
+      scrollTrigger:{ trigger:el, start:'top bottom', end:'bottom top', scrub:true }});
+  });
+
+  // Gallery: pinned horizontal travel
+  const track = document.getElementById('track');
+  const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+  gsap.to(track, { x:() => -dist(), ease:'none',
+    scrollTrigger:{ trigger:'.gallery', start:'top top', end:() => '+=' + dist(), pin:'.gallery-stage', scrub:0.6, invalidateOnRefresh:true }});
+
+  // Background color follows the section in view
+  document.querySelectorAll('[data-bg]').forEach(s => {
+    ScrollTrigger.create({ trigger:s, start:'top 55%', end:'bottom 55%',
+      onToggle: self => { if (self.isActive) document.body.classList.toggle('dark', s.dataset.bg === 'dark'); } });
+  });
+
+  // Money: bar draws, arc closes, profit counts
+  const mv = {v:0}; const mNum = document.querySelector('.legend [data-count]');
+  gsap.timeline({ scrollTrigger:{ trigger:'.bar-card', start:'top 75%', end:'top 25%', scrub:0.8 }})
+    .from('.bar .cost', {scaleX:0, duration:1, ease:'power2.out'})
+    .from('.bar .profit', {scaleX:0, duration:.5, ease:'power2.out'})
+    .to(mv, {v:2572, duration:.6, onUpdate:() => mNum.textContent = fmt(mv.v)}, '<')
+    .from('.arc-fg', {attr:{'stroke-dashoffset':201.06}, duration:.8}, '<');
+
+  // Plans and closing line: one quiet reveal each
+  gsap.from('.plan', {y:40, opacity:0, duration:.9, stagger:.1, ease:'power3.out', scrollTrigger:{trigger:'.plan-grid', start:'top 80%'}});
+  gsap.from('.close h2', {yPercent:20, opacity:0, duration:1.2, ease:'power3.out', scrollTrigger:{trigger:'.close', start:'top 70%'}});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studwise App Screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--concrete:#E8EBF0;--paper:#F7F8FA;--ink:#0D1230;--ink-2:#4A5170;--muted:#7C849E;--blue:#2457F5;--orange:#FF6A1F;--line:rgba(13,18,48,.1);
+  --display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;--body:'Instrument Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#D5DAE3;font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased;padding:50px 40px}
+.row{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.dev{width:390px;height:844px;border-radius:54px;overflow:hidden;position:relative;background:var(--concrete);box-shadow:0 0 0 10px #0D1230,0 0 0 11px #3A4370,0 60px 90px -30px rgba(13,18,48,.5);flex:none;margin:11px}
+.status{height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 36px;font-weight:600;font-size:16px;position:relative;z-index:3}
+.status::after{content:"";position:absolute;left:50%;top:12px;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000}
+.status i{display:flex;gap:6px;align-items:center}
+.bat{width:26px;height:12px;border-radius:4px;border:1.5px solid currentColor;position:relative}
+.bat::after{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:currentColor;border-radius:1.5px}
+.d{font-family:var(--display);font-weight:900;line-height:.86}
+.obj{position:absolute;overflow:visible;filter:drop-shadow(0 24px 22px rgba(13,18,48,.22)) drop-shadow(0 6px 6px rgba(13,18,48,.1))}
+.pill{display:flex;align-items:center;justify-content:center;height:56px;border-radius:999px;font:600 17px/1 var(--body);width:100%;border:0}
+.pill.dark{background:var(--ink);color:#fff}
+.pill.light{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.sec{font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}
+.sec a{font-weight:500;color:var(--blue);text-decoration:none;font-size:14px}
+
+/* welcome */
+.welcome .type{position:absolute;inset:0;width:100%;height:100%}
+.welcome .type text{font-family:var(--display);font-weight:900;fill:var(--ink)}
+.welcome .type .b{fill:var(--blue)}
+.welcome .bottom{position:absolute;left:24px;right:24px;bottom:34px;display:grid;gap:12px}
+.welcome .brand{display:flex;align-items:center;gap:10px;justify-content:center;font-weight:600;font-size:17px;margin-bottom:6px}
+.welcome .brand img{width:28px;height:28px;border-radius:7px}
+.welcome .fine{text-align:center;font-size:14px;color:var(--ink-2);margin-top:4px}
+
+/* home */
+.scroll{padding:6px 20px 120px}
+.hello{display:flex;justify-content:space-between;align-items:center;margin:6px 0 16px}
+.hello h1{font-size:44px}
+.hello p{color:var(--muted);font-size:14px;margin-top:4px}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:600}
+.money{background:var(--ink);color:#fff;border-radius:30px;padding:22px 22px 20px;position:relative;overflow:hidden}
+.money .lbl{font-size:14px;color:rgba(255,255,255,.7)}
+.money .big{font-size:84px;letter-spacing:-.01em;margin:10px 0 8px}
+.money .big sup{font-size:.4em;vertical-align:top;position:relative;top:.15em;margin-right:3px}
+.money .sub{font-size:14px;color:rgba(255,255,255,.8)}
+.money .chip{position:absolute;right:18px;bottom:18px;height:38px;padding:0 16px;border-radius:999px;background:var(--orange);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center}
+.money svg.deco{position:absolute;right:-30px;top:-34px;width:170px;opacity:.95}
+.list{background:#fff;border-radius:22px;overflow:hidden}
+.item{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.35}
+.item:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.item b{font-weight:600;display:block}
+.item span{color:var(--muted);font-size:13.5px}
+.item .go{margin-left:auto;color:var(--blue);font-weight:600;font-size:13.5px;white-space:nowrap}
+.sched{display:grid;gap:8px}
+.slot{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:stretch}
+.slot time{font-family:var(--display);font-weight:800;font-size:22px;padding-top:10px}
+.slot div{background:#fff;border-radius:18px;padding:11px 14px;font-size:14px;border-left:4px solid var(--blue)}
+.slot div b{display:block;font-weight:600;font-size:14.5px}
+.slot div span{color:var(--muted);font-size:13px}
+.slot.o div{border-left-color:var(--orange)}
+.tabbar{position:absolute;left:18px;right:18px;bottom:24px;height:68px;border-radius:999px;background:rgba(13,18,48,.94);display:flex;justify-content:space-around;align-items:center;color:rgba(255,255,255,.6);box-shadow:0 18px 30px -10px rgba(13,18,48,.5)}
+.tabbar span{display:grid;justify-items:center;gap:3px;font-size:11px}
+.tabbar span.on{color:#fff}
+.tabbar .plus{width:50px;height:50px;border-radius:50%;background:var(--orange);display:grid;place-items:center;color:#fff}
+
+/* job */
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px}
+.round{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.job h1{font-size:58px;line-height:.84}
+.job .addr{color:var(--muted);font-size:14px;margin-top:8px}
+.stage{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0 6px}
+.stage i{height:6px;border-radius:3px;background:rgba(13,18,48,.12)}
+.stage i.done{background:var(--ink)}
+.stage i.now{background:var(--orange)}
+.stage-l{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:12px;color:var(--muted)}
+.stage-l b{color:var(--ink);font-weight:600}
+.pricecard{margin-top:18px;background:var(--blue);color:#fff;border-radius:30px;padding:20px 22px}
+.pricecard .lbl{font-size:14px;opacity:.8;display:flex;justify-content:space-between}
+.pricecard .signed{background:rgba(255,255,255,.18);padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;opacity:1}
+.pricecard .big{font-size:84px;margin:10px 0 14px}
+.pricecard .big sup{font-size:.4em;vertical-align:top;position:relative;top:.15em;margin-right:3px}
+.split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.25);padding-top:12px}
+.split div{font-size:13px;opacity:.85}
+.split b{display:block;font-family:var(--display);font-weight:800;font-size:30px;opacity:1;color:#fff}
+.private{font-size:12.5px;opacity:.8;margin-top:10px;display:flex;gap:6px;align-items:center}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.mini{background:#fff;border-radius:20px;padding:14px 16px;font-size:13px;color:var(--muted)}
+.mini b{display:block;font-family:var(--display);font-weight:800;font-size:30px;color:var(--ink);margin-top:2px}
+.photos{display:flex;gap:10px}
+.ph{flex:none;width:120px}
+.ph .img{height:104px;border-radius:20px;position:relative;overflow:hidden}
+.ph p{font-size:13px;margin-top:7px;font-weight:600}
+.ph p span{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.tile{background:#F3F4F7;background-image:linear-gradient(#C9CEDA 2px,transparent 2px),linear-gradient(90deg,#C9CEDA 2px,transparent 2px);background-size:24px 24px;background-position:-1px -1px}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.7),transparent 55%)}
+.cab{background:repeating-linear-gradient(90deg,#2E3A6B 0 36px,#25305C 36px 38px);}
+.cab::before{content:"";position:absolute;left:0;right:0;top:46%;height:8px;background:#E2E5EC}
+.cab::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 28px,#C9CEDA 28px 30px,transparent 30px 38px);clip-path:inset(18% 0 66% 0)}
+.wood{background:repeating-linear-gradient(90deg,#D9A66E 0 30px,#C8955C 30px 31px,#E0B07A 31px 60px,#C38E55 60px 61px)}
+.wood::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.35),transparent 60%)}
+.jobcta{position:absolute;left:20px;right:20px;bottom:30px;display:grid;grid-template-columns:1fr 56px;gap:10px}
+.jobcta .sq{height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-case" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset=".32" stop-color="#3D6DFF"/><stop offset=".72" stop-color="#2457F5"/><stop offset="1" stop-color="#11309F"/></linearGradient>
+    <linearGradient id="g-side" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A3BC2"/><stop offset="1" stop-color="#081A66"/></linearGradient>
+    <linearGradient id="g-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".42" stop-color="#CDD3DF"/><stop offset=".56" stop-color="#8D96AA"/><stop offset="1" stop-color="#F1F3F7"/></linearGradient>
+    <linearGradient id="g-blade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEFA8"/><stop offset=".45" stop-color="#FFD13D"/><stop offset="1" stop-color="#D9A000"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB27A"/><stop offset=".5" stop-color="#FF6A1F"/><stop offset="1" stop-color="#C8460B"/></linearGradient>
+    <radialGradient id="g-gloss"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="g-lv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".38" stop-color="#ECEFF4"/><stop offset=".86" stop-color="#B6BECE"/><stop offset="1" stop-color="#DCE0E8"/></linearGradient>
+    <linearGradient id="g-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A4780"/><stop offset=".5" stop-color="#1A2352"/><stop offset="1" stop-color="#0D1230"/></linearGradient>
+    <radialGradient id="g-dome" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#FFD0A3"/><stop offset=".28" stop-color="#FF8A43"/><stop offset=".62" stop-color="#F25E14"/><stop offset="1" stop-color="#A93A05"/></radialGradient>
+
+    <symbol id="o-tape" viewBox="0 0 340 280" overflow="visible">
+      <g class="tm-blade">
+        <rect x="150" y="214" width="200" height="30" rx="4" fill="url(#g-blade)"/>
+        <line x1="150" y1="217" x2="350" y2="217" stroke="#5A4300" stroke-width="9" stroke-dasharray="1.6 10.4"/>
+        <line x1="150" y1="219" x2="350" y2="219" stroke="#5A4300" stroke-width="14" stroke-dasharray="2 46"/>
+        <rect x="344" y="206" width="12" height="44" rx="3" fill="url(#g-chrome)"/>
+      </g>
+      <rect x="32" y="36" width="230" height="230" rx="78" fill="url(#g-side)"/>
+      <rect x="4" y="92" width="24" height="96" rx="11" fill="url(#g-chrome)"/>
+      <rect x="18" y="18" width="230" height="230" rx="78" fill="url(#g-case)"/>
+      <rect x="19.5" y="19.5" width="227" height="227" rx="76.5" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>
+      <rect x="196" y="24" width="38" height="58" rx="16" fill="url(#g-orange)"/>
+      <rect x="203" y="30" width="10" height="34" rx="5" fill="#fff" opacity=".45"/>
+      <rect x="182" y="200" width="74" height="46" rx="14" fill="#0D1230"/>
+      <circle cx="133" cy="133" r="60" fill="url(#g-chrome)"/>
+      <circle cx="133" cy="133" r="44" fill="#121A45"/>
+      <path d="M113 134 l14 14 l27 -30" fill="none" stroke="#FF6A1F" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="88" cy="66" rx="66" ry="30" fill="url(#g-gloss)" transform="rotate(-28 88 66)" opacity=".85"/>
+      <ellipse cx="116" cy="104" rx="22" ry="9" fill="#fff" opacity=".45" transform="rotate(-30 116 104)"/>
+    </symbol>
+
+    <symbol id="o-level" viewBox="0 0 560 124" overflow="visible">
+      <rect x="10" y="24" width="548" height="92" rx="18" fill="#7F889D"/>
+      <rect x="0" y="10" width="548" height="90" rx="18" fill="url(#g-lv)"/>
+      <rect x="0" y="10" width="54" height="90" rx="18" fill="url(#g-cap)"/>
+      <rect x="494" y="10" width="54" height="90" rx="18" fill="url(#g-cap)"/>
+      <rect x="60" y="17" width="428" height="9" rx="4.5" fill="#fff"/>
+      <circle cx="122" cy="56" r="21" fill="url(#g-chrome)"/><circle cx="122" cy="56" r="14" fill="#0D1230"/>
+      <circle cx="426" cy="56" r="21" fill="url(#g-chrome)"/><circle cx="426" cy="56" r="14" fill="#0D1230"/>
+      <rect x="210" y="30" width="128" height="52" rx="26" fill="#0D1230"/>
+      <rect x="219" y="38" width="110" height="36" rx="18" fill="url(#g-orange)"/>
+      <ellipse class="lv-bubble" cx="274" cy="52" rx="17" ry="8.5" fill="#fff" opacity=".92"/>
+      <line x1="256" y1="38" x2="256" y2="74" stroke="#0D1230" stroke-width="2.5"/>
+      <line x1="292" y1="38" x2="292" y2="74" stroke="#0D1230" stroke-width="2.5"/>
+      <rect x="230" y="42" width="88" height="5" rx="2.5" fill="#fff" opacity=".45"/>
+      <rect x="14" y="20" width="22" height="6" rx="3" fill="#fff" opacity=".35"/>
+    </symbol>
+
+    <symbol id="o-hat" viewBox="0 0 360 262" overflow="visible">
+      <ellipse cx="180" cy="212" rx="174" ry="36" fill="#9E3504"/>
+      <ellipse cx="180" cy="202" rx="174" ry="34" fill="url(#g-orange)"/>
+      <ellipse cx="170" cy="192" rx="120" ry="12" fill="#fff" opacity=".28"/>
+      <path d="M42 198 C42 92 104 32 180 32 C256 32 318 92 318 198 Z" fill="url(#g-dome)"/>
+      <path d="M163 36 C157 90 157 150 160 198 L200 198 C203 150 203 90 197 36 Z" fill="#fff" opacity=".16"/>
+      <path d="M163 36 C157 90 157 150 160 198" fill="none" stroke="#B9420A" stroke-width="2" opacity=".6"/>
+      <path d="M197 36 C203 90 203 150 200 198" fill="none" stroke="#B9420A" stroke-width="2" opacity=".6"/>
+      <path d="M44 186 Q180 218 316 186 L317 199 Q180 232 43 199 Z" fill="#C24A0B"/>
+      <ellipse cx="114" cy="92" rx="52" ry="26" fill="url(#g-gloss)" transform="rotate(-34 114 92)"/>
+      <ellipse cx="96" cy="108" rx="14" ry="6" fill="#fff" opacity=".6" transform="rotate(-40 96 108)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="row">
+
+  <!-- 1. Welcome -->
+  <section class="dev welcome" aria-label="Welcome screen">
+    <div class="status"><span>9:41</span><i><svg width="18" height="12" viewBox="0 0 18 12"><path d="M1 11h2V8H1zM6 11h2V6H6zM11 11h2V3h-2zM16 11h2V0h-2z" fill="currentColor"/></svg><span class="bat"></span></i></div>
+    <svg class="type" viewBox="0 0 390 844" aria-hidden="true">
+      <path id="w1" d="M -60 190 Q 195 110 450 190" fill="none"/>
+      <path id="w2" d="M -60 268 Q 195 188 450 268" fill="none"/>
+      <path id="w3" d="M -60 346 Q 195 266 450 346" fill="none"/>
+      <text font-size="74"><textPath href="#w1" startOffset="50%" text-anchor="middle">Your prices.</textPath></text>
+      <text font-size="74"><textPath href="#w2" startOffset="50%" text-anchor="middle">Your markup.</textPath></text>
+      <text font-size="74" class="b"><textPath href="#w3" startOffset="50%" text-anchor="middle">Your quote.</textPath></text>
+    </svg>
+    <svg class="obj" data-obj="level" style="width:230px;left:60px;top:540px;transform:rotate(-8deg)"></svg>
+    <svg class="obj" data-obj="hat" style="width:170px;left:-24px;top:372px;transform:rotate(-14deg)"></svg>
+    <svg class="obj" data-obj="tape" style="width:150px;right:8px;top:390px;transform:rotate(12deg)"></svg>
+    <div class="bottom">
+      <div class="brand"><img src="../icon.png" alt="">Studwise</div>
+      <button class="pill dark">Start 14-day free trial</button>
+      <button class="pill light">Sign in</button>
+    </div>
+  </section>
+
+  <!-- 2. Home -->
+  <section class="dev" aria-label="Home screen">
+    <div class="status"><span>9:41</span><i><svg width="18" height="12" viewBox="0 0 18 12"><path d="M1 11h2V8H1zM6 11h2V6H6zM11 11h2V3h-2zM16 11h2V0h-2z" fill="currentColor"/></svg><span class="bat"></span></i></div>
+    <div class="scroll">
+      <div class="hello"><div><h1 class="d">Good morning</h1><p>Tuesday, Dec 1</p></div><div class="avatar">M</div></div>
+      <div class="money">
+        <div class="lbl">To collect today</div>
+        <div class="big d"><sup>$</sup>4,628</div>
+        <div class="sub">Lee kitchen deposit</div>
+        <div class="chip">Send invoice</div>
+      </div>
+      <div class="sec">Jobs that need you <a href="#">See all</a></div>
+      <div class="list">
+        <div class="item"><i class="dot" style="background:var(--orange)"></i><div><b>Lee kitchen remodel</b><span>Quote signed. Send the contract.</span></div><a class="go">Send</a></div>
+        <div class="item"><i class="dot" style="background:var(--blue)"></i><div><b>Ortiz hall bath</b><span>2 receipts to file</span></div><a class="go">File</a></div>
+        <div class="item"><i class="dot" style="background:var(--blue)"></i><div><b>Park deck repair</b><span>Change order waiting to sign</span></div><a class="go">Open</a></div>
+      </div>
+      <div class="sec">Today</div>
+      <div class="sched">
+        <div class="slot o"><time>8:00</time><div><b>Lee kitchen: tile walls</b><span>45 SF, crew of 2</span></div></div>
+        <div class="slot"><time>1:30</time><div><b>Site visit: Ortiz hall bath</b><span>2214 Alder Pl, Tacoma</span></div></div>
+      </div>
+    </div>
+    <nav class="tabbar" aria-label="Tabs">
+      <span class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</span>
+      <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Jobs</span>
+      <span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</span>
+      <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Money</span>
+    </nav>
+  </section>
+
+  <!-- 3. Job -->
+  <section class="dev job" aria-label="Job screen">
+    <div class="status"><span>9:41</span><i><svg width="18" height="12" viewBox="0 0 18 12"><path d="M1 11h2V8H1zM6 11h2V6H6zM11 11h2V3h-2zM16 11h2V0h-2z" fill="currentColor"/></svg><span class="bat"></span></i></div>
+    <div class="scroll">
+      <div class="top"><span class="round"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span><span class="round"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span></div>
+      <h1 class="d">Lee kitchen remodel</h1>
+      <p class="addr">4418 Cedar Ridge Ln, Tacoma</p>
+      <div class="stage"><i class="done"></i><i class="now"></i><i></i><i></i></div>
+      <div class="stage-l"><span>Estimate</span><b>Signed</b><span>Building</span><span>Paid</span></div>
+      <div class="pricecard">
+        <div class="lbl"><span>Client price</span><span class="signed">Quote signed</span></div>
+        <div class="big d"><sup>$</sup>15,427</div>
+        <div class="split"><div>Markup<b>20%</b></div><div>Planned profit<b>$2,572</b></div></div>
+        <div class="private"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Only you see markup and profit</div>
+      </div>
+      <div class="sec">Photos by area <a href="#">Add</a></div>
+      <div class="photos">
+        <div class="ph"><div class="img tile"></div><p>Tile walls<span>45 SF</span></p></div>
+        <div class="ph"><div class="img cab"></div><p>Cabinets<span>Before</span></p></div>
+        <div class="ph"><div class="img wood"></div><p>Floor<span>Before</span></p></div>
+      </div>
+    </div>
+    <div class="jobcta"><button class="pill dark">Send contract</button><span class="sq"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="4"/></svg></span></div>
+  </section>
+
+</div>
+<script>
+document.querySelectorAll('[data-obj]').forEach(s => {
+  const sym = document.getElementById('o-' + s.dataset.obj);
+  s.setAttribute('viewBox', sym.getAttribute('viewBox')); s.innerHTML = sym.innerHTML;
+});
+</script>
+</body>
+</html>
