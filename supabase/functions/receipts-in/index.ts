@@ -30,9 +30,15 @@ type Block = Record<string, unknown>;
 
 const ok = (why: string) => new Response(why, { status: 200 });
 
+/** A Resend record, or null. Resend allows only a few requests a second: when it says to slow down (or is busy), wait and ask again, twice. */
 async function resend(path: string): Promise<Record<string, unknown> | null> {
-  const res = await fetch(`https://api.resend.com${path}`, { headers: { Authorization: `Bearer ${RESEND}` }, signal: AbortSignal.timeout(20_000) }).catch(() => null);
-  return res?.ok ? (await res.json().catch(() => null)) as Record<string, unknown> | null : null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 1100 * attempt));
+    const res = await fetch(`https://api.resend.com${path}`, { headers: { Authorization: `Bearer ${RESEND}` }, signal: AbortSignal.timeout(20_000) }).catch(() => null);
+    if (!res || res.status === 429 || res.status >= 500) { if (res) console.warn(`receipts-in: Resend answered ${res.status} for ${path.split('/').slice(0, 3).join('/')}`); continue; }
+    return res.ok ? (await res.json().catch(() => null)) as Record<string, unknown> | null : null;
+  }
+  return null;
 }
 
 function base64(bytes: Uint8Array): string {
@@ -70,7 +76,8 @@ async function ask(content: Block[]): Promise<string | null> {
   return null;
 }
 
-async function handle(admin: SupabaseClient, mail: Received): Promise<string> {
+/** `fetched` is Resend's record when the caller already read it (no signing secret), so the mail is not asked for twice. */
+async function handle(admin: SupabaseClient, mail: Received, fetched: Record<string, unknown> | null = null): Promise<string> {
   const mailId = typeof mail.email_id === 'string' ? mail.email_id : '';
   const token = tokenFrom([...(mail.to ?? []), ...(mail.received_for ?? []), ...(mail.cc ?? []), ...(mail.bcc ?? [])]);
   if (!mailId || !token) return 'not a receipts address';
@@ -97,7 +104,7 @@ async function handle(admin: SupabaseClient, mail: Received): Promise<string> {
     return why;
   };
 
-  const full = await resend(`/emails/receiving/${mailId}`);
+  const full = fetched ?? await resend(`/emails/receiving/${mailId}`);
   if (!full) return unread('could not fetch the mail');
   // Card digits printed on an e-receipt are blanked before the text goes anywhere.
   const bodyText = withoutCardDigits((typeof full.text === 'string' && full.text.trim() ? full.text : htmlToText(typeof full.html === 'string' ? full.html : '')).slice(0, 40_000));
@@ -151,9 +158,11 @@ Deno.serve(async (req) => {
   // Without a signing secret, the call only tells us which mail to look at: the mail must exist in Resend, and
   // everything about it is read from Resend's own record.
   let mail: Received = event.data;
+  let fetched: Record<string, unknown> | null = null;
   if (check === 'confirm') {
     const id = typeof event.data.email_id === 'string' ? event.data.email_id : '';
-    const real = /^[\w-]{8,80}$/.test(id) ? confirmedMail(await resend(`/emails/receiving/${id}`)) : null;
+    fetched = /^[\w-]{8,80}$/.test(id) ? await resend(`/emails/receiving/${id}`) : null;
+    const real = confirmedMail(fetched);
     if (!real) {
       console.warn('receipts-in refused a call: Resend has no such mail');
       return new Response('unknown mail', { status: 400 });
@@ -163,7 +172,7 @@ Deno.serve(async (req) => {
 
   // Answer the provider now and read in the background: reading a receipt takes longer than it waits. Whatever
   // happens, the answer is 200, so mail that cannot be used is not delivered again and again.
-  const work = handle(createClient(URL_, SERVICE), mail).then((r) => console.log('receipts-in:', r)).catch((e) => console.error('receipts-in failed:', e instanceof Error ? e.message : e));
+  const work = handle(createClient(URL_, SERVICE), mail, fetched).then((r) => console.log('receipts-in:', r)).catch((e) => console.error('receipts-in failed:', e instanceof Error ? e.message : e));
   const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
   if (rt?.waitUntil) rt.waitUntil(work); else await work;
   return ok('ok');

@@ -13,6 +13,8 @@ const RESEND_HAS: Record<string, Record<string, unknown>> = {
   'em_real_0002': { object: 'email', id: 'em_real_0002', to: ['someone@else.com'], from: 'x@y.com', cc: [], bcc: [], received_for: ['someone@else.com'], subject: 'Hi', text: 'hello', html: null, attachments: [] },
 };
 let saved: Record<string, unknown>[] = []; const calls: string[] = []; const seen = new Set<string>();
+// Resend allows about 2 requests a second: a second request inside 600 ms is told to wait (429).
+let lastResend = 0; let strict = false;
 const J = (b: unknown, status = 200, headers: Record<string, string> = {}) => new Response(status === 204 ? null : JSON.stringify(b), { status, headers: { 'content-type': 'application/json', ...headers } });
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const req = new Request(input as any, init); const u = new URL(req.url); const obj = (req.headers.get('accept') || '').includes('vnd.pgrst.object');
@@ -27,6 +29,8 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   }
   if (u.host === 'api.resend.com') {
     if (req.headers.get('authorization') !== 'Bearer re_x') return J({ message: 'bad key' }, 401);
+    const now = Date.now(); const tooSoon = strict && now - lastResend < 600; lastResend = now;
+    if (tooSoon) return J({ name: 'rate_limit_exceeded', message: 'Too many requests' }, 429, { 'retry-after': '1' });
     const id = u.pathname.split('/')[3] ?? '';
     if (u.pathname.endsWith('/attachments')) return J({ object: 'list', data: [] });
     return RESEND_HAS[id] ? J(RESEND_HAS[id]) : J({ statusCode: 404, message: 'Email not found', name: 'not_found' }, 404);
@@ -57,6 +61,11 @@ ok('a real mail is routed by who Resend says it was for, not by what the call cl
 
 st = await deliver('em_real_0001', { to: ['attacker@evil.test'], subject: 'forged subject' });
 ok('a real receipt mail is read and saved once, with Resend\'s own subject', st === 200 && saved.length === 1 && saved[0].owner === OWNER && saved[0].subject === 'Your receipt' && (saved[0].read as any).total === 88.2, { st, saved });
+
+seen.clear(); strict = true; lastResend = 0;
+st = await deliver('em_real_0001');
+ok('when Resend says slow down, the mail is still read (fetched once, then waits and retries)', st === 200 && saved.length === 1 && (saved[0].read as any)?.total === 88.2, { st, saved, calls });
+strict = false;
 
 st = await deliver('em_real_0001');
 ok('the same mail delivered again saves nothing', st === 200 && saved.length === 0, { st, saved });
