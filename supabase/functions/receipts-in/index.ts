@@ -35,7 +35,10 @@ async function resend(path: string): Promise<Record<string, unknown> | null> {
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, 1100 * attempt));
     const res = await fetch(`https://api.resend.com${path}`, { headers: { Authorization: `Bearer ${RESEND}` }, signal: AbortSignal.timeout(20_000) }).catch(() => null);
-    if (!res || !res.ok) console.warn(`receipts-in: Resend answered ${res ? res.status : 'nothing'} for ${path.split('/').slice(0, 3).join('/')}`);
+    if (!res || !res.ok) {
+      const why = res ? (await res.clone().text().catch(() => '')).slice(0, 200) : '';
+      console.warn(`receipts-in: Resend answered ${res ? res.status : 'nothing'} for ${path.split('/').slice(0, 3).join('/')} ${why}`);
+    }
     if (!res || res.status === 429 || res.status >= 500) continue;
     return res.ok ? (await res.json().catch(() => null)) as Record<string, unknown> | null : null;
   }
