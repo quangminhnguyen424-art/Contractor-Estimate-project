@@ -3,16 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F7FB">
+<meta name="theme-color" content="#EEF1EC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+
 <title>Can I build an ADU?</title>
 <meta name="description" content="Check what you can build on your lot: backyard cottage (DADU), ADU, and an estimated cost. Free, for King County homes.">
 <style>
   /* The same look as the Studwise app and the signing page. */
   :root {
-    --bg: #F5F7FB; --card: #FFFFFF; --ink: #0B1324; --ink2: #3B4659; --muted: #4F5A6B; --line: #DCE3EC;
-    --accent: #2457F5; --accentDark: #1A3FC0; --tint: rgba(36,87,245,0.10);
-    --okBg: #E6F6EF; --okInk: #08734F; --infoBg: #EEF3FF; --infoInk: #1A3FC0; --warnBg: #FFF4EC; --warnInk: #9A3412; --badBg: #FDECEC; --danger: #C2271B;
-    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    --bg: #EEF1EC; --card: #FFFFFF; --ink: #132420; --ink2: #34443F; --muted: #5B6964; --line: #D6DDD6;
+    --accent: #1C4437; --accentDark: #0F2B24; --tint: rgba(28,68,55,0.10);
+    --okBg: #E6F6EF; --okInk: #08734F; --infoBg: #E6F0EA; --infoInk: #1C4437; --warnBg: #FFF4EC; --warnInk: #9A3412; --badBg: #FDECEC; --danger: #C2271B;
+    --serif: 'Newsreader', Georgia, serif;
+    --font: 'Manrope', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { scroll-padding-top: 72px; }
@@ -21,7 +26,7 @@
   [hidden] { display: none !important; }
   button, input, textarea, select { font-family: inherit; }
 
-  .bar { position: sticky; top: 0; z-index: 5; background: rgba(245,247,251,0.92); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+  .bar { position: sticky; top: 0; z-index: 5; background: rgba(238,241,236,0.92); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
   .bar .in { max-width: 760px; margin: 0 auto; height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
   .logo { width: 34px; height: 34px; border-radius: 11px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex: none; overflow: hidden; }
   .logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
@@ -41,7 +46,7 @@
   input[type=text], input[type=tel], input[type=email], input[type=number], select { height: 50px; padding: 0 14px; }
   textarea { min-height: 90px; padding: 12px 14px; resize: vertical; line-height: 1.4; }
   input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--tint); }
-  .btn { height: 50px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 8px 20px rgba(36,87,245,0.25); transition: transform .08s, opacity .15s; text-decoration: none; }
+  .btn { height: 50px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 8px 20px rgba(15,43,36,0.22); transition: transform .08s, opacity .15s; text-decoration: none; }
   .btn:active { transform: scale(.985); }
   .btn:disabled { opacity: .45; box-shadow: none; cursor: default; }
   .btn.full { width: 100%; height: 54px; font-size: 17px; border-radius: 16px; }
@@ -116,11 +121,12 @@
     body { background: #fff; }
     .card, .fact, .size { border-color: #ccc; }
   }
+  h1 { font-family: var(--serif); font-weight: 400 !important; letter-spacing: -0.6px !important; }
 </style>
 </head>
 <body>
 <header class="bar"><div class="in">
-  <div class="logo" id="logo" aria-hidden="true"><svg viewBox="0 0 1024 1024" width="100%" height="100%" aria-hidden="true"><rect width="1024" height="1024" fill="#2457F5"/><g fill="#fff"><rect x="212" y="236" width="600" height="72" rx="22"/><rect x="212" y="716" width="600" height="72" rx="22"/><rect x="236" y="296" width="72" height="432" rx="14"/><rect x="716" y="296" width="72" height="432" rx="14"/></g><polyline points="372,524 472,620 650,384" fill="none" stroke="#FF8A3D" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="logo" id="logo" aria-hidden="true"><svg viewBox="0 0 1024 1024" width="100%" height="100%" aria-hidden="true"><rect width="1024" height="1024" fill="#0F2B24"/><g fill="#fff"><rect x="212" y="236" width="600" height="72" rx="22"/><rect x="212" y="716" width="600" height="72" rx="22"/><rect x="236" y="296" width="72" height="432" rx="14"/><rect x="716" y="296" width="72" height="432" rx="14"/></g><polyline points="372,524 472,620 650,384" fill="none" stroke="#F2862E" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="who"><b id="barCo">Studwise AI</b><span id="barSub"></span></div>
   <button class="lang" id="langBtn" type="button">Tiếng Việt</button>
 </div></header>

@@ -1,10 +1,10 @@
 // Shared pieces of the studwise.ai pages in the green design: header, phone menu, footer and scripts.
 // The pages themselves link docs/assets/ledger.css and docs/assets/ledger.js.
 
-export const LOGO = '<svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="225" fill="#2457F5"/>'
+export const LOGO = '<svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="225" fill="#0F2B24"/>'
   + '<g fill="#fff"><rect x="212" y="236" width="600" height="72" rx="22"/><rect x="212" y="716" width="600" height="72" rx="22"/>'
   + '<rect x="236" y="296" width="72" height="432" rx="14"/><rect x="716" y="296" width="72" height="432" rx="14"/></g>'
-  + '<polyline points="372,524 472,620 650,384" fill="none" stroke="#FF8A3D" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  + '<polyline points="372,524 472,620 650,384" fill="none" stroke="#F2862E" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

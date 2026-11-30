@@ -15,7 +15,7 @@ export function payHtml(profile: Profile, lang: 'en' | 'vi' = 'en'): string {
   const link = profile.payLink && /^https:\/\/\S+$/.test(profile.payLink) ? profile.payLink : '';
   if (!link && !profile.payNote) return '';
   const T = lang === 'vi' ? { h: 'Cách thanh toán', pay: 'Thanh toán online' } : { h: 'How to pay', pay: 'Pay online' };
-  return `<h2>${T.h}</h2><div class="box">${link ? `<div><a href="${esc(link)}" style="display:inline-block;background:#2457F5;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600">${T.pay}</a> <span class="muted">${esc(link)}</span></div>` : ''}${profile.payNote ? `<div style="margin-top:6px">${esc(profile.payNote)}</div>` : ''}</div>`;
+  return `<h2>${T.h}</h2><div class="box">${link ? `<div><a href="${esc(link)}" style="display:inline-block;background:#1C4437;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600">${T.pay}</a> <span class="muted">${esc(link)}</span></div>` : ''}${profile.payNote ? `<div style="margin-top:6px">${esc(profile.payNote)}</div>` : ''}</div>`;
 }
 
 // A signed quote is kept with the job, in up to three languages. The logo inside each copy is large (it is the
