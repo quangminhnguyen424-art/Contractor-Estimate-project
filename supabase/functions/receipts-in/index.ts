@@ -35,7 +35,8 @@ async function resend(path: string): Promise<Record<string, unknown> | null> {
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, 1100 * attempt));
     const res = await fetch(`https://api.resend.com${path}`, { headers: { Authorization: `Bearer ${RESEND}` }, signal: AbortSignal.timeout(20_000) }).catch(() => null);
-    if (!res || res.status === 429 || res.status >= 500) { if (res) console.warn(`receipts-in: Resend answered ${res.status} for ${path.split('/').slice(0, 3).join('/')}`); continue; }
+    if (!res || !res.ok) console.warn(`receipts-in: Resend answered ${res ? res.status : 'nothing'} for ${path.split('/').slice(0, 3).join('/')}`);
+    if (!res || res.status === 429 || res.status >= 500) continue;
     return res.ok ? (await res.json().catch(() => null)) as Record<string, unknown> | null : null;
   }
   return null;
@@ -143,6 +144,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('POST only', { status: 405 });
   const payload = await req.text();
   const check = howToCheck(SECRET);
+  console.log('receipts-in: checking by', check);
   if (check === 'signature') {
     const headers = { id: req.headers.get('svix-id'), timestamp: req.headers.get('svix-timestamp'), signature: req.headers.get('svix-signature') };
     if (!(await verifySvix(SECRET, headers, payload, Date.now() / 1000))) {
