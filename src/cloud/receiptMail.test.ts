@@ -2,7 +2,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
-import { cleanRead, htmlToText, withoutCardDigits, mailPrompt, pickAttachment, purchasesFrom, RECEIPT_PROMPT, tokenFrom, verifySvix, whyRefused } from '../../supabase/functions/_shared/receiptMail';
+import { cleanRead, htmlToText, withoutCardDigits, mailPrompt, pickAttachment, purchasesFrom, RECEIPT_PROMPT, confirmedMail, howToCheck, tokenFrom, verifySvix, whyRefused } from '../../supabase/functions/_shared/receiptMail';
 import { receiptPrompt } from '../engine/books';
 
 describe('mail in: is this really from the mail provider', () => {
@@ -107,5 +107,27 @@ describe('mail in: what the reader answered', () => {
     const got = cleanRead({ ...one, card: 'VISA 4242', payment: { last4: '4242' }, lines: [{ name: 'Thinset', qty: 2, unit: 'bag', total: 80, card: '4242' }] });
     expect(got).toEqual(one);
     expect(JSON.stringify(got)).not.toContain('4242');
+  });
+});
+
+describe('mail-in without a webhook signing secret: each delivery is confirmed with Resend itself', () => {
+  it('checks the signature only when a real signing secret is set', () => {
+    expect(howToCheck('whsec_abc')).toBe('signature');
+    expect(howToCheck('  whsec_abc\n')).toBe('signature');
+    expect(howToCheck('re_123')).toBe('confirm');
+    expect(howToCheck('')).toBe('confirm');
+  });
+  it('takes who it was for, sender and subject from Resend\'s own record, never from the call', () => {
+    const full = { object: 'email', id: 'em_1', to: ['r-f68f21ab4397@in.studwise.ai'], from: 'HomeDepot@email.homedepot.com', cc: [], bcc: [],
+      received_for: ['r-f68f21ab4397@in.studwise.ai'], subject: 'Your receipt', attachments: [{ id: 'a1', filename: 'r.pdf', content_type: 'application/pdf', size: 10 }] };
+    expect(confirmedMail(full)).toEqual({ email_id: 'em_1', to: ['r-f68f21ab4397@in.studwise.ai'], from: 'HomeDepot@email.homedepot.com', cc: [], bcc: [],
+      received_for: ['r-f68f21ab4397@in.studwise.ai'], subject: 'Your receipt', attachments: full.attachments });
+  });
+  it('refuses a call Resend has no record of', () => {
+    expect(confirmedMail(null)).toBeNull();
+    expect(confirmedMail({ object: 'error', message: 'not found' })).toBeNull();
+  });
+  it('drops anything in the address lists that is not text', () => {
+    expect(confirmedMail({ id: 'em_2', to: ['a@b.co', 5, null], from: 7, subject: null })).toEqual({ email_id: 'em_2', to: ['a@b.co'], from: '', cc: [], bcc: [], received_for: [], subject: '', attachments: [] });
   });
 });

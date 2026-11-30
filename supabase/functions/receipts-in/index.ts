@@ -5,11 +5,12 @@
 // What is kept: store, date, items, amounts, receipt number, the job name / PO, the sender and subject of the mail,
 // and the photo when the mail was a photo. What is not: the mail itself, and anything about how it was paid.
 //
-// Deploy with --no-verify-jwt (the mail provider calls it, not a signed-in user); every call is checked with the
-// webhook's signing secret. Secrets: RESEND_WEBHOOK_SECRET, RESEND_API_KEY, ANTHROPIC_API_KEY (already set for `ai`).
+// Deploy with --no-verify-jwt (the mail provider calls it, not a signed-in user). Every call is checked: by the webhook's
+// signature when RESEND_WEBHOOK_SECRET holds a real signing secret (whsec_...), otherwise by fetching the mail from
+// Resend with RESEND_API_KEY, so only mail Resend really received is read. ANTHROPIC_API_KEY is already set for `ai`.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
-import { htmlToText, mailPrompt, pickAttachment, purchasesFrom, tokenFrom, verifySvix, whyRefused, withoutCardDigits, type MailAttachment, type Picked } from '../_shared/receiptMail.ts';
+import { confirmedMail, howToCheck, htmlToText, mailPrompt, pickAttachment, purchasesFrom, tokenFrom, verifySvix, whyRefused, withoutCardDigits, type MailAttachment, type Picked } from '../_shared/receiptMail.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -134,20 +135,35 @@ async function handle(admin: SupabaseClient, mail: Received): Promise<string> {
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('POST only', { status: 405 });
   const payload = await req.text();
-  const headers = { id: req.headers.get('svix-id'), timestamp: req.headers.get('svix-timestamp'), signature: req.headers.get('svix-signature') };
-  const signed = await verifySvix(SECRET, headers, payload, Date.now() / 1000);
-  if (!signed) {
-    console.warn('receipts-in refused a call:', whyRefused(SECRET, headers, Date.now() / 1000));
-    return new Response('bad signature', { status: 400 });
+  const check = howToCheck(SECRET);
+  if (check === 'signature') {
+    const headers = { id: req.headers.get('svix-id'), timestamp: req.headers.get('svix-timestamp'), signature: req.headers.get('svix-signature') };
+    if (!(await verifySvix(SECRET, headers, payload, Date.now() / 1000))) {
+      console.warn('receipts-in refused a call:', whyRefused(SECRET, headers, Date.now() / 1000));
+      return new Response('bad signature', { status: 400 });
+    }
   }
   let event: { type?: string; data?: Received };
   try { event = JSON.parse(payload); } catch { return ok('not json'); }
   if (event.type !== 'email.received' || !event.data) return ok('ignored');
   if (!RESEND) return ok('the mail key is not set');
 
+  // Without a signing secret, the call only tells us which mail to look at: the mail must exist in Resend, and
+  // everything about it is read from Resend's own record.
+  let mail: Received = event.data;
+  if (check === 'confirm') {
+    const id = typeof event.data.email_id === 'string' ? event.data.email_id : '';
+    const real = /^[\w-]{8,80}$/.test(id) ? confirmedMail(await resend(`/emails/receiving/${id}`)) : null;
+    if (!real) {
+      console.warn('receipts-in refused a call: Resend has no such mail');
+      return new Response('unknown mail', { status: 400 });
+    }
+    mail = real;
+  }
+
   // Answer the provider now and read in the background: reading a receipt takes longer than it waits. Whatever
   // happens, the answer is 200, so mail that cannot be used is not delivered again and again.
-  const work = handle(createClient(URL_, SERVICE), event.data).then((r) => console.log('receipts-in:', r)).catch((e) => console.error('receipts-in failed:', e instanceof Error ? e.message : e));
+  const work = handle(createClient(URL_, SERVICE), mail).then((r) => console.log('receipts-in:', r)).catch((e) => console.error('receipts-in failed:', e instanceof Error ? e.message : e));
   const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
   if (rt?.waitUntil) rt.waitUntil(work); else await work;
   return ok('ok');

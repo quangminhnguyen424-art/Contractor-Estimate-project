@@ -164,3 +164,31 @@ export function purchasesFrom(reply: string): { reads: Record<string, unknown>[]
   if (Array.isArray(raw.purchases)) return { reads: raw.purchases.filter(isObj).slice(0, MAX_PURCHASES).map(cleanRead), notReceipt: false };
   return 'total' in raw || 'lines' in raw ? { reads: [cleanRead(raw)], notReceipt: false } : { reads: [], notReceipt: false };
 }
+
+/**
+ * How a call from the mail provider is checked. With a real webhook signing secret (whsec_...), by its signature.
+ * Without one, by asking Resend for the mail itself: only a mail Resend actually received comes back, and who it was
+ * for, the sender and the subject are then taken from Resend's own record, never from the call.
+ */
+export function howToCheck(secret: string): 'signature' | 'confirm' {
+  return secret.trim().startsWith('whsec_') ? 'signature' : 'confirm';
+}
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/** The mail as Resend recorded it, in the shape the handler reads; null when Resend has no such mail. */
+export function confirmedMail(full: Record<string, unknown> | null): {
+  email_id: string; to: string[]; from: string; cc: string[]; bcc: string[]; received_for: string[]; subject: string; attachments: MailAttachment[];
+} | null {
+  if (!full || typeof full.id !== 'string' || !full.id) return null;
+  return {
+    email_id: full.id,
+    to: strings(full.to),
+    from: typeof full.from === 'string' ? full.from : '',
+    cc: strings(full.cc),
+    bcc: strings(full.bcc),
+    received_for: strings(full.received_for),
+    subject: typeof full.subject === 'string' ? full.subject : '',
+    attachments: Array.isArray(full.attachments) ? full.attachments as MailAttachment[] : [],
+  };
+}
