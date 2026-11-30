@@ -147,7 +147,6 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('POST only', { status: 405 });
   const payload = await req.text();
   const check = howToCheck(SECRET);
-  console.log('receipts-in: checking by', check);
   if (check === 'signature') {
     const headers = { id: req.headers.get('svix-id'), timestamp: req.headers.get('svix-timestamp'), signature: req.headers.get('svix-signature') };
     if (!(await verifySvix(SECRET, headers, payload, Date.now() / 1000))) {
