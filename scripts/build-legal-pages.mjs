@@ -23,40 +23,19 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const linkify = (s) => esc(s)
   .replace(/[\w.+-]+@[\w-]+\.[\w.-]+\w/g, (m) => `<a href="mailto:${m}">${m}</a>`);
 
-const NAV = [['support.html', 'Contact'], ['privacy.html', 'Privacy'], ['terms.html', 'Terms'], ['help.html', 'Help'], ['delete-account.html', 'Delete account']];
-
-function page({ file, title, description, vi, body }) {
-  const nav = NAV.map(([f, t]) => `<a href="./${f}"${f === file ? ' aria-current="page"' : ''}>${t}</a>`).join('');
-  const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · ${esc(COMPANY.brand)}</title>
-<meta name="description" content="${esc(description)}">
-<style>
-:root{--bg:#F5F7FB;--card:#fff;--ink:#0B1324;--ink2:#3B4659;--muted:#4F5A6B;--line:#DCE3EC;--accent:#2457F5;--tint:rgba(36,87,245,.10)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-header{background:rgba(245,247,251,.94);border-bottom:1px solid var(--line);position:sticky;top:0;backdrop-filter:blur(10px)}
-.bar{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.logo{width:32px;height:32px;border-radius:9px;overflow:hidden;display:flex}
-.brand{font-weight:700;margin-right:auto}nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:999px}nav a[aria-current]{background:var(--tint);color:var(--accent);font-weight:600}
-main{max-width:760px;margin:0 auto;padding:28px 16px 56px}h1{font-size:30px;line-height:1.2;margin:0 0 4px;letter-spacing:-.4px}
-.meta{color:var(--muted);font-size:14px;margin:0 0 20px}.vi{background:var(--tint);border-radius:14px;padding:14px 16px;color:var(--ink2);font-size:15px;margin:0 0 20px}
-section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 12px}h2{font-size:18px;margin:0 0 8px}
-p{color:var(--ink2);margin:0 0 10px}p:last-child{margin-bottom:0}a{color:var(--accent)}
-.big{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.big a{flex:1;min-width:160px;text-align:center;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none}
-.big a.alt{background:var(--card);color:var(--accent);border:1px solid var(--line)}
-footer{color:var(--muted);font-size:13px;text-align:center;padding:0 16px 32px}
-</style></head><body>
-<header><div class="bar"><div class="logo" aria-hidden="true"><svg viewBox="0 0 1024 1024" width="100%" height="100%" aria-hidden="true"><rect width="1024" height="1024" fill="#0F2B24"/><g fill="#fff"><rect x="212" y="236" width="600" height="72" rx="22"/><rect x="212" y="716" width="600" height="72" rx="22"/><rect x="236" y="296" width="72" height="432" rx="14"/><rect x="716" y="296" width="72" height="432" rx="14"/></g><polyline points="372,524 472,620 650,384" fill="none" stroke="#F2862E" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand">${esc(COMPANY.brand)}</div><nav>${nav}</nav></div></header>
-<main>
-<h1>${esc(title)}</h1>
-${body.meta ? `<p class="meta">${body.meta}</p>` : ''}
-${vi ? `<p class="vi" lang="vi">${vi}</p>` : ''}
-${body.html}
-</main>
-<footer>${esc(COMPANY.brand)} is a trade name of ${esc(COMPANY.legalName)}, ${esc(COMPANY.city)}.${COMPANY.mail ? ` ${esc(COMPANY.mail)}.` : ''}</footer>
-</body></html>
-`;
+// The pages use the green site design (docs/assets/ledger.css), written once by hand. This script keeps only the
+// legal text in step: for Privacy and Terms it replaces the numbered sections and the date line inside the page that is
+// there, and leaves the design, header and footer alone. Contact and Delete account are kept by hand.
+import { readFileSync } from 'node:fs';
+function page({ file, body }) {
+  if (!['privacy.html', 'terms.html'].includes(file)) return null;
+  const src = path.join('docs', file);
+  let html = readFileSync(src, 'utf8');
+  const open = '<div class="prose">\n', close = '\n</div></div></div></div>';
+  const a = html.indexOf(open), b = html.indexOf(close, a);
+  if (a < 0 || b < 0) throw new Error(`${src}: could not find where the policy text goes`);
+  html = html.slice(0, a + open.length) + body.html + html.slice(b);
+  html = html.replace(/<p class="meta rise">[^<]*<\/p>/, `<p class="meta rise">${body.meta}</p>`);
   for (const d of ['docs', 'public']) writeFileSync(path.join(d, file), html);
   return file;
 }
@@ -110,4 +89,4 @@ const made = [
   }),
 ];
 
-console.log(`legal pages: ${made.join(', ')}`);
+console.log(`legal pages: ${made.filter(Boolean).join(', ')} (Contact and Delete account are kept by hand)`);
