@@ -88,6 +88,7 @@ Items
 
 Quantities
 - Quantities come from the size given, the notes and what the photos clearly show, and they must be what this one job really needs. A single bathroom is one haul-away, not three. Protect the site once and clean up once per job. Count each fixture once.
+- Layers on the same surface have the same quantity: the membrane, backer board or underlayment under a tile floor is the same SF as that floor's tile, and waterproofing covers the same walls as the shower tile. If they differ, say why in "notes".
 - The contractor's numbers always win.
 - Never invent the job's main size or any other measured size. If the main size is not given and cannot be worked out from a dimension in the notes, reply with only {"needSize": "what to measure, in a few words"}.
 - You may work a quantity out from a stated size (shower wall tile from the shower's size, baseboard from the room's perimeter): say in "notes" how you got it.

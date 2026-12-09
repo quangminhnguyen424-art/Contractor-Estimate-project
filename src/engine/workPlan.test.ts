@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildEstimate, type EstimateInput } from './estimator';
 import { baseSections } from './quote';
 import type { Estimate, WorkSection } from './types';
-import { cleanPlan, NeedSizeError, planUserText, priceBookList, sanitizeWork } from './workPlan';
+import { cleanPlan, NeedSizeError, planUserText, priceBookList, sanitizeWork, planSystem } from './workPlan';
 
 const input = (work: WorkSection[], over: Partial<EstimateInput> = {}): EstimateInput => ({
   jobTypeId: 'flooring', mode: 'detailed', finish: 'mid', answers: { sizeSf: 400 }, customItems: [], work,
@@ -132,5 +132,11 @@ describe('sanitizeWork', () => {
     expect(sanitizeWork(JSON.parse(JSON.stringify(work)))).toEqual(work);
     expect(sanitizeWork(undefined)).toBeUndefined();
     expect(sanitizeWork([{ key: 's1', title: 'A', items: [{ id: 'x', name: '', qty: 1 }, { id: 'y', name: 'Ok', qty: 2, unit: 'EA', hours: 1 }] }])![0].items).toHaveLength(1);
+  });
+});
+
+describe('planning instructions: layers on one surface', () => {
+  it('tell the model that what goes under a tile floor has the same area as the tile', () => {
+    expect(planSystem(false)).toContain('Layers on the same surface have the same quantity');
   });
 });

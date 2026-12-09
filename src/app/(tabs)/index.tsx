@@ -6,6 +6,7 @@ import { Pressable, ScrollView, View, type ScrollViewInstance } from 'react-nati
 import { useCloud } from '@/cloud/CloudProvider';
 import type { ChatTurn } from '@/engine/ai';
 import { assistantSystem, parseAssistantReply } from '@/engine/assistant';
+import { sheetRows } from '@/engine/sheet';
 import { newId } from '@/engine/format';
 import { NeedSizeError } from '@/engine/workPlan';
 import { aiLanguageLine } from '@/i18n';
@@ -31,7 +32,7 @@ const ASKS = ['Which invoices are overdue?', 'What should I follow up on this we
  * day back, and the chat is still there to continue.
  */
 export default function Assistant() {
-  const { profile, presets, pastJobs, estimates, apiKey, setDraft, aiAllowed, lessons, priceBook } = useApp();
+  const { profile, presets, pastJobs, estimates, apiKey, setDraft, aiAllowed, lessons, priceBook, projects, contracts } = useApp();
   const { messages, add, clear, settings, setSettings, current } = useChat();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -64,7 +65,8 @@ export default function Assistant() {
       .map((m) => ({ role: m.role, content: m.text || '(started an estimate)' }));
     while (turns.length && turns[0].role !== 'user') turns.shift();
     try {
-      const reply = await aiFor(apiKey, aiAllowed).chat(turns, assistantSystem({ profile, presets, pastJobs, estimates }) + aiLanguageLine());
+      const reply = await aiFor(apiKey, aiAllowed).chat(turns, assistantSystem({ profile, presets, pastJobs, estimates,
+        jobs: sheetRows({ projects, estimates, contracts, profile, today: new Date().toISOString().slice(0, 10) }).rows }) + aiLanguageLine());
       const { text: answer, action } = parseAssistantReply(reply);
       if (!answer.trim() && !action) throw new Error('Studwise could not answer. Try again.');
       add({ id: newId(), role: 'assistant', text: answer, action });

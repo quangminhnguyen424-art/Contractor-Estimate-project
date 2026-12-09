@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { demoAI, sharingOffAI, hostClaudeAI, type SampleFn } from './ai';
 import { assistantSystem, isVietnamese, parseAssistantReply, speakable } from './assistant';
 import { buildEstimate } from './estimator';
+import type { SheetRow } from './sheet';
 import type { Estimate, Profile } from './types';
 
 const profile: Profile = {
@@ -25,6 +26,28 @@ describe('assistant instructions', () => {
     expect(s).toContain('I sub out electrical.');
     expect(s).toContain('Works in: King County.');
     expect(s).toContain('[[estimate]]');
+  });
+});
+
+describe('assistant instructions about money', () => {
+  const base = { profile, presets: {}, estimates: [], pastJobs: [] };
+  const row = (o: Partial<SheetRow>): SheetRow => ({ projectId: 'p', code: '11752', title: 'Lee kitchen', status: 'active', revenue: 40000, received: 10000,
+    materials: 9000, labor: 12000, subs: 4000, equipment: 0, cost: 25000, profit: 15000, marginPct: 37.5, ...o });
+
+  it("list each job's price, money received, cost and profit so margin questions can be answered", () => {
+    const s = assistantSystem({ ...base, jobs: [row({}), row({ projectId: 'q', title: 'Hall bath', status: 'done', revenue: 15000, received: 15000, cost: 13500, profit: 1500, marginPct: 10 })] });
+    expect(s).toContain('- Lee kitchen · open · client pays $40,000 · received $10,000 · cost so far $25,000 · profit $15,000 (37.5%)');
+    expect(s).toContain('- Hall bath · finished · client pays $15,000 · received $15,000 · cost so far $13,500 · profit $1,500 (10%)');
+  });
+
+  it('say there are no jobs yet instead of leaving the model to guess', () => {
+    expect(assistantSystem({ ...base, jobs: [] })).toContain('Their jobs and money:\n- none yet');
+  });
+
+  it('keep the prompt short: at most 20 jobs', () => {
+    const s = assistantSystem({ ...base, jobs: Array.from({ length: 30 }, (_, i) => row({ projectId: String(i), title: `Job ${i}` })) });
+    expect(s).toContain('- Job 19 ·');
+    expect(s).not.toContain('- Job 20 ·');
   });
 });
 

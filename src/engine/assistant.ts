@@ -3,6 +3,7 @@ import { historyPerSf, presetFor } from './estimator';
 import { money, rate } from './format';
 import { estimateJob, isJobTypeId, JOB_TYPES, jobType, perUnit } from './jobTypes';
 import { workSummary } from './profile';
+import type { SheetRow } from './sheet';
 import type { Estimate, JobTypeId, PastJob, Presets, Profile } from './types';
 
 export interface AssistantData {
@@ -10,6 +11,8 @@ export interface AssistantData {
   presets: Presets;
   pastJobs: PastJob[];
   estimates: Estimate[];
+  /** Each job's money, all time (the Money sheet's rows). Left out, the assistant is told nothing about job money. */
+  jobs?: SheetRow[];
 }
 
 /** Standing instructions plus the contractor's own business data, for every chat. */
@@ -25,6 +28,8 @@ export function assistantSystem(d: AssistantData, today = new Date()): string {
   });
   const recent = d.estimates.slice(0, 12).map((e) =>
     `- ${e.title} · ${estimateJob(e).name} · ${e.status} · ${money(e.price)} before tax · ${e.updatedAt.slice(0, 10)}`);
+  const jobs = d.jobs?.slice(0, 20).map((j) =>
+    `- ${j.title} · ${j.status === 'active' ? 'open' : 'finished'} · client pays ${money(j.revenue)} · received ${money(j.received)} · cost so far ${money(j.cost)} · profit ${money(j.profit)} (${j.marginPct}%)`);
   const allTypes = JOB_TYPES.filter((j) => j.id !== 'small').map((j) => `${j.id} (${j.name})`).join(', ');
 
   return `You are Studwise, the AI assistant inside the Studwise AI estimating app (built on Anthropic's Claude; say so if asked what you are). You talk with ${p.contactName || 'the contractor'} of ${p.companyName}, a licensed contractor in Washington State. Today is ${today.toISOString().slice(0, 10)}.
@@ -35,7 +40,7 @@ How to answer:
 - Answer in the language they write in.
 - Use their own prices and history below before any general figures. If you give general market numbers, say they are rough and vary.
 - Code and permit answers: give the usual rule (IRC/IBC, NEC, WA amendments) and say to confirm with their city or county.
-- Never invent facts about their jobs or clients. If you don't know, say so.
+- Never invent facts about their jobs or clients, and never show these money numbers as anything but their own records. If you don't know, say so.
 - Don't give legal or tax advice as certain; say when they should ask a lawyer or CPA.
 
 Starting an estimate: when they describe a job they want priced, or ask you to start/make an estimate or quote, give a short reply and end with exactly one block on its own line:
@@ -49,7 +54,10 @@ Markup ${p.markupPct}% (never below ${p.minMarkupPct}%), sales tax ${p.salesTaxP
 Their prices:
 ${prices.join('\n') || '- none set yet'}
 Recent estimates:
-${recent.join('\n') || '- none yet'}`;
+${recent.join('\n') || '- none yet'}${jobs ? `
+Their jobs and money:
+${jobs.join('\n') || '- none yet'}
+(Before sales tax. "Profit" is the price minus the costs entered so far, so it falls as an open job's costs come in. Use these numbers for questions about margin, what is owed and which job needs attention.)` : ''}`;
 }
 
 export interface EstimateAction {
