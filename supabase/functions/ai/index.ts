@@ -2,6 +2,7 @@
 // Only signed-in accounts can use it, each with a daily limit, a fixed model and a cap on answer length.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { budgetAllows, costUsd, monthBudgetUsd, pausedMessage, SONNET_PRICES, usageFrom } from '../_shared/aiBudget.ts';
 import { cors, json } from '../_shared/http.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
@@ -15,6 +16,8 @@ const TOTAL_LIMIT = Number(Deno.env.get('AI_TOTAL_DAILY_LIMIT') ?? '0');
 // AI requests a day by plan. 'beta' = plans switched off (app_settings.plans_on), everyone gets the default.
 // Per person per day. Team: each of the (up to 3) people on the account gets its own 25.
 const PLAN_LIMITS: Record<string, number> = { starter: 10, pro: 25, team: 25, beta: DAILY_LIMIT };
+// US dollars per million tokens for MODEL; set the two env values when the model changes.
+const PRICES = { ...SONNET_PRICES, input: Number(Deno.env.get('AI_PRICE_IN') ?? SONNET_PRICES.input), output: Number(Deno.env.get('AI_PRICE_OUT') ?? SONNET_PRICES.output) };
 const TIMEOUT_MS = 90_000;
 const MAX_BODY = 14_000_000; // up to 8 resized photos
 
@@ -47,6 +50,13 @@ Deno.serve(async (req) => {
     return json({ error: 'Studwise AI is part of Starter, Pro and Team. Your Free plan keeps everything else: Quick price, quotes, signing and invoices.', code: 'free_plan' }, 402);
   }
   const limit = PLAN_LIMITS[planName];
+  // The month's AI budget: once it is spent, accounts that do not pay yet wait for the 1st (before its migration runs: no guard).
+  const state = await admin.rpc('ai_budget_state', { p_user: user.id });
+  if (!state.error && state.data) {
+    const b = state.data as { spent: number; base: number; per_payer: number; payers: number; paying: boolean };
+    const budget = monthBudgetUsd({ base: Number(b.base), perPayer: Number(b.per_payer), payers: Number(b.payers) });
+    if (!budgetAllows({ paying: !!b.paying, spent: Number(b.spent), budget })) return json({ error: pausedMessage(planName), code: 'ai_budget' }, 429);
+  }
   // The capped check (per user and for everyone) once its migration is in; the per-user one before that.
   let check = await admin.rpc('use_ai_capped', { p_user: user.id, p_limit: limit, p_total_limit: TOTAL_LIMIT });
   if (check.error) check = await admin.rpc('use_ai', { p_user: user.id, p_limit: limit });
@@ -73,5 +83,11 @@ Deno.serve(async (req) => {
   }
   if (!res) return json({ error: 'The AI did not answer in time. Try again.' }, 504);
   if (res.status === 429 || res.status === 529) return json({ error: 'The AI is very busy right now. Try again in a minute.' }, 503);
-  return new Response(await res.text(), { status: res.status, headers: { ...cors, 'content-type': 'application/json' } });
+  const answer = await res.text();
+  // Add what this call cost to the month (a failed write never costs the user their answer).
+  if (res.ok) {
+    const usd = costUsd(usageFrom(answer), PRICES);
+    if (usd > 0) await admin.rpc('add_ai_spend', { p_usd: usd }).then(() => {}, () => {});
+  }
+  return new Response(answer, { status: res.status, headers: { ...cors, 'content-type': 'application/json' } });
 });
