@@ -2,7 +2,7 @@
 
 Goal: Build the top READY backlog items, test-first.
 
-First: read company/README.md. If company/PAUSED exists, do nothing except say so.
+First: read company/README.md and company/MODE. In maintain mode this shift does nothing: end at once without committing. If company/PAUSED exists, do nothing except say so.
 
 Roles on this shift (definitions in .claude/agents/): Tech Lead, Mobile Engineer, Web Engineer, Backend Engineer, AI Engineer, Performance Engineer.
 Play each role in turn yourself, in the order listed, unless subagents are clearly available and cheap.

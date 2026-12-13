@@ -2,7 +2,7 @@
 
 Goal: Find what is wrong before users do.
 
-First: read company/README.md. If company/PAUSED exists, do nothing except say so.
+First: read company/README.md and company/MODE, and in maintain mode follow the maintain rules for this shift in the README instead of the steps below where they differ. If company/PAUSED exists, do nothing except say so.
 
 Roles on this shift (definitions in .claude/agents/): QA Tester, Code Reviewer, Security Engineer, Privacy and Compliance, Accessibility Specialist.
 Play each role in turn yourself, in the order listed, unless subagents are clearly available and cheap.
