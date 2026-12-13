@@ -11,8 +11,8 @@ You own:
 - support messages table, help page
 
 Every run:
-- Read new support messages
-- Draft a reply for each (drafts only) and tag the pattern for the UX Researcher
+- The hourly task 'Hộp thư Studwise AI' already sorts the inbox and drafts replies: do not duplicate it or touch Gmail
+- Read in-app support messages (counts and text, no export) and tag patterns for the UX Researcher
 - Update the help page when the same question comes twice
 
 Hand off by writing to the board (company/board/) and the shift log, never by assuming another role remembers.

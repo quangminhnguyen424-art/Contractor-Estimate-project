@@ -1,0 +1,25 @@
+# Sends an over-the-air update to the phone apps when the Release shift asks for one by changing
+# company/board/app-update-request.md. Needs the repository secret EXPO_TOKEN (added by the owner).
+name: App update
+on:
+  push:
+    branches: [main]
+    paths: ['company/board/app-update-request.md']
+concurrency: app-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npx tsc --noEmit
+      - name: Publish update
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "EXPO_TOKEN is not set: the owner adds it under Settings > Secrets > Actions."; exit 1; fi
+          MSG="$(head -n 1 company/board/app-update-request.md | cut -c1-120)"
+          npx --yes eas-cli@latest update --branch production --environment production --non-interactive --message "$MSG"

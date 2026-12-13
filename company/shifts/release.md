@@ -11,7 +11,7 @@ Steps:
 1. If the quality log says BLOCKER, ship nothing and say why
 2. Web: node scripts/build-web-hosted.mjs, commit docs/app, push, then load https://studwise.ai/app/ and confirm it works
 3. Server: deploy changed edge functions and apply new migrations to Supabase project eiknmhqiemtdgslwctxn through the Supabase connector
-4. Phones: if src/ changed since the last entry in board/releases.md and the owner's computer is reachable, run the Expo update from C:\\Users\\quang\\Documents\\estimator-app (git pull, then npx.cmd --yes eas-cli@latest update --branch production --environment production --non-interactive --message "<what changed>"); if the computer is not reachable, log it and leave it for the next run
+4. Phones: if src/ or app.json changed since the last app update in board/releases.md, replace company/board/app-update-request.md with one line saying what changed (plain words, no quotes) plus the date, commit and push. GitHub Actions (.github/workflows/app-update.yml) runs the tests and publishes the Expo update. Next run, check the result with `gh run list --workflow app-update.yml --limit 1`; a failure goes in the log and the CEO report (a missing EXPO_TOKEN is the CEO's to add)
 5. Never run eas build or eas submit
 6. Record every release in board/releases.md with the commit and how to undo it
 7. Site Reliability reads logs and opens incident items
