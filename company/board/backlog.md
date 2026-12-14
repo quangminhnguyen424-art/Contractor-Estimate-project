@@ -74,6 +74,7 @@ A 900 SF LVP job on a slab listed demo, plank, transitions and baseboard only. A
 
 ## 7. IDEA: Screen-reader labels in the user's language
 With the app in Vietnamese the field labels read aloud are still English ("Password", "Type the password again"): `accessibilityLabel` is skipped by the i18n extract. For the Quality shift's Accessibility Specialist to size.
+Sized 2026-12-14 (Quality): small. Seen on the built web app in Vietnamese: the buttons "Tạo tài khoản" and "Về trang đăng nhập" are announced as "Create account" and "Back to log in", and the three fields keep English labels. Next step: `Button` and `Field` in `src/ui/kit.tsx` pass their label through the translator before setting `accessibilityLabel`; test first on the helper that picks the label. The page language is item 15.
 
 ## 8. IDEA: Live check that the same-surface layer rule holds in a real AI plan (shower membrane case)
 Blocked for the team: needs a signed-in account and real AI calls. The rule is in the planning instructions and tested as text only.
@@ -86,5 +87,17 @@ Blocked for the team: needs a signed-in account and real AI calls. The rule is i
 
 ## 12. IDEA: The web app loads about 0.9 MB (compressed) of script before the first screen (from the Engineering log, 2026-12-13)
 "Your language" and "Log in" need a few screens' worth of code, but the shared chunk holds the whole engine, the catalogs and every language. Next step for the Performance Engineer: find what in the shared chunk the first two screens do not use (translations other than the chosen language, the price catalog, PDF and signature code) and load it after sign-in. Acceptance check to write: a test on the built `docs/app` that fails when the scripts loaded by `index.html` grow past a set size.
+
+## 13. IDEA: Server-side clean-up of mailed receipt copies, to match the Privacy Policy (from the Quality log, 2026-12-14)
+The policy says the copy our server holds is removed within about a week. Today the only clean-up runs on a phone when it next picks up mail, so an account that does not open the app keeps its copy longer. Next step for the Backend Engineer: a scheduled clean-up of rows taken more than 7 days ago, and a decision (Product, flagged to the CEO) on mail that was never picked up. This removes data, so it needs a decision in decisions.md before it is built (rule 5).
+
+## 14. IDEA: Clear the dependency alerts in the test and build tools (from the Quality log, 2026-12-14)
+`npm audit` lists alerts, almost all in tools that never reach a user's phone or browser (test runner, linter, Expo command line). `npm audit fix` rewrites most of the lock file and moves Expo and React Native patch versions, so Quality did not apply it unattended. Next step for the Tech Lead: `npx expo install --fix`, then `npm audit fix`, then `npx expo-doctor`, tests, types, lint, and a check that the over-the-air runtime still matches the store build.
+
+## 15. IDEA: Tell screen readers which language the page is in (from the Quality log, 2026-12-14)
+On the web app the page stays marked as English after the user picks Vietnamese or another language, so a screen reader reads the words with the wrong voice. Next step: set the page language when the app language changes (web only); test first on a pure helper that maps the app language to the tag.
+
+## 16. IDEA: 44-point touch targets on the rest of the app (from the Quality log, 2026-12-14)
+`TAP` in `src/ui/tap.ts` is now used on Log in. Other small text links still rely on `hitSlop`, which does nothing on the web app (for example the link in `Section` in `src/ui/kit.tsx`). One screen per Quality run; extend the source check in `src/ui/tap.test.ts` as each screen is done.
 
 Waiting on the CEO (not for the team): iPhone screen recording for Apple review; Stripe sign-in and keys; lawyer and insurance; D-U-N-S for Google Play.
