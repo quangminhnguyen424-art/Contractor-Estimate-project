@@ -52,7 +52,7 @@ export function foot(company, cta = true) {
   const block = cta ? `  <div class="wrap foot-cta">
     <h2 class="reveal">Price the job before you leave the driveway.</h2>
     <p class="lede reveal">Set up your prices once. Your next estimate takes minutes.</p>
-    <div class="actions reveal"><a class="btn btn-solid" href="/app/">Start 14-day free trial</a><a class="btn btn-line" href="/support.html">Talk to us</a></div>
+    <div class="actions reveal"><a class="btn btn-solid" href="/app/?start=trial">Start 14-day free trial</a><a class="btn btn-line" href="/support.html">Talk to us</a></div>
   </div>
 ` : '';
   return `<footer class="foot on-ink" data-bg="dark">

@@ -8,6 +8,7 @@ import { useCloud } from '@/cloud/CloudProvider';
 import { DOOR, FrontDoor } from './FrontDoor';
 import { PUBLISHER } from '@/engine/legal';
 import { Banner, Button, C, Field } from './kit';
+import { ARRIVAL } from './startMode';
 import { SERIF_TITLE, Text } from './text';
 import { useWide } from './wide';
 
@@ -27,7 +28,8 @@ export function LoginScreen({ gate }: { gate?: boolean }) {
   const cloud = useCloud();
   const insets = useSafeAreaInsets();
   const wide = useWide();
-  const [mode, setMode] = useState<Mode>('in');
+  // From a "Start free trial" button on the website (web only): the visitor has no account yet, so open on Create account.
+  const [mode, setMode] = useState<Mode>(() => (gate ? ARRIVAL.mode() : 'in'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -63,6 +65,7 @@ export function LoginScreen({ gate }: { gate?: boolean }) {
     const err = mode === 'in' ? await cloud.signIn(email, password) : await cloud.signUp(email, password);
     setBusy(false);
     if (err) setMsg({ tone: /confirm/i.test(err) ? 'info' : 'warn', text: err });
+    else ARRIVAL.forget(); // they are in: logging out later shows Log in, as always
   };
 
   const title = mode === 'in' ? 'Log in' : mode === 'up' ? 'Create your account' : 'Forgot your password?';
@@ -88,6 +91,9 @@ export function LoginScreen({ gate }: { gate?: boolean }) {
 
         <View style={{ gap: 14 }}>
           <Text accessibilityRole="header" style={{ color: C.ink, fontSize: 32, fontFamily: SERIF_TITLE, letterSpacing: -0.6 }}>{title}</Text>
+          {gate && mode === 'up' && ARRIVAL.trial() ? (
+            <Text style={{ color: C.ink2, fontSize: 15, lineHeight: 21 }}>Try any plan free for 14 days. Cancel before the trial ends and you pay nothing.</Text>
+          ) : null}
           {mode === 'forgot' ? (
             <Text style={{ color: C.ink2, fontSize: 14, lineHeight: 20 }}>Enter the email you signed up with. We’ll email you a link to choose a new password.</Text>
           ) : null}
