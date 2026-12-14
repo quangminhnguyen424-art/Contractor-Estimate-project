@@ -1,6 +1,7 @@
 // Regression tests for issues found in the independent QA review (Oct 28, 2026).
 import { describe, expect, it } from 'vitest';
 import { demoAI, guessJobType } from './ai';
+import { ASSEMBLY_BY_ID } from './catalog';
 import { applyMarkup, buildEstimate, type EstimateInput } from './estimator';
 import { defaultAnswers, JOB_TYPES } from './jobTypes';
 import { quoteHtml, quoteSections, quoteWritePrompt, scheduleAmounts } from './quote';
@@ -140,6 +141,55 @@ describe('construction logic', () => {
     const b = buildEstimate(input({ jobTypeId: 'basement', answers: defaultAnswers('basement') }));
     const ids = b.lines.map((l) => l.assemblyId);
     expect(ids).toEqual(expect.arrayContaining(['countertop', 'install_sink', 'supply_kitchen_sink']));
+  });
+});
+
+describe('bathroom: what a GC would catch (Product review, Dec 13, 2026)', () => {
+  const bath = (over: Record<string, string | number | boolean> = {}, rest: Partial<EstimateInput> = {}) =>
+    buildEstimate(input({ answers: { ...defaultAnswers('bathroom'), ...over }, ...rest }));
+  const line = (r: ReturnType<typeof buildEstimate>, id: string) => r.lines.filter((l) => l.assemblyId === id);
+  const trimKits = (r: ReturnType<typeof buildEstimate>) => r.materials.find((m) => m.materialId === 'shower_trim')?.qty ?? 0;
+
+  it('a tub the contractor supplies comes with its tub and shower trim; owner-supplied has none', () => {
+    const mine = bath({ showerType: 'tub', fixturesBy: 'contractor' });
+    expect(line(mine, 'supply_shower_trim')).toHaveLength(1);
+    expect(line(mine, 'supply_shower_trim')[0].qty).toBe(1);
+    expect(line(bath({ showerType: 'tub', fixturesBy: 'owner' }), 'supply_shower_trim')).toHaveLength(0);
+  });
+  it('tiled shower and shower stall still carry exactly one trim kit', () => {
+    expect(trimKits(bath({ showerType: 'tile' }))).toBe(1);
+    expect(trimKits(bath({ showerType: 'stall' }))).toBe(1);
+    expect(trimKits(bath({ showerType: 'tub' }))).toBe(1);
+  });
+  it('new baseboard is asked for and priced: 16 LF by default, none at 0', () => {
+    const q = JOB_TYPES.find((j) => j.id === 'bathroom')!.questions.find((x) => x.id === 'baseboardLf');
+    expect(q).toMatchObject({ label: 'New baseboard', kind: 'number', unit: 'LF', group: 'Finish', default: 16 });
+    expect(line(bath(), 'baseboard')[0]?.qty).toBe(16);
+    expect(line(bath({ baseboardLf: 0 }), 'baseboard')).toHaveLength(0);
+  });
+  it('a small bathroom is painted as one small room, not by floor area', () => {
+    const small = ASSEMBLY_BY_ID.paint_small_room;
+    expect(small).toMatchObject({ name: 'Prime and paint small room (walls, ceiling, trim)', unit: 'EA', trade: 'painting' });
+    expect(small.vi.length).toBeGreaterThan(0);
+    expect(small.labor).toBe(ASSEMBLY_BY_ID.paint_room.labor * 150);
+    const r = bath({ sizeSf: 40 });
+    expect(line(r, 'paint_small_room')[0]?.qty).toBe(1);
+    expect(line(r, 'paint_room')).toHaveLength(0);
+    expect(line(bath({ sizeSf: 149 }), 'paint_small_room')).toHaveLength(1);
+  });
+  it('150 SF and over is still painted by floor area', () => {
+    for (const sizeSf of [150, 220]) {
+      const r = bath({ sizeSf });
+      expect(line(r, 'paint_room')[0]?.qty).toBe(sizeSf);
+      expect(line(r, 'paint_small_room')).toHaveLength(0);
+    }
+  });
+  it("the contractor's own price for the small room wins", () => {
+    const r = bath({ sizeSf: 40 }, { priceBook: { labor: { paint_small_room: 425 }, materials: {} } });
+    expect(line(r, 'paint_small_room')[0].labor).toBe(425);
+  });
+  it('the built-in bathroom stays in line with the built-in price per SF at mid finish', () => {
+    expect(bath().comparison.flag).toBe('ok');
   });
 });
 

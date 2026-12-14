@@ -256,6 +256,9 @@ export const ASSEMBLIES: Assembly[] = [
     materials: [m('primer', 0.07), m('paint_5gal', 0.022), m('caulk', 0.1)] },
   { id: 'paint_room', name: 'Paint walls (per SF of floor area)', vi: 'Sơn tường (theo SF diện tích sàn)', trade: 'painting', unit: 'SF', labor: 2,
     materials: [m('primer', 0.006), m('paint_5gal', 0.0027), m('caulk', 0.01)] },
+  // A small room costs a set-up and a visit whatever its floor area: labor is paint_room for 150 SF of floor.
+  { id: 'paint_small_room', name: 'Prime and paint small room (walls, ceiling, trim)', vi: 'Sơn lót và sơn phòng nhỏ (tường, trần, nẹp)', trade: 'painting', unit: 'EA', labor: 300,
+    materials: [m('primer', 0.9), m('paint_5gal', 0.4), m('caulk', 1.5)] },
   { id: 'paint_ceiling', name: 'Paint ceilings', vi: 'Sơn trần', trade: 'painting', unit: 'SF', labor: 1, materials: [m('paint_5gal', 0.0011)] },
 
   // General

@@ -44,6 +44,8 @@ const COMMON_EXCLUSIONS_VI = [
 ];
 
 // ---- Bathroom remodel ----
+/** Under this floor area a room is painted as one small room (`paint_small_room`), not by the square foot. */
+const SMALL_ROOM_SF = 150;
 const bathroom: JobType = {
   id: 'bathroom', name: 'Bathroom remodel', vi: 'Sửa phòng tắm', detailed: true, unit: 'SF', category: 'Remodel',
   defaultPreset: { basic: 280, mid: 300, high: 380 },
@@ -62,6 +64,7 @@ const bathroom: JobType = {
       help: 'Required for bathrooms with a shower or tub.' },
     { id: 'lights', label: 'New lights', kind: 'number', default: 2, group: 'Electrical' },
     { id: 'gfci', label: 'GFCI outlets', kind: 'number', default: 1, group: 'Electrical' },
+    { id: 'baseboardLf', label: 'New baseboard', kind: 'number', unit: 'LF', default: 16, group: 'Finish' },
     { id: 'door', label: 'Replace door', kind: 'yesno', default: false, group: 'Finish' },
     suppliedBy('fixturesBy', 'Fixtures (toilet, vanity, shower)'),
     yearBuilt,
@@ -86,7 +89,10 @@ const bathroom: JobType = {
     } else if (shower === 'tub') {
       add(s, 'plumb_tub', 1);
       add(s, 'tile_shower_wall', num(a, 'showerWallSf'));
-      if (contractor) add(s, 'supply_tub', 1);
+      if (contractor) {
+        add(s, 'supply_tub', 1);
+        add(s, 'supply_shower_trim', 1); // the tub spout, valve trim and shower head
+      }
     }
     add(s, 'tile_floor', num(a, 'floorTileSf'));
     if (woodSubfloor(a)) add(s, 'tile_underlayment', num(a, 'floorTileSf'));
@@ -109,7 +115,10 @@ const bathroom: JobType = {
     add(s, 'elec_gfci', num(a, 'gfci'));
     add(s, 'elec_20a_circuit', num(a, 'gfci') > 0 ? 1 : 0);
     add(s, 'elec_switch', num(a, 'lights') > 0 ? 1 : 0);
-    add(s, 'paint_room', num(a, 'sizeSf'));
+    add(s, 'baseboard', num(a, 'baseboardLf'));
+    // Floor area says little about the paint in a small room: the walls, ceiling and trim are a set-up and a day's visit.
+    if (num(a, 'sizeSf') < SMALL_ROOM_SF) add(s, 'paint_small_room', 1);
+    else add(s, 'paint_room', num(a, 'sizeSf'));
     if (yes(a, 'door')) add(s, 'door_interior', 1);
     add(s, 'cleanup_final', 1);
     return s;
