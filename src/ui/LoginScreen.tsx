@@ -9,6 +9,7 @@ import { DOOR, FrontDoor } from './FrontDoor';
 import { PUBLISHER } from '@/engine/legal';
 import { Banner, Button, C, Field } from './kit';
 import { ARRIVAL } from './startMode';
+import { TAP } from './tap';
 import { SERIF_TITLE, Text } from './text';
 import { useWide } from './wide';
 
@@ -84,7 +85,7 @@ export function LoginScreen({ gate }: { gate?: boolean }) {
         }}>
         {!gate && router.canGoBack() ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} hitSlop={12}
-            style={{ position: 'absolute', top: wide ? insets.top + 16 : 14, right: 16, padding: 6, zIndex: 2 }}>
+            style={{ ...TAP, alignItems: 'center', position: 'absolute', top: wide ? insets.top + 12 : 8, right: 12, zIndex: 2 }}>
             <Ionicons name="close" size={26} color={C.ink2} />
           </Pressable>
         ) : null}
@@ -124,7 +125,7 @@ export function LoginScreen({ gate }: { gate?: boolean }) {
                   })}
                 </View>
               ) : null}
-              <Pressable accessibilityRole="button" onPress={() => setShow((v) => !v)} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+              <Pressable accessibilityRole="button" onPress={() => setShow((v) => !v)} hitSlop={8} style={{ ...TAP, flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
                 <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={18} color={C.ink2} />
                 <Text style={{ color: C.ink2, fontSize: 14 }}>{show ? 'Hide password' : 'Show password'}</Text>
               </Pressable>
@@ -133,7 +134,7 @@ export function LoginScreen({ gate }: { gate?: boolean }) {
           {msg ? <Banner tone={msg.tone} title={msg.text} /> : null}
           <Button title={cta} icon={mode === 'forgot' ? 'mail-outline' : 'arrow-forward'} disabled={busy} onPress={submit} />
           {mode === 'in' ? (
-            <Pressable accessibilityRole="button" onPress={() => go('forgot')} hitSlop={8} style={{ alignSelf: 'center', paddingVertical: 4 }}>
+            <Pressable accessibilityRole="button" onPress={() => go('forgot')} hitSlop={8} style={{ ...TAP, alignSelf: 'center' }}>
               <Text style={{ color: C.accent, fontSize: 15, fontWeight: '600' }}>Forgot password?</Text>
             </Pressable>
           ) : null}
