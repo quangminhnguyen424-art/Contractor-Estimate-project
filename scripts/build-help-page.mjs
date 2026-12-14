@@ -33,7 +33,7 @@ const script = `<script>
 })();
 </script>
 `;
-const html = head('Help center · Studwise AI', 'How-to guides for contractors using Studwise AI.') + nav('help') + `<main id="main">
+const html = head('Help center · Studwise AI', 'How-to guides for contractors using Studwise AI.', '', '/help.html') + nav('help') + `<main id="main">
 <section class="page-head"><div class="wrap">
   <div class="eyebrow rise">Help center</div>
   <h1>${splitTitle('How can we|help?')}</h1>

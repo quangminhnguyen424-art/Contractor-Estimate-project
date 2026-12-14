@@ -33,4 +33,21 @@ describe('site indexing files', () => {
       expect(html, loc).not.toMatch(/<meta name="robots" content="noindex/);
     }
   });
+
+  // One canonical address per page, so Google and AI crawlers count studwise.ai/x, www and the github.io copy as one page.
+  it('every sitemap page names itself as the canonical address, once', () => {
+    for (const loc of locs) {
+      const path = loc.slice(ORIGIN.length);
+      const html = read(path === '/' ? 'index.html' : path.slice(1));
+      const found = [...html.matchAll(/<link rel="canonical" href="([^"]*)">/g)].map((m) => m[1]);
+      expect(found, loc).toEqual([loc]);
+    }
+  });
+
+  it('pages built from scripts/site-parts.mjs keep their canonical link when rebuilt', () => {
+    const parts = readFileSync(join(docs, '..', 'scripts', 'site-parts.mjs'), 'utf8');
+    expect(parts).toContain('<link rel="canonical" href="https://studwise.ai${path}">');
+    const help = readFileSync(join(docs, '..', 'scripts', 'build-help-page.mjs'), 'utf8');
+    expect(help).toContain("'/help.html')");
+  });
 });

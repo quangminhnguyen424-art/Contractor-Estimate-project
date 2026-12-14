@@ -10,7 +10,9 @@ const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300&family=Manrope:wght@400..700&display=swap" rel="stylesheet">`;
 
-export function head(title, desc, extra = '') {
+// path: the page's address on studwise.ai ('/help.html'); it becomes the canonical link.
+export function head(title, desc, extra = '', path = '') {
+  const canonical = path ? `<link rel="canonical" href="https://studwise.ai${path}">\n` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -18,7 +20,7 @@ export function head(title, desc, extra = '') {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title}</title>
 <meta name="description" content="${desc}">
-<meta name="theme-color" content="#0F2B24">
+${canonical}<meta name="theme-color" content="#0F2B24">
 <link rel="icon" href="/assets/img/icon.png">
 ${FONTS}
 <link rel="stylesheet" href="/assets/ledger.css">
