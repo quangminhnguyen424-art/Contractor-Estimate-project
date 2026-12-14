@@ -22,4 +22,6 @@ Note: the tool that attaches the repository was not offered to this run either; 
 
 **Next shift must know**
 - Report: tell the CEO that scheduled runs cannot open studwise.ai. If he adds studwise.ai to the allowed domains of the cloud environment, Quality and Release can check the live site each night.
-- Report: see the app update result below; if it failed at Publish update, the EXPO_TOKEN repository secret is the CEO's to add.
+- App update result (checked on this shift): FAILED at Publish update, tests and typecheck green in the run. The run's own message: EXPO_TOKEN is not set. Second failure for the same reason (2026-12-13 and today). Phones do not have the bathroom fixes or the larger links.
+- Report: ask the CEO to add the EXPO_TOKEN secret under Settings > Secrets > Actions of the repository. Until then no app update can go out. Filed in approvals.md.
+- Next Release shift: do not change the request file again until the secret exists; when it does, change the date on the line to publish.
