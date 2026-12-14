@@ -1,10 +1,85 @@
 # Backlog
 Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED. Top = next.
+Ranked by user value over effort (Product shift, 2026-12-13). Evidence for each is in insights.md.
 
-1. IDEA: Count the Claude cost of mailed-in receipts (receipts-in) in the monthly AI spend.
-2. IDEA: Live check that the same-surface layer rule holds in a real AI plan (shower membrane case).
-3. IDEA: When the AI budget pauses a trial account, show the message inside the composer, not only as an error.
-4. IDEA: Redo the tutorial videos' screenshots in the green design (preview to the CEO first).
-5. IDEA: Google Play listing readiness check against store/google-play.
+## 1. READY: "Start free trial" on the website opens Create account, not Log in
+Why: every new visitor taps a trial button and lands on a Log in form; "Create new account" is the last control on the screen (insight 1).
+Size: small (one helper, one screen, site links).
+
+Acceptance checks
+- [ ] Test first: a pure helper (for example `startMode(search: string)`) returns `'up'` for `?start=trial` and `'in'` for an empty string, `?start=other` and anything else.
+- [ ] On the web app, `LoginScreen` shown as the gate starts in Create account when the address has `?start=trial`. Without it, and on the phone app, it starts in Log in as today.
+- [ ] The choice survives the "Your language" screen: fresh browser, open `/app/?start=trial`, pick a language, Continue: the title reads "Create your account".
+- [ ] Under that title, only when arriving this way, one line: "Try any plan free for 14 days. Cancel before the trial ends and you pay nothing." (this sentence is already in the catalog and in Vietnamese: no new wording).
+- [ ] "Back to log in" still works. A visitor who is already signed in goes straight into the app, as today.
+- [ ] Site test (same style as `src/site/siteIndex.test.ts`): in `docs/index.html` and in every page built by `scripts/site-parts.mjs`, each link whose text starts with "Start" goes to `/app/?start=trial`; each "Open Studwise" link still goes to `/app/`.
+- [ ] `node scripts/i18n-extract.mjs --check`, `npm test` and `npx tsc --noEmit` are green; the web app is rebuilt with `node scripts/build-web-hosted.mjs`.
+
+Screen sketch (phone, arriving from a trial button)
+```
++--------------------------------------+
+| [mark] Studwise          (bank green)|
+| Know what you made.      (serif)     |
++--------------------------------------+   <- paper sheet, rounded top
+| Create your account      (serif)     |
+| Try any plan free for 14 days.       |
+| Cancel before the trial ends and     |
+| you pay nothing.         (muted)     |
+|                                      |
+| Email        [                    ]  |
+| Password     [                    ]  |
+| Type the password again [         ]  |
+| ( ) 8 characters  ( ) 1 uppercase .. |
+| [ ->  Create account ]  (bank green) |
+|        <- Back to log in             |
++--------------------------------------+
+```
+One hero (the headline), no new colors, no new motion.
+
+## 2. READY: Bathroom estimates miss three things a GC would catch
+Why: a hall bath with a tub priced from the built-in bathroom job came out without the tub and shower trim, without baseboard, and with wall paint priced at under one hour of labor (insight 3). Under-pricing costs the contractor money on a signed job.
+Size: small (`src/engine/jobTypes.ts`, `src/engine/catalog.ts`, tests in `src/engine/qa.test.ts`).
+
+Acceptance checks (each one is a test that fails first)
+- [ ] Trim: bathroom with `showerType: 'tub'` and fixtures by the contractor has one `supply_shower_trim` line; with fixtures by the owner it has none. Tiled shower and shower stall still carry exactly one shower trim kit in the materials (no double count).
+- [ ] Baseboard: a new question `baseboardLf` ("New baseboard", LF, group Finish, default 16). Default answers give a `baseboard` line of 16 LF; 0 gives no line.
+- [ ] Paint: a new price-book task `paint_small_room` ("Prime and paint small room (walls, ceiling, trim)", unit EA, trade painting, Vietnamese name included) whose default labor equals `paint_room` labor for 150 SF of floor. A bathroom under 150 SF gets one `paint_small_room` and no `paint_room`; 150 SF and over keeps `paint_room` by floor area. A contractor's own price for the task in their price book still wins.
+- [ ] The existing "money adds up on client documents" and "catalog integrity" tests still pass for every job type.
+- [ ] New wording is in `src/i18n/catalog.json` and `src/i18n/vi.json` (`node scripts/i18n-extract.mjs --check` green).
+- [ ] The built-in bathroom default price per SF stays inside the "In line with your preset" band at mid finish (if not, say so in the shift log instead of changing presets: presets are the contractor's numbers).
+
+## 3. READY: Count the Claude cost of mailed-in receipts in the monthly AI spend
+Why: the budget guard only counts calls made through the `ai` function, so the month's real spend is higher than the number the guard compares with the budget.
+Size: small (`supabase/functions/receipts-in/index.ts`, `supabase/functions/_shared/aiBudget.ts`). No migration: `add_ai_spend` exists.
+
+Acceptance checks
+- [ ] Test first (`src/cloud/aiBudget.test.ts`): a pure helper in `_shared/aiBudget.ts` builds the prices from the environment (no values: the listed Sonnet prices; `AI_PRICE_IN` / `AI_PRICE_OUT` override input and output; text that is not a number is ignored). The `ai` function uses the same helper, so both functions price a call the same way.
+- [ ] After Claude answers a mail, `receipts-in` adds the cost of that call with `add_ai_spend`, also when the answer held no receipt (the call was still paid for).
+- [ ] No spend is added when Claude was not asked: unknown address, mail-in off, wrong plan, mail already taken, over the daily limit, nothing to read.
+- [ ] A failed spend write never loses the receipt: the purchase is still saved.
+- [ ] `supabase/functions/receipts-in/check.ts` covers the three cases above with a Claude stand-in that returns a `usage` block. If Deno is not available on the shift, say so in the log; the pure helper test is the minimum.
+- [ ] Nothing about amounts is printed to the function log.
+Decided (see decisions.md): the budget pause does not stop mailed receipts from being read; they are only counted.
+
+## 4. IDEA: AI stop messages inside the composer, in the user's language
+The server's messages for a paused budget, a used-up day and a missing plan arrive in English and are shown as a chat bubble on Home or a banner on New estimate. The app drops the server's `code` (`ai_budget`, `no_plan`, `free_plan`). Next step: keep the code, show the app's own translated sentence in place of the composer while AI is stopped, with the way out (Quick price; Me → Your plan). Proposed wording for a paused trial: "Studwise AI is paused on free trials until the 1st, or until your first payment goes through. Everything else keeps working."
+
+## 5. IDEA: LVP on a concrete slab has no moisture barrier and no floor prep line
+A 900 SF LVP job on a slab listed demo, plank, transitions and baseboard only. Add a yes/no "Underlayment / vapor barrier" (default yes on slab and basement; help: skip when the plank has an attached pad and the maker allows it) and add "Floor leveling beyond minor patching" to the flooring exclusions. New baseboard is primed MDF with no paint line: decide whether paint is a line or an exclusion.
+
+## 6. IDEA: First-run screens in the Studwise look
+"Your language" (the first screen a new visitor sees) and "Pick your plan" use a heavy sans title; "Log in" uses the serif page title. Use `SERIF_TITLE` on both, and show the small brand mark and "Studwise" above "Your language" on first run only, so the step from the green website does not look like a different product.
+
+## 7. IDEA: Screen-reader labels in the user's language
+With the app in Vietnamese the field labels read aloud are still English ("Password", "Type the password again"): `accessibilityLabel` is skipped by the i18n extract. For the Quality shift's Accessibility Specialist to size.
+
+## 8. IDEA: Live check that the same-surface layer rule holds in a real AI plan (shower membrane case)
+Blocked for the team: needs a signed-in account and real AI calls. The rule is in the planning instructions and tested as text only.
+
+## 9. IDEA: Redo the tutorial videos' screenshots in the green design (preview to the CEO first)
+
+## 10. IDEA: Google Play listing readiness check against store/google-play
+
+## 11. IDEA: Remove the 6 pre-redesign screenshots in store/screenshots/ so nobody uploads them (from the Growth log, 2026-12-13)
 
 Waiting on the CEO (not for the team): iPhone screen recording for Apple review; Stripe sign-in and keys; lawyer and insurance; D-U-N-S for Google Play.
