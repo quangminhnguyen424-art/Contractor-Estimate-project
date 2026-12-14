@@ -2,18 +2,18 @@
 Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED. Top = next.
 Ranked by user value over effort (Product shift, 2026-12-13). Evidence for each is in insights.md.
 
-## 1. READY: "Start free trial" on the website opens Create account, not Log in
+## 1. DONE-NOT-RELEASED: "Start free trial" on the website opens Create account, not Log in
 Why: every new visitor taps a trial button and lands on a Log in form; "Create new account" is the last control on the screen (insight 1).
 Size: small (one helper, one screen, site links).
 
 Acceptance checks
-- [ ] Test first: a pure helper (for example `startMode(search: string)`) returns `'up'` for `?start=trial` and `'in'` for an empty string, `?start=other` and anything else.
-- [ ] On the web app, `LoginScreen` shown as the gate starts in Create account when the address has `?start=trial`. Without it, and on the phone app, it starts in Log in as today.
-- [ ] The choice survives the "Your language" screen: fresh browser, open `/app/?start=trial`, pick a language, Continue: the title reads "Create your account".
-- [ ] Under that title, only when arriving this way, one line: "Try any plan free for 14 days. Cancel before the trial ends and you pay nothing." (this sentence is already in the catalog and in Vietnamese: no new wording).
-- [ ] "Back to log in" still works. A visitor who is already signed in goes straight into the app, as today.
-- [ ] Site test (same style as `src/site/siteIndex.test.ts`): in `docs/index.html` and in every page built by `scripts/site-parts.mjs`, each link whose text starts with "Start" goes to `/app/?start=trial`; each "Open Studwise" link still goes to `/app/`.
-- [ ] `node scripts/i18n-extract.mjs --check`, `npm test` and `npx tsc --noEmit` are green; the web app is rebuilt with `node scripts/build-web-hosted.mjs`.
+- [x] Test first: a pure helper (for example `startMode(search: string)`) returns `'up'` for `?start=trial` and `'in'` for an empty string, `?start=other` and anything else.
+- [x] On the web app, `LoginScreen` shown as the gate starts in Create account when the address has `?start=trial`. Without it, and on the phone app, it starts in Log in as today.
+- [x] The choice survives the "Your language" screen: fresh browser, open `/app/?start=trial`, pick a language, Continue: the title reads "Create your account".
+- [x] Under that title, only when arriving this way, one line: "Try any plan free for 14 days. Cancel before the trial ends and you pay nothing." (this sentence is already in the catalog and in Vietnamese: no new wording).
+- [x] "Back to log in" still works. A visitor who is already signed in goes straight into the app, as today.
+- [x] Site test (same style as `src/site/siteIndex.test.ts`): in `docs/index.html` and in every page built by `scripts/site-parts.mjs`, each link whose text starts with "Start" goes to `/app/?start=trial`; each "Open Studwise" link still goes to `/app/`.
+- [x] `node scripts/i18n-extract.mjs --check`, `npm test` and `npx tsc --noEmit` are green; the web app is rebuilt with `node scripts/build-web-hosted.mjs`.
 
 Screen sketch (phone, arriving from a trial button)
 ```
@@ -35,18 +35,20 @@ Screen sketch (phone, arriving from a trial button)
 +--------------------------------------+
 ```
 One hero (the headline), no new colors, no new motion.
+Built 2026-12-13 (Engineering). The site links and the rebuilt web app are on `main`, so GitHub Pages serves them; the phone apps are unchanged by this item (web only). Release: check the live page.
 
-## 2. READY: Bathroom estimates miss three things a GC would catch
+## 2. DONE-NOT-RELEASED: Bathroom estimates miss three things a GC would catch
 Why: a hall bath with a tub priced from the built-in bathroom job came out without the tub and shower trim, without baseboard, and with wall paint priced at under one hour of labor (insight 3). Under-pricing costs the contractor money on a signed job.
 Size: small (`src/engine/jobTypes.ts`, `src/engine/catalog.ts`, tests in `src/engine/qa.test.ts`).
 
 Acceptance checks (each one is a test that fails first)
-- [ ] Trim: bathroom with `showerType: 'tub'` and fixtures by the contractor has one `supply_shower_trim` line; with fixtures by the owner it has none. Tiled shower and shower stall still carry exactly one shower trim kit in the materials (no double count).
-- [ ] Baseboard: a new question `baseboardLf` ("New baseboard", LF, group Finish, default 16). Default answers give a `baseboard` line of 16 LF; 0 gives no line.
-- [ ] Paint: a new price-book task `paint_small_room` ("Prime and paint small room (walls, ceiling, trim)", unit EA, trade painting, Vietnamese name included) whose default labor equals `paint_room` labor for 150 SF of floor. A bathroom under 150 SF gets one `paint_small_room` and no `paint_room`; 150 SF and over keeps `paint_room` by floor area. A contractor's own price for the task in their price book still wins.
-- [ ] The existing "money adds up on client documents" and "catalog integrity" tests still pass for every job type.
-- [ ] New wording is in `src/i18n/catalog.json` and `src/i18n/vi.json` (`node scripts/i18n-extract.mjs --check` green).
-- [ ] The built-in bathroom default price per SF stays inside the "In line with your preset" band at mid finish (if not, say so in the shift log instead of changing presets: presets are the contractor's numbers).
+- [x] Trim: bathroom with `showerType: 'tub'` and fixtures by the contractor has one `supply_shower_trim` line; with fixtures by the owner it has none. Tiled shower and shower stall still carry exactly one shower trim kit in the materials (no double count).
+- [x] Baseboard: a new question `baseboardLf` ("New baseboard", LF, group Finish, default 16). Default answers give a `baseboard` line of 16 LF; 0 gives no line.
+- [x] Paint: a new price-book task `paint_small_room` ("Prime and paint small room (walls, ceiling, trim)", unit EA, trade painting, Vietnamese name included) whose default labor equals `paint_room` labor for 150 SF of floor. A bathroom under 150 SF gets one `paint_small_room` and no `paint_room`; 150 SF and over keeps `paint_room` by floor area. A contractor's own price for the task in their price book still wins.
+- [x] The existing "money adds up on client documents" and "catalog integrity" tests still pass for every job type.
+- [x] New wording is in `src/i18n/catalog.json` and `src/i18n/vi.json` (`node scripts/i18n-extract.mjs --check` green).
+- [x] The built-in bathroom default price per SF stays inside the "In line with your preset" band at mid finish (if not, say so in the shift log instead of changing presets: presets are the contractor's numbers).
+Built 2026-12-13 (Engineering). In the rebuilt web app; the phone apps get it with the next over-the-air update. The default bathroom is inside the preset band but near its top, and a 40 SF tub bath now reads just above it: see the Engineering log.
 
 ## 3. READY: Count the Claude cost of mailed-in receipts in the monthly AI spend
 Why: the budget guard only counts calls made through the `ai` function, so the month's real spend is higher than the number the guard compares with the budget.
@@ -81,5 +83,8 @@ Blocked for the team: needs a signed-in account and real AI calls. The rule is i
 ## 10. IDEA: Google Play listing readiness check against store/google-play
 
 ## 11. IDEA: Remove the 6 pre-redesign screenshots in store/screenshots/ so nobody uploads them (from the Growth log, 2026-12-13)
+
+## 12. IDEA: The web app loads about 0.9 MB (compressed) of script before the first screen (from the Engineering log, 2026-12-13)
+"Your language" and "Log in" need a few screens' worth of code, but the shared chunk holds the whole engine, the catalogs and every language. Next step for the Performance Engineer: find what in the shared chunk the first two screens do not use (translations other than the chosen language, the price catalog, PDF and signature code) and load it after sign-in. Acceptance check to write: a test on the built `docs/app` that fails when the scripts loaded by `index.html` grow past a set size.
 
 Waiting on the CEO (not for the team): iPhone screen recording for Apple review; Stripe sign-in and keys; lawyer and insurance; D-U-N-S for Google Play.
