@@ -32,6 +32,14 @@ describe('the built-in languages', () => {
     expect(t('Evening, Minh')).toBe('Chào buổi tối, Minh');
   });
 
+  it('Español covers the green front door a new visitor sees before signing in', () => {
+    const es = esJson as Dict;
+    const door = ['Know what you made.', 'Estimates with your own prices, signed from a link, with every dollar tracked to the job.',
+      'Lee kitchen remodel', 'Planned profit', 'Signed'];
+    expect(door.filter((s) => !all.includes(s))).toEqual([]);
+    expect(door.filter((s) => es[s] === undefined)).toEqual([]);
+  });
+
   it('the catalog holds words for people, not code', () => {
     const junk = all.filter((s) => /<[a-z/!]|^\/|^data:|\.csv$|stroke=|^sms:/i.test(s));
     expect(junk).toEqual([]);
