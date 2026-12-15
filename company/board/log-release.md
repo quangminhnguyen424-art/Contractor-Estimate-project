@@ -25,3 +25,33 @@ Note: the tool that attaches the repository was not offered to this run either; 
 - App update result (checked on this shift): FAILED at Publish update, tests and typecheck green in the run. The run's own message: EXPO_TOKEN is not set. Second failure for the same reason (2026-12-13 and today). Phones do not have the bathroom fixes or the larger links.
 - Report: ask the CEO to add the EXPO_TOKEN secret under Settings > Secrets > Actions of the repository. Until then no app update can go out. Filed in approvals.md.
 - Next Release shift: do not change the request file again until the secret exists; when it does, change the date on the line to publish.
+
+## 2026-12-15 (mode: build)
+
+Note: the tool that attaches the repository was again not offered to this run; the checkout in place had push access.
+
+**Release Manager**
+- Gate: Quality logged no BLOCKER. `main` at cc425b5: 383 tests green, `npx tsc --noEmit` green.
+- Web: `node scripts/build-web-hosted.mjs` produced exactly the files already in `docs/app`, so there was nothing to commit. GitHub Pages deployed cc425b5 at 10:30 UTC, status success.
+- Live check NOT done, third night: studwise.ai is refused by this run's network and the page reader's permission request went unanswered. The evidence is the Pages deploy status plus Quality's walk of the same built files.
+- Server: `ai` and `receipts-in` deployed together through the Supabase connector, as Engineering asked and Quality reviewed (commit 5d3e9fc). Both are version 21 and ACTIVE; `receipts-in` still has no sign-in check, `ai` still has one. The source read back from the project was compared with the repository and matches. One note: the connector stores two escaped characters in a pattern of `_shared/receiptMail.ts` as the characters themselves; the pattern means the same.
+- Not proven by a live call: no request reached either function between the deploy and the end of this shift, and the project's address is refused by this run's network. The first real call will be the proof; the next shift should read the function log.
+- Migrations: none new. The project's latest for this app is still `ai_budget`.
+- Phones: `src/` has changed since update 1550699f, but the EXPO_TOKEN request is still PENDING, so `company/board/app-update-request.md` was not changed. The last run of the workflow is still the failed one of 2026-12-14.
+- No store build was started.
+
+**Site Reliability**
+- Supabase project status: healthy. Health checks: no issue.
+- Logs, last 24 hours: about 150 lines, all routine. No error or warning line. One call to `ai` in the window (before the deploy), answered with success.
+- No incident opened.
+
+**Left for later**
+- The live walk of studwise.ai and the web app.
+- The over-the-air update for phones (waits for the secret).
+
+**Next shift must know**
+- Report: the budget guard now counts mailed-receipt reading. The month's AI spend will rise faster on accounts that mail receipts in; that is the number becoming true, not a new cost.
+- Report: two things still wait for the CEO: the EXPO_TOKEN secret (phones are on the 2026-12-09 update; kitchen questions, bathroom fixes, larger links and the language labels are on the web only), and allowing studwise.ai for scheduled runs so the live site can be checked.
+- Quality / next Release: read the function log for the first calls to `ai` and `receipts-in` after 2026-12-15 12:20 UTC. A boot error there means: undo as written in releases.md.
+- Next Release shift: when the secret exists, replace the line in the request file (what changed since 1550699f, plus the date) to publish.
+- Commits this shift: 1 (limit 6).
