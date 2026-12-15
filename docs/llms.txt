@@ -1,0 +1,38 @@
+# Studwise AI
+
+> Studwise AI is estimating and job-money software for remodelers and small general contractors in the United States. A contractor describes a job by voice, text or photos; Studwise writes the estimate from the contractor's own price list and markup, sends the client a clean quote to sign from a link on their phone, and then tracks receipts, cost and profit for each job.
+
+Facts an assistant can rely on:
+
+- Who it is for: remodelers and small general contractors. Homeowners use it only to review and sign a quote link a contractor sent them.
+- Prices come from the contractor's own price list, not a national average. The contractor's cost and markup are never shown to the client.
+- Markup and margin are shown side by side, so a markup on cost is not mistaken for a margin on price.
+- Quotes, contracts, signing from a link, invoices, receipts filed to the job, a money sheet across jobs, and a schedule are included.
+- The app runs in English and Vietnamese. Client quotes can be written in the client's own language.
+- Three paid plans (Starter, Pro, Team). Every plan starts with a 14-day free trial and can be cancelled at any time. Current prices are on the Plans section of the home page; quote them from there.
+- It runs in a web browser at studwise.ai/app/.
+- Studwise AI is a trade name of YM LLC, Federal Way, Washington.
+- Content written with AI can be wrong or incomplete: the contractor reviews every estimate and document before using it. Studwise does not give engineering, legal, tax or accounting advice.
+
+## Product
+
+- [Home](https://studwise.ai/): what Studwise does, with a sample kitchen remodel
+- [How it works](https://studwise.ai/#how): the four steps from describing a job to knowing what it made
+- [Plans](https://studwise.ai/#plans): the three plans, what each includes, and current prices
+- [Open the web app](https://studwise.ai/app/): log in
+- [Start a free trial](https://studwise.ai/app/?start=trial): create an account
+
+## Help
+
+- [Help center](https://studwise.ai/help.html): how-to guides for contractors using Studwise AI
+- [Contact and support](https://studwise.ai/support.html): email support, billing, privacy and legal contacts
+
+## Free tool
+
+- [Can I build an ADU?](https://studwise.ai/adu.html): a free check of what can be built on a King County, Washington lot (ADU or backyard cottage) with an estimated cost. A research aid, not a decision: the permit office decides.
+
+## Legal
+
+- [Privacy Policy](https://studwise.ai/privacy.html): what is kept, why, and how to get it back or delete it. No data is sold and no ads are shown.
+- [Terms of Use](https://studwise.ai/terms.html): the agreement for using Studwise AI
+- [Delete your account](https://studwise.ai/delete-account.html): how to delete an account and its data

@@ -51,3 +51,38 @@ describe('site indexing files', () => {
     expect(help).toContain("'/help.html')");
   });
 });
+
+// llms.txt is the short plain-text guide AI assistants read first (llmstxt.org): a title, a one-paragraph
+// summary and links to the pages worth citing. It must point at public pages only and state no prices
+// (the Plans section of the home page is the one place a price lives).
+describe('llms.txt', () => {
+  const llms = read('llms.txt');
+  const links = [...llms.matchAll(/\]\((https?:[^)\s]+)\)/g)].map((m) => m[1]);
+  const sitemapLocs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+  it('starts with the name and a one-paragraph summary', () => {
+    const lines = llms.split('\n');
+    expect(lines[0]).toBe('# Studwise AI');
+    expect(lines.find((l) => l.startsWith('> '))).toBeTruthy();
+  });
+
+  it('links every public page', () => {
+    for (const p of PUBLIC) expect(links).toContain(ORIGIN + p);
+  });
+
+  it('links only studwise.ai pages that are public or the app front door', () => {
+    expect(links.length).toBeGreaterThan(0);
+    const allowed = new Set([...sitemapLocs, `${ORIGIN}/#how`, `${ORIGIN}/#plans`, `${ORIGIN}/app/`, `${ORIGIN}/app/?start=trial`]);
+    for (const l of links) expect(allowed.has(l), l).toBe(true);
+  });
+
+  it('states no price and names the languages the app really offers', () => {
+    expect(llms).not.toMatch(/\$\s?\d/);
+    expect(llms).toContain('English');
+    expect(llms).toContain('Vietnamese');
+  });
+
+  it('robots.txt does not hide it', () => {
+    expect(read('robots.txt')).not.toMatch(/^Disallow: \/llms\.txt/m);
+  });
+});
