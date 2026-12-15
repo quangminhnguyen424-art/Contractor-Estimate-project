@@ -139,6 +139,10 @@ const kitchen: JobType = {
     { id: 'backsplashSf', label: 'Backsplash tile area', kind: 'number', unit: 'SF', default: 30, group: 'Scope' },
     { id: 'floorType', label: 'New flooring', kind: 'choice', default: 'lvp', group: 'Scope',
       options: [{ value: 'tile', label: 'Tile' }, { value: 'lvp', label: 'LVP' }, { value: 'none', label: 'Keep existing' }] },
+    // The three below are skipped by an estimate saved before they existed: no answer means no line.
+    { id: 'removeExisting', label: 'Remove existing flooring', kind: 'yesno', default: true, group: 'Scope' },
+    { id: 'baseboardLf', label: 'New baseboard', kind: 'number', unit: 'LF', default: 20, group: 'Scope' },
+    { id: 'ceilings', label: 'Paint ceilings too', kind: 'yesno', default: true, group: 'Scope' },
     foundation,
     { id: 'dishwasher', label: 'Dishwasher', kind: 'yesno', default: true, group: 'Plumbing' },
     { id: 'iceMaker', label: 'Ice maker line', kind: 'yesno', default: true, group: 'Plumbing' },
@@ -161,12 +165,15 @@ const kitchen: JobType = {
     add(s, 'countertop', num(a, 'countertopSf'));
     add(s, 'tile_backsplash', num(a, 'backsplashSf'));
     const floor = str(a, 'floorType');
+    const newFloor = floor === 'tile' || floor === 'lvp';
+    if (newFloor && yes(a, 'removeExisting')) add(s, 'demo_floor', num(a, 'sizeSf'));
     if (floor === 'tile') {
       add(s, 'tile_floor', num(a, 'sizeSf'));
       if (woodSubfloor(a)) add(s, 'tile_underlayment', num(a, 'sizeSf'));
     }
     if (floor === 'lvp') add(s, 'lvp_floor', num(a, 'sizeSf'));
     if (floor !== 'none') add(s, 'floor_transition', 2);
+    if (newFloor) add(s, 'baseboard', num(a, 'baseboardLf'));
     add(s, 'plumb_kitchen_sink', 1);
     add(s, 'install_sink', 1);
     if (str(a, 'fixturesBy') !== 'owner') add(s, 'supply_kitchen_sink', 1);
@@ -184,6 +191,7 @@ const kitchen: JobType = {
     add(s, 'elec_switch', 2);
     add(s, 'drywall_patch', 2);
     add(s, 'paint_room', num(a, 'sizeSf'));
+    if (yes(a, 'ceilings')) add(s, 'paint_ceiling', num(a, 'sizeSf'));
     add(s, 'cleanup_final', 1);
     return s;
   },

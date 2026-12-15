@@ -193,6 +193,69 @@ describe('bathroom: what a GC would catch (Product review, Dec 13, 2026)', () =>
   });
 });
 
+describe('kitchen: what a GC would catch (Product review, Dec 14, 2026)', () => {
+  const kit = (over: Record<string, string | number | boolean> = {}) =>
+    buildEstimate(input({ jobTypeId: 'kitchen', answers: { ...defaultAnswers('kitchen'), ...over } }));
+  const line = (r: ReturnType<typeof buildEstimate>, id: string) => r.lines.filter((l) => l.assemblyId === id);
+  const questions = JOB_TYPES.find((j) => j.id === 'kitchen')!.questions;
+  const q = (id: string) => questions.find((x) => x.id === id);
+
+  it('the three new questions sit in Scope, with the old-floor question right after "New flooring"', () => {
+    expect(q('removeExisting')).toMatchObject({ label: 'Remove existing flooring', kind: 'yesno', group: 'Scope', default: true });
+    expect(q('baseboardLf')).toMatchObject({ label: 'New baseboard', kind: 'number', unit: 'LF', group: 'Scope', default: 20 });
+    expect(q('ceilings')).toMatchObject({ label: 'Paint ceilings too', kind: 'yesno', group: 'Scope', default: true });
+    const ids = questions.map((x) => x.id);
+    expect(ids.indexOf('removeExisting')).toBe(ids.indexOf('floorType') + 1);
+  });
+  it('the old floor comes out when new tile or LVP goes in, unless the answer is no', () => {
+    for (const floorType of ['tile', 'lvp']) {
+      const r = kit({ floorType, sizeSf: 160 });
+      expect(line(r, 'demo_floor')).toHaveLength(1);
+      expect(line(r, 'demo_floor')[0].qty).toBe(160);
+      expect(line(kit({ floorType, removeExisting: false }), 'demo_floor')).toHaveLength(0);
+    }
+    expect(line(kit({ floorType: 'none', removeExisting: true }), 'demo_floor')).toHaveLength(0);
+  });
+  it('the ceiling is painted by floor area unless the answer is no; the room paint line stays', () => {
+    const r = kit({ sizeSf: 160 });
+    expect(line(r, 'paint_ceiling')).toHaveLength(1);
+    expect(line(r, 'paint_ceiling')[0].qty).toBe(160);
+    expect(line(r, 'paint_room')[0].qty).toBe(160);
+    const no = kit({ sizeSf: 160, ceilings: false });
+    expect(line(no, 'paint_ceiling')).toHaveLength(0);
+    expect(line(no, 'paint_room')[0].qty).toBe(160);
+  });
+  it('new baseboard goes in with a new floor: none at 0 LF or when the floor is kept', () => {
+    expect(line(kit({ floorType: 'tile', baseboardLf: 32 }), 'baseboard')[0]?.qty).toBe(32);
+    expect(line(kit({ floorType: 'lvp', baseboardLf: 32 }), 'baseboard')[0]?.qty).toBe(32);
+    expect(line(kit({ baseboardLf: 0 }), 'baseboard')).toHaveLength(0);
+    expect(line(kit({ floorType: 'none', baseboardLf: 32 }), 'baseboard')).toHaveLength(0);
+  });
+  it('the default kitchen has exactly one of each new line', () => {
+    const r = kit();
+    expect(line(r, 'demo_floor').map((l) => l.qty)).toEqual([150]);
+    expect(line(r, 'paint_ceiling').map((l) => l.qty)).toEqual([150]);
+    expect(line(r, 'baseboard').map((l) => l.qty)).toEqual([20]);
+  });
+  it('the built-in kitchen stays in line with the built-in price per SF at mid finish', () => {
+    expect(kit().comparison.flag).toBe('ok');
+  });
+  it('a saved kitchen re-built with its old answers keeps exactly the lines it had', () => {
+    // The answers of a kitchen estimate saved before these questions existed.
+    const old = {
+      sizeSf: 150, cabinetLf: 24, cabinetsBy: 'contractor', countertopSf: 45, backsplashSf: 30, floorType: 'lvp', foundation: 'crawl',
+      dishwasher: true, iceMaker: true, range: 'electric', panelDistanceFt: 40, rangeVent: true, lights: 6, gfci: 5, fixturesBy: 'contractor', yearBuilt: 1990,
+    };
+    const r = buildEstimate(input({ jobTypeId: 'kitchen', answers: old }));
+    expect(r.lines.map((l) => `${l.assemblyId}:${l.qty}`)).toEqual([
+      'site_protection:1', 'demo_kitchen:1', 'cabinet_install:24', 'cabinet_supply:24', 'countertop:45', 'tile_backsplash:30', 'lvp_floor:150',
+      'floor_transition:2', 'plumb_kitchen_sink:1', 'install_sink:1', 'supply_kitchen_sink:1', 'plumb_dishwasher:1', 'plumb_icemaker:1',
+      'elec_range_50a:1', 'elec_run_63:40', 'vent_range_hood:1', 'elec_light:6', 'elec_gfci:5', 'elec_20a_circuit:3', 'elec_switch:2',
+      'drywall_patch:2', 'paint_room:150', 'cleanup_final:1',
+    ]);
+  });
+});
+
 describe('demo AI edge cases', () => {
   const parse = (t: string, j?: Parameters<typeof demoAI.parseScope>[1]) => demoAI.parseScope(t, j);
   it('handles thousands separators', async () => {
