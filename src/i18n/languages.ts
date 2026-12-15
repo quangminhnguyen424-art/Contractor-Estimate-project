@@ -30,6 +30,9 @@ export const LANGUAGES: Language[] = [
   { code: 'hi-IN', name: 'हिन्दी', english: 'Hindi' },
 ];
 
+/** What a screen reader says for a language: the name shown on the row first, then the English name when it differs. */
+export const spokenName = (l: Language): string => (l.name === l.english ? l.name : `${l.name}, ${l.english}`);
+
 const OTHER = 'x-';
 
 /** A language that is not in the list: the user types its name and Studwise translates into it. */

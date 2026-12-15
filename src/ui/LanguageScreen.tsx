@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { deviceLanguage, LANGUAGES, previewLanguage, setLanguage, useLanguage, type Language } from '@/i18n';
-import { BUILT_IN, COMPLETE } from '@/i18n/languages';
+import { BUILT_IN, COMPLETE, spokenName } from '@/i18n/languages';
 
 import { Button, C, KeyboardSafe } from './kit';
 import { Text } from './text';
@@ -41,11 +41,11 @@ export function LanguageScreen({ onDone, first }: { onDone: () => void; first?: 
     <KeyboardSafe style={{ backgroundColor: C.bg }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: first ? insets.top + 24 : 16, paddingHorizontal: 20, paddingBottom: 20, gap: 6, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
         <Text style={{ color: C.ink, fontSize: 26, fontWeight: '700', letterSpacing: -0.4, marginBottom: 14 }}>Your language</Text>
-        <View style={{ backgroundColor: C.panel, borderRadius: 16, overflow: 'hidden' }}>
+        <View accessibilityRole="radiogroup" style={{ backgroundColor: C.panel, borderRadius: 16, overflow: 'hidden' }}>
           {ordered.map((l, i) => {
             const on = l.code === picked;
             return (
-              <Pressable key={l.code} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={l.english} onPress={() => pick(l.code)}
+              <Pressable key={l.code} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={spokenName(l)} onPress={() => pick(l.code)}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 16, backgroundColor: pressed ? C.cardHi : 'transparent',
                   borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderColor: C.line })}>
                 <Text raw style={{ flex: 1, color: C.ink, fontSize: 17, fontWeight: on ? '600' : '400' }}>{l.name}</Text>
