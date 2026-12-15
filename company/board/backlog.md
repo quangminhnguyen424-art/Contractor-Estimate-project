@@ -162,3 +162,9 @@ A 40 SF bath now reads "21% above your preset. Check scope or quantities." The p
 An 1,800 SF repaint lists walls, ceilings, patches, protection and cleanup (insight 3 of 2026-12-14). A homeowner expects doors, casings and baseboard to be painted; today they are neither a line nor an exclusion. The materials list also carries about 11 gallons of PVA drywall primer, which a repaint does not use (spot-prime the patches only). Next step: a yes/no "Paint trim and doors" with a count of doors, or an exclusion line; a repaint version of the wall task without the primer. The Estimating Expert writes the numbers before it is READY.
 
 Waiting on the CEO (not for the team): iPhone screen recording for Apple review; Stripe sign-in and keys; lawyer and insurance; D-U-N-S for Google Play.
+
+## 21. IDEA: A small share of a haul-away load should not buy a whole second dump run (from the Quality log, 2026-12-15)
+Kitchen and bathroom demolition each carry one load; removing the old floor adds a small part of a load (about a quarter for a 150 SF kitchen, less for a hall bath), and the materials list rounds that up to a second full load. On a real job that flooring rides out with the demolition load. Steps to see it: New estimate, Kitchen, defaults, read the haul-away quantity with "Remove existing flooring" on and off. Next step for the Estimating Expert: decide the rule (for example, a remainder under a third of a load rides with the load before it), then the Mobile Engineer builds it test first. Presets stay as they are.
+
+## 22. IDEA: Spanish speaks to the user two ways (from the Quality log, 2026-12-15)
+The five new front-door sentences and the Log in form use the informal "tú"; three older sentences in `src/i18n/es.json` use the formal "usted" ("Solo usted ve esto…", "Diga o escriba…", "…revíselo"). Next step for the UX Writer: move the three to "tú" and add a line to `src/i18n/dicts.test.ts` so the two do not mix again.

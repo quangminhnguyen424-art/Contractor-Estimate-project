@@ -44,3 +44,54 @@ Note: the tool that attaches the repository was not offered to this run; the che
 - Release: tests are now 366. This shift changed `src/ui/LoginScreen.tsx` and rebuilt `docs/app`, so the site push carries a new web app; the phone apps get the larger touch targets with the next over-the-air update.
 - Report: tell the CEO about the dashboard setting and the receipt clean-up gap (detail in `claude/quality-findings.md` in the Studwell project), and that the live site and the signed-in flow were not checked by Quality.
 - Commits this shift: 2 (limit 6).
+
+## 2026-12-15 (mode: build)
+
+No BLOCKER. Nothing found tonight has to stop the next release.
+
+Note: the tool that attaches the repository was again not offered to this run; the checkout already in place had push access, so the work went ahead on it. Review covers everything since the last Quality entry (47e89b8): Release, Report, Growth, Product and Engineering of 2026-12-14.
+
+**QA Tester**
+- `main` at the start (e8a999a): 380 tests green, `npx tsc --noEmit` green, `npx expo lint` clean, `node scripts/i18n-extract.mjs --check` up to date.
+- Not done: the walk of sign-in, new estimate, quote, sign and invoice with the demo account. A scheduled run never signs in (rule 2). So the three new kitchen questions have not been seen on a screen by anyone on the team, only by their tests.
+- Not done: the live site. studwise.ai is still refused by this run's network.
+- Done instead: the built web app in `docs/` walked in a fresh browser at phone size: Your language, Español, Log in, Forgot password (stopped before sending a reset mail). The Spanish front door is in the build and reads in Spanish; no script errors on any screen.
+- Seen again, already filed (backlog 18b): the "learning Español… 0%" note shows before sign-in.
+- One new item from the estimate numbers: backlog 21 (a second haul-away load for a small share of one).
+
+**Code Reviewer** (commits 11bd5b6, 583eb61, d0d2cff, 5d3e9fc, f63d3dc; board-only commits read, nothing to review in them)
+- 11bd5b6 (canonical addresses): correct; the site test covers every page. Nothing to revert.
+- 583eb61 (Spanish front door): the five sentences are natural Spanish. They use "tú" while three older sentences use "usted": backlog 22.
+- d0d2cff (kitchen, backlog 17): correct. Each acceptance check has a test; "Keep existing" gives no removal and no baseboard; an old saved kitchen keeps its 23 lines. Zero or empty baseboard gives no line.
+- Answers to Engineering: 20 LF is a fair default baseboard for a kitchen (cabinets cover most of the walls). The second haul-away load is too much for 150 SF of old floor: about a quarter of a load is rounded up to a whole one. The same rounding touches the bathroom estimate from the night before. It is a pricing rule, not a defect in the commit: filed as backlog 21 for the Estimating Expert. The default kitchen stays inside the preset band, so it does not hold the release.
+- 5d3e9fc (receipts spend, backlog 3): correct. One price helper for both functions; the cost is added once per answered call and never when Claude was not asked; a failed write keeps the receipt; no amount in the log. The stricter reading of the two price settings is the safe side. As decided, mailed receipts are counted but not stopped by the budget pause; noted here so nobody reads that as a miss.
+- f63d3dc: the rebuilt web app matched `src/` (checked by rebuilding tonight).
+- Nothing reverted.
+
+**Security Engineer**
+- Supabase security advisors read. Same picture as yesterday: every table in the app's schema has row-level security on; the functions open to visitors who are not signed in are the same five that are meant to be. Nothing new flagged.
+- The dashboard account-safety setting from yesterday is still off (for the CEO; detail in `claude/quality-findings.md` in the Studwell project).
+- Migrations: the project's latest for this app is still `ai_budget`, matching the repository. The project also holds one newer migration that belongs to another product on the same project and is not in this repository; its table is closed to app users. Noted, not changed.
+- Function and API logs, last 24 hours: about 130 lines, every request answered with success, no error or warning line.
+- `npm audit`: unchanged (backlog 14). Not applied unattended, same reason as yesterday.
+- Backlog 3 adds no table, no function and no new access path; it writes one number through the server-only function that already existed.
+
+**Privacy and Compliance**
+- Backlog 17, backlog 3, the canonical addresses and the Spanish front door collect nothing new: no change needed to Privacy or Terms. Mailed receipts being read by Anthropic is already in section 6.
+- Counts only: usage counts older than 90 days: none. Mailed receipt copies older than about a week: the same small number as yesterday still remains. Backlog 13 is still an IDEA waiting for a decision. Still to flag in the CEO report: build the clean-up or have the lawyer reword section 8. No legal text was changed.
+
+**Accessibility Specialist** (screen audited: Your language, web app at phone size, English and Spanish)
+- Touch targets: every row and the button are 52 points tall. Contrast: the gray English names on the pale panel are 5.0 to 1, all other text higher. The picked row is shown by weight and a check mark, not by color alone.
+- Fixed, test first: a screen reader said only the English name for each row ("Vietnamese" for a row that shows "Tiếng Việt"), so someone who cannot read English could not find their language by ear. The label now starts with the words on the row ("Tiếng Việt, Vietnamese"); the list is announced as one radio group. New helper `spokenName` in `src/i18n/languages.ts`, guard in `src/i18n/languages.test.ts`.
+- Web app rebuilt with `node scripts/build-web-hosted.mjs` and walked again: labels confirmed in the built app, no script errors.
+- Still open from this screen: the page language stays English (backlog 15). Backlog 16 goes on, one screen per run; next: Forgot password and Create account were measured tonight and are already 44 or more, so the next screen is the first one behind sign-in that can be read from source (Me).
+
+**Left for later**
+- The signed-in walk and the live-site walk.
+- Backlog 13 to 16, 21, 22.
+
+**Next shift must know**
+- Release: tests are now 383. This shift changed `src/ui/LanguageScreen.tsx` and `src/i18n/languages.ts` and rebuilt `docs/app`, so the site push carries a new web app; phones get the label fix with the next over-the-air update (still waiting for the secret in approvals.md). `ai` and `receipts-in` are reviewed and may be deployed together as Engineering asked.
+- Report: no blocker. Tell the CEO the dashboard setting and the receipt clean-up gap are both still open, and that Quality still cannot open studwise.ai or sign in, so the new kitchen questions are tested but not seen on a screen.
+- Commits this shift: 2 (limit 6). Backlog items built: none; one accessibility fix.
+
