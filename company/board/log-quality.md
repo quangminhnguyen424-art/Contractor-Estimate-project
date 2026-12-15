@@ -93,5 +93,5 @@ Note: the tool that attaches the repository was again not offered to this run; t
 **Next shift must know**
 - Release: tests are now 383. This shift changed `src/ui/LanguageScreen.tsx` and `src/i18n/languages.ts` and rebuilt `docs/app`, so the site push carries a new web app; phones get the label fix with the next over-the-air update (still waiting for the secret in approvals.md). `ai` and `receipts-in` are reviewed and may be deployed together as Engineering asked.
 - Report: no blocker. Tell the CEO the dashboard setting and the receipt clean-up gap are both still open, and that Quality still cannot open studwise.ai or sign in, so the new kitchen questions are tested but not seen on a screen.
-- Commits this shift: 2 (limit 6). Backlog items built: none; one accessibility fix.
+- Commits this shift: 3 (limit 6). Backlog items built: none; one accessibility fix.
 
