@@ -10,6 +10,7 @@
 // Resend with RESEND_API_KEY, so only mail Resend really received is read. ANTHROPIC_API_KEY is already set for `ai`.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
+import { costUsd, pricesFromEnv, type Usage } from '../_shared/aiBudget.ts';
 import { confirmedMail, howToCheck, htmlToText, mailPrompt, pickAttachment, purchasesFrom, tokenFrom, verifySvix, whyRefused, withoutCardDigits, type MailAttachment, type Picked } from '../_shared/receiptMail.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
@@ -21,6 +22,8 @@ const MODEL = Deno.env.get('AI_MODEL') ?? 'claude-sonnet-5-5';
 /** Mails read per company address per day. A crew buys a few times a day; more than this is a loop or abuse. */
 const DAILY_MAILS = Number(Deno.env.get('RECEIPT_MAILS_PER_DAY') ?? '30');
 const PLANS_WITH_MAIL = ['pro', 'team', 'beta'];
+// The same prices the `ai` function uses, so a call costs the same whichever function made it.
+const PRICES = pricesFromEnv((name) => Deno.env.get(name));
 
 type Received = {
   email_id?: string; from?: string; to?: string[]; cc?: string[]; bcc?: string[]; received_for?: string[]; subject?: string;
@@ -63,8 +66,11 @@ async function attachmentBytes(mailId: string, pick: Picked): Promise<Uint8Array
   return bytes.length && bytes.length <= 10_000_000 ? bytes : null;
 }
 
-/** Claude's answer for one mail, or null when it could not be asked. Busy or overloaded: wait and try again, twice. */
-async function ask(content: Block[]): Promise<string | null> {
+/**
+ * Claude's answer for one mail and what the call used, or null when it could not be asked. Busy or overloaded: wait and
+ * try again, twice. `text` is null when Claude answered with no words: that call was paid for all the same.
+ */
+async function ask(content: Block[]): Promise<{ text: string | null; usage: Usage | null } | null> {
   const payload = JSON.stringify({ model: MODEL, max_tokens: 8000, system: mailPrompt(), messages: [{ role: 'user', content }] });
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, 1500 * attempt));
@@ -74,8 +80,9 @@ async function ask(content: Block[]): Promise<string | null> {
     }).catch(() => null);
     if (!res || res.status === 429 || res.status >= 500) continue;
     if (!res.ok) return null;
-    const out = await res.json().catch(() => null) as { content?: { type: string; text?: string }[] } | null;
-    return (out?.content ?? []).filter((b) => b.type === 'text').map((b) => b.text ?? '').join('') || null;
+    const out = await res.json().catch(() => null) as { content?: { type: string; text?: string }[]; usage?: Usage } | null;
+    const text = (out?.content ?? []).filter((b) => b.type === 'text').map((b) => b.text ?? '').join('') || null;
+    return { text, usage: out?.usage && typeof out.usage === 'object' ? out.usage : null };
   }
   return null;
 }
@@ -125,7 +132,12 @@ async function handle(admin: SupabaseClient, mail: Received, fetched: Record<str
   if (!content.length && !bodyText.trim()) return unread('nothing to read');
   content.push({ type: 'text', text: `The email. Subject: ${subject}\n${bodyText}` });
 
-  const reply = KEY ? await ask(content) : null;
+  const answer = KEY ? await ask(content) : null;
+  // Claude was paid for this call, receipt or not: add it to the month the budget guard reads. A write that fails
+  // never loses the receipt, and no amount is logged.
+  const usd = costUsd(answer?.usage, PRICES);
+  if (usd > 0) await Promise.resolve(admin.rpc('add_ai_spend', { p_usd: usd })).then(() => {}, () => {});
+  const reply = answer?.text ?? null;
   const { reads } = reply ? purchasesFrom(reply) : { reads: [] };
   if (!reads.length) return unread(reply ? 'no receipt in it' : 'the reader did not answer');
 

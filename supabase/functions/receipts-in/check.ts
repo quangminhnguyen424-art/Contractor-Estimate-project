@@ -6,8 +6,12 @@ const SECRET = 'whsec_' + btoa(String.fromCharCode(...KEYB));
 Deno.env.set('SUPABASE_URL', 'https://sb.test'); Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'service');
 Deno.env.set('RESEND_WEBHOOK_SECRET', SECRET); Deno.env.set('RESEND_API_KEY', 're_x'); Deno.env.set('ANTHROPIC_API_KEY', 'sk-x');
 
-type World = { on: boolean; mail: Record<string, unknown>; atts: Record<string, unknown>[]; reply: string; seen: Set<string>; seenCount: number };
-const w: World = { on: true, mail: {}, atts: [], reply: '', seen: new Set(), seenCount: 1 };
+type World = { on: boolean; mail: Record<string, unknown>; atts: Record<string, unknown>[]; reply: string; seen: Set<string>; seenCount: number; plan: string; spendFails: boolean };
+const w: World = { on: true, mail: {}, atts: [], reply: '', seen: new Set(), seenCount: 1, plan: 'beta', spendFails: false };
+// What the Claude stand-in says the call used: 4,000 tokens in and 500 out, which the listed prices make 0.013.
+const USAGE = { input_tokens: 4000, output_tokens: 500 }; const COST = 0.013;
+let spends: number[] = []; const logged: string[] = [];
+for (const level of ['log', 'warn', 'error'] as const) { const real = console[level].bind(console); console[level] = (...a: unknown[]) => { logged.push(a.map(String).join(' ')); real(...a); }; }
 let saved: Record<string, unknown>[] = []; let uploads: string[] = []; let asked: any = null; const calls: string[] = [];
 const J = (b: unknown, status = 200, headers: Record<string, string> = {}) => new Response(status === 204 ? null : JSON.stringify(b), { status, headers: { 'content-type': 'application/json', ...headers } });
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -16,7 +20,8 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   if (u.host === 'sb.test') {
     if (u.pathname === '/rest/v1/app_settings') return J(obj ? { receipts_mail_on: w.on } : [{ receipts_mail_on: w.on }]);
     if (u.pathname === '/rest/v1/receipt_addresses') { const hit = u.searchParams.get('token') === 'eq.ab12cd34ef56'; return hit ? J(obj ? { owner: OWNER } : [{ owner: OWNER }]) : obj ? J({ code: 'PGRST116', message: 'no rows' }, 406) : J([]); }
-    if (u.pathname === '/rest/v1/rpc/plan_for') return J('beta');
+    if (u.pathname === '/rest/v1/rpc/plan_for') return J(w.plan);
+    if (u.pathname === '/rest/v1/rpc/add_ai_spend') { if (w.spendFails) return J({ code: 'XX000', message: 'down' }, 500); spends.push((await req.json()).p_usd); return J(null, 204); }
     if (u.pathname === '/rest/v1/receipt_mail_seen' && req.method === 'POST') { const b = await req.json(); if (w.seen.has(b.mail_id)) return J({ code: '23505', message: 'duplicate key' }, 409); w.seen.add(b.mail_id); return J(null, 201); }
     if (u.pathname === '/rest/v1/receipt_mail_seen') return new Response(null, { status: 200, headers: { 'content-range': `0-0/${w.seenCount}` } });
     if (u.pathname === '/rest/v1/receipt_mail' && req.method === 'POST') { const b = await req.json(); saved.push(...(Array.isArray(b) ? b : [b])); return J(null, 201); }
@@ -27,7 +32,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     return J({ ...w.mail, attachments: w.atts });
   }
   if (u.host === 'files.test') { const a = w.atts.find((x) => `/${x.id}` === u.pathname)!; return new Response(a.body as BodyInit); }
-  if (u.host === 'api.anthropic.com') { asked = await req.json(); return J({ content: [{ type: 'text', text: w.reply }] }); }
+  if (u.host === 'api.anthropic.com') { asked = await req.json(); return J({ content: [{ type: 'text', text: w.reply }], usage: USAGE }); }
   return J({ error: 'unexpected ' + req.url }, 500);
 }) as typeof fetch;
 
@@ -36,7 +41,7 @@ let handler!: (r: Request) => Promise<Response>;
 await import(Deno.args[0] ?? './index.ts');
 
 async function deliver(id: string, to: string, opts: { badSig?: boolean } = {}) {
-  saved = []; uploads = []; asked = null;
+  saved = []; uploads = []; asked = null; spends = [];
   const body = JSON.stringify({ type: 'email.received', created_at: new Date().toISOString(), data: { email_id: id, from: w.mail.from, to: [to], subject: w.mail.subject, attachments: w.atts.map(({ body: _b, ...a }) => a) } });
   const t = String(Math.floor(Date.now() / 1000));
   const key = await crypto.subtle.importKey('raw', KEYB, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -61,10 +66,11 @@ ok('the reader was given the receipt text and the mail prompt', asked?.system.in
 ok('no card detail is saved', !JSON.stringify(saved).includes('4242'), saved);
 ok('card digits on the e-receipt are blanked before the reader sees the text', !JSON.stringify(asked.messages).includes('4242') && JSON.stringify(asked.messages).includes('VISA [card]'));
 ok('the mail itself is not stored', uploads.length === 0);
+ok('what the reading cost is added to the month, once', spends.length === 1 && Math.abs(spends[0] - COST) < 1e-9, spends);
 
 // 3. The provider delivers the same mail again.
 st = await deliver('m1', ADDR);
-ok('a repeated delivery saves nothing', st === 200 && saved.length === 0 && asked === null);
+ok('a repeated delivery saves nothing and costs nothing', st === 200 && saved.length === 0 && asked === null && spends.length === 0, spends);
 
 // 4. A photo of a paper receipt.
 w.mail = { from: 'Crew <crew@gmail.com>', subject: '11752', text: 'Sent from my iPhone', html: '' };
@@ -86,17 +92,33 @@ ok('the reader was given the file text', JSON.stringify(asked.messages).includes
 w.mail = { from: 'deals@store.com', subject: '(#409483493) Gmail Forwarding Confirmation', text: 'confirm', html: '' }; w.atts = []; w.reply = '{"notReceipt": true}';
 st = await deliver('m4', ADDR);
 ok('mail with no receipt is saved as unread with its subject, so it is seen', saved.length === 1 && saved[0].read === null && String(saved[0].subject).startsWith('(#409483493)'), saved);
+ok('a mail with no receipt in it was still paid for, so it is counted', asked !== null && spends.length === 1 && Math.abs(spends[0] - COST) < 1e-9, spends);
 
 // 7. Mail for an address nobody has, and mail while the switch is off.
 st = await deliver('m5', 'r-zzzzzzzzzzzz@in.studwise.ai');
-ok('mail to an unknown address is dropped', st === 200 && saved.length === 0 && asked === null);
+ok('mail to an unknown address is dropped and costs nothing', st === 200 && saved.length === 0 && asked === null && spends.length === 0);
 st = await deliver('m6', 'hello@in.studwise.ai');
 ok('mail to another address is dropped', st === 200 && saved.length === 0);
 w.on = false; st = await deliver('m7', ADDR); w.on = true;
-ok('nothing is read while mail-in is switched off', st === 200 && saved.length === 0 && asked === null);
+ok('nothing is read or counted while mail-in is switched off', st === 200 && saved.length === 0 && asked === null && spends.length === 0);
+w.plan = 'starter'; st = await deliver('m7b', ADDR); w.plan = 'beta';
+ok('a plan without mail-in is not read and costs nothing', st === 200 && saved.length === 0 && asked === null && spends.length === 0);
 
 // 8. Too many in a day.
 w.seenCount = 31; w.reply = JSON.stringify(HD); w.mail = { from: 'a@b.c', subject: 's', text: 'Total 88.20', html: '' };
 st = await deliver('m8', ADDR); w.seenCount = 1;
-ok('past the daily limit nothing is read', st === 200 && saved.length === 0 && asked === null);
+ok('past the daily limit nothing is read or counted', st === 200 && saved.length === 0 && asked === null && spends.length === 0);
+
+// 9. A mail with nothing in it: the reader is not asked, so nothing is counted.
+w.mail = { from: 'a@b.c', subject: '', text: '', html: '' }; w.atts = [];
+st = await deliver('m9', ADDR);
+ok('an empty mail is not read and costs nothing', st === 200 && asked === null && spends.length === 0 && saved.length === 1 && saved[0].read === null, saved);
+
+// 10. The month's total cannot be written: the receipt is saved all the same.
+w.mail = { from: 'a@b.c', subject: 's', text: 'Total 88.20', html: '' }; w.reply = JSON.stringify(HD); w.spendFails = true;
+st = await deliver('m10', ADDR); w.spendFails = false;
+ok('a failed spend write never loses the receipt', st === 200 && saved.length === 1 && (saved[0].read as any)?.total === 88.2 && spends.length === 0, saved);
+
+// 11. The function log.
+ok('no amount is printed to the function log', !logged.filter((l) => l.startsWith('receipts-in')).some((l) => /0\.013|usd|\$|spen[dt]/i.test(l)), logged.filter((l) => l.startsWith('receipts-in')));
 console.log(fails ? `${fails} FAILED` : 'ALL PASS'); Deno.exit(fails ? 1 : 0);

@@ -1,7 +1,7 @@
 // The AI budget guard: what a Claude call cost, this month's budget, and who keeps AI once it is spent.
 import { describe, expect, it } from 'vitest';
 
-import { budgetAllows, costUsd, monthBudgetUsd, pausedMessage, SONNET_PRICES, usageFrom } from '../../supabase/functions/_shared/aiBudget';
+import { budgetAllows, costUsd, monthBudgetUsd, pausedMessage, pricesFromEnv, SONNET_PRICES, usageFrom } from '../../supabase/functions/_shared/aiBudget';
 
 describe('costUsd', () => {
   it('prices input and output tokens per million', () => {
@@ -18,6 +18,24 @@ describe('costUsd', () => {
     expect(costUsd({}, SONNET_PRICES)).toBe(0);
     expect(costUsd({ input_tokens: -5, output_tokens: Number.NaN }, SONNET_PRICES)).toBe(0);
     expect(costUsd(null, SONNET_PRICES)).toBe(0);
+  });
+});
+
+describe('pricesFromEnv', () => {
+  const env = (values: Record<string, string>) => (name: string) => values[name];
+  it('is the listed Sonnet prices when nothing is set', () => {
+    expect(pricesFromEnv(env({}))).toEqual(SONNET_PRICES);
+  });
+  it('AI_PRICE_IN and AI_PRICE_OUT override input and output only', () => {
+    expect(pricesFromEnv(env({ AI_PRICE_IN: '3', AI_PRICE_OUT: '15.5' }))).toEqual({ ...SONNET_PRICES, input: 3, output: 15.5 });
+    expect(pricesFromEnv(env({ AI_PRICE_OUT: '12' }))).toEqual({ ...SONNET_PRICES, output: 12 });
+  });
+  it('ignores text that is not a number, empty text and negative numbers', () => {
+    expect(pricesFromEnv(env({ AI_PRICE_IN: 'three', AI_PRICE_OUT: '' }))).toEqual(SONNET_PRICES);
+    expect(pricesFromEnv(env({ AI_PRICE_IN: '-1', AI_PRICE_OUT: '  ' }))).toEqual(SONNET_PRICES);
+  });
+  it('never hands back the shared price table itself', () => {
+    expect(pricesFromEnv(env({}))).not.toBe(SONNET_PRICES);
   });
 });
 

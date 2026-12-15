@@ -2,7 +2,7 @@
 // Only signed-in accounts can use it, each with a daily limit, a fixed model and a cap on answer length.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-import { budgetAllows, costUsd, monthBudgetUsd, pausedMessage, SONNET_PRICES, usageFrom } from '../_shared/aiBudget.ts';
+import { budgetAllows, costUsd, monthBudgetUsd, pausedMessage, pricesFromEnv, usageFrom } from '../_shared/aiBudget.ts';
 import { cors, json } from '../_shared/http.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
@@ -17,7 +17,7 @@ const TOTAL_LIMIT = Number(Deno.env.get('AI_TOTAL_DAILY_LIMIT') ?? '0');
 // Per person per day. Team: each of the (up to 3) people on the account gets its own 25.
 const PLAN_LIMITS: Record<string, number> = { starter: 10, pro: 25, team: 25, beta: DAILY_LIMIT };
 // US dollars per million tokens for MODEL; set the two env values when the model changes.
-const PRICES = { ...SONNET_PRICES, input: Number(Deno.env.get('AI_PRICE_IN') ?? SONNET_PRICES.input), output: Number(Deno.env.get('AI_PRICE_OUT') ?? SONNET_PRICES.output) };
+const PRICES = pricesFromEnv((name) => Deno.env.get(name));
 const TIMEOUT_MS = 90_000;
 const MAX_BODY = 14_000_000; // up to 8 resized photos
 

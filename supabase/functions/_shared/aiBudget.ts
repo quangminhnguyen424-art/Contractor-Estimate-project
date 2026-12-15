@@ -16,6 +16,19 @@ export type Prices = { input: number; output: number; cacheWrite: number; cacheR
 /** Claude Sonnet 5.5 list prices (checked December 2026). Change these with the model. */
 export const SONNET_PRICES: Prices = { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.2 };
 
+/**
+ * The prices both functions charge a call at: the listed prices, with input and output replaced by AI_PRICE_IN and
+ * AI_PRICE_OUT when those hold a number above zero. `env` is how a setting is read (on the server, `Deno.env.get`).
+ */
+export function pricesFromEnv(env: (name: string) => string | undefined): Prices {
+  const price = (name: string, listed: number): number => {
+    const text = (env(name) ?? '').trim();
+    const v = text ? Number(text) : Number.NaN;
+    return Number.isFinite(v) && v > 0 ? v : listed;
+  };
+  return { ...SONNET_PRICES, input: price('AI_PRICE_IN', SONNET_PRICES.input), output: price('AI_PRICE_OUT', SONNET_PRICES.output) };
+}
+
 const n = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0);
 
 /** What one Claude call cost, in US dollars. */
