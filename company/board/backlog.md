@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product shift, 2026-12-14, user value over effort):** 3, 17, 5 are READY and next. Then 19, 18, 4, 7 with 15, 6, 20, 13, 12, 16, 14, 11, 9, 10, 8.
+**Order to build (Product shift, 2026-12-14, user value over effort):** 5 is READY and next (3 and 17 were built by Engineering on 2026-12-14 and wait for release). Then 19, 18, 4, 7 with 15, 6, 20, 13, 12, 16, 14, 11, 9, 10, 8.
 Shipped: 1 (web), 2 (web; phones wait for the app update).
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -55,18 +55,19 @@ Acceptance checks (each one is a test that fails first)
 Built 2026-12-13 (Engineering). In the rebuilt web app; the phone apps get it with the next over-the-air update. The default bathroom is inside the preset band but near its top, and a 40 SF tub bath now reads just above it: see the Engineering log.
 Phones get it with the app update that waits on the EXPO_TOKEN approval (approvals.md). The note a small bath now shows is item 19.
 
-## 3. READY: Count the Claude cost of mailed-in receipts in the monthly AI spend
+## 3. DONE-NOT-RELEASED: Count the Claude cost of mailed-in receipts in the monthly AI spend
 Why: the budget guard only counts calls made through the `ai` function, so the month's real spend is higher than the number the guard compares with the budget.
 Size: small (`supabase/functions/receipts-in/index.ts`, `supabase/functions/_shared/aiBudget.ts`). No migration: `add_ai_spend` exists.
 
 Acceptance checks
-- [ ] Test first (`src/cloud/aiBudget.test.ts`): a pure helper in `_shared/aiBudget.ts` builds the prices from the environment (no values: the listed Sonnet prices; `AI_PRICE_IN` / `AI_PRICE_OUT` override input and output; text that is not a number is ignored). The `ai` function uses the same helper, so both functions price a call the same way.
-- [ ] After Claude answers a mail, `receipts-in` adds the cost of that call with `add_ai_spend`, also when the answer held no receipt (the call was still paid for).
-- [ ] No spend is added when Claude was not asked: unknown address, mail-in off, wrong plan, mail already taken, over the daily limit, nothing to read.
-- [ ] A failed spend write never loses the receipt: the purchase is still saved.
-- [ ] `supabase/functions/receipts-in/check.ts` covers the three cases above with a Claude stand-in that returns a `usage` block. If Deno is not available on the shift, say so in the log; the pure helper test is the minimum.
-- [ ] Nothing about amounts is printed to the function log.
+- [x] Test first (`src/cloud/aiBudget.test.ts`): a pure helper in `_shared/aiBudget.ts` builds the prices from the environment (no values: the listed Sonnet prices; `AI_PRICE_IN` / `AI_PRICE_OUT` override input and output; text that is not a number is ignored). The `ai` function uses the same helper, so both functions price a call the same way.
+- [x] After Claude answers a mail, `receipts-in` adds the cost of that call with `add_ai_spend`, also when the answer held no receipt (the call was still paid for).
+- [x] No spend is added when Claude was not asked: unknown address, mail-in off, wrong plan, mail already taken, over the daily limit, nothing to read.
+- [x] A failed spend write never loses the receipt: the purchase is still saved.
+- [x] `supabase/functions/receipts-in/check.ts` covers the three cases above with a Claude stand-in that returns a `usage` block. If Deno is not available on the shift, say so in the log; the pure helper test is the minimum.
+- [x] Nothing about amounts is printed to the function log.
 Decided (see decisions.md): the budget pause does not stop mailed receipts from being read; they are only counted.
+Built 2026-12-14 (Engineering). On `main`, not deployed: the `ai` and `receipts-in` functions both changed and must be deployed together by Release (`receipts-in` with `--no-verify-jwt`, as its header says). Deno was available on the shift: `check.ts` and `check-confirm.ts` both pass.
 
 ## 4. IDEA: AI stop messages inside the composer, in the user's language
 The server's messages for a paused budget, a used-up day and a missing plan arrive in English and are shown as a chat bubble on Home or a banner on New estimate. The app drops the server's `code` (`ai_budget`, `no_plan`, `free_plan`). Next step: keep the code, show the app's own translated sentence in place of the composer while AI is stopped, with the way out (Quick price; Me → Your plan). Proposed wording for a paused trial: "Studwise AI is paused on free trials until the 1st, or until your first payment goes through. Everything else keeps working."
@@ -116,19 +117,20 @@ On the web app the page stays marked as English after the user picks Vietnamese 
 ## 16. IDEA: 44-point touch targets on the rest of the app (from the Quality log, 2026-12-14)
 `TAP` in `src/ui/tap.ts` is now used on Log in. Other small text links still rely on `hitSlop`, which does nothing on the web app (for example the link in `Section` in `src/ui/kit.tsx`). One screen per Quality run; extend the source check in `src/ui/tap.test.ts` as each screen is done.
 
-## 17. READY: Kitchen estimates miss three things a GC would catch
+## 17. DONE-NOT-RELEASED: Kitchen estimates miss three things a GC would catch
 Why: a 160 SF kitchen with new tile, six new ceiling lights and contractor-supplied cabinets came out with no removal of the old floor, no ceiling paint and no baseboard (insight 3 of 2026-12-14). The kitchen is the largest job most users price, and each missing line is the contractor's money.
 Size: small (`src/engine/jobTypes.ts`, tests in `src/engine/qa.test.ts`). No new price-book task and no new wording: all three questions reuse labels that exist in the catalog and in Vietnamese.
 
 Acceptance checks (each one is a test that fails first)
-- [ ] Old floor: a new kitchen question `removeExisting` ("Remove existing flooring", yes/no, group Scope, default yes), placed right after "New flooring". With new tile or LVP and the answer yes: one `demo_floor` line with the kitchen floor SF. Answer no: none. "Keep existing" floor: none, whatever the answer.
-- [ ] Ceiling: a new kitchen question `ceilings` ("Paint ceilings too", yes/no, group Scope, default yes). Yes: one `paint_ceiling` line with the kitchen floor SF. No: none. The `paint_room` line stays as it is.
-- [ ] Baseboard: a new kitchen question `baseboardLf` ("New baseboard", LF, group Scope, default 20). With new tile or LVP and more than 0 LF: one `baseboard` line of that length. 0 LF, or "Keep existing" floor: none.
-- [ ] A saved kitchen estimate re-built with its old answers (none of the three new answers present) has exactly the lines it has today: no surprise price change on an estimate that is already out.
-- [ ] Default answers: the default kitchen has exactly one of each new line (`demo_floor` 150 SF, `paint_ceiling` 150 SF, `baseboard` 20 LF). The old floor adds a part of a haul-away load, so the materials list may round up to a second load: say in the shift log if it does.
-- [ ] "Money adds up on client documents" and "catalog integrity" still pass for every job type; `node scripts/i18n-extract.mjs --check` is green with no new string.
-- [ ] Say in the shift log where the default kitchen lands against the built-in price per SF at mid finish. If it leaves the "In line with your preset" band, say so and leave the preset alone (presets are the contractor's numbers).
+- [x] Old floor: a new kitchen question `removeExisting` ("Remove existing flooring", yes/no, group Scope, default yes), placed right after "New flooring". With new tile or LVP and the answer yes: one `demo_floor` line with the kitchen floor SF. Answer no: none. "Keep existing" floor: none, whatever the answer.
+- [x] Ceiling: a new kitchen question `ceilings` ("Paint ceilings too", yes/no, group Scope, default yes). Yes: one `paint_ceiling` line with the kitchen floor SF. No: none. The `paint_room` line stays as it is.
+- [x] Baseboard: a new kitchen question `baseboardLf` ("New baseboard", LF, group Scope, default 20). With new tile or LVP and more than 0 LF: one `baseboard` line of that length. 0 LF, or "Keep existing" floor: none.
+- [x] A saved kitchen estimate re-built with its old answers (none of the three new answers present) has exactly the lines it has today: no surprise price change on an estimate that is already out.
+- [x] Default answers: the default kitchen has exactly one of each new line (`demo_floor` 150 SF, `paint_ceiling` 150 SF, `baseboard` 20 LF). The old floor adds a part of a haul-away load, so the materials list may round up to a second load: say in the shift log if it does.
+- [x] "Money adds up on client documents" and "catalog integrity" still pass for every job type; `node scripts/i18n-extract.mjs --check` is green with no new string.
+- [x] Say in the shift log where the default kitchen lands against the built-in price per SF at mid finish. If it leaves the "In line with your preset" band, say so and leave the preset alone (presets are the contractor's numbers).
 Not in this item: garbage disposal (no price-book task exists; say if a contractor asks), a 120V outlet for a gas range.
+Built 2026-12-14 (Engineering). In the rebuilt web app on `main`; phones get it with the next over-the-air update. The default kitchen stays in the preset band and its materials list now rounds up to a second haul-away load: see the Engineering log.
 
 Screen sketch (phone, New estimate, Kitchen remodel, group Scope; the rows marked + are new)
 ```
