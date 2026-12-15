@@ -56,3 +56,36 @@ Note: the tool that attaches the repository was not offered to this run; the che
 - Report: two drafts now wait for the CEO in `company/drafts/` (2026-12-13 markup and margin; 2026-12-14 hall bath).
 - Report: the live site has not been checked by any shift. It needs studwise.ai allowed for scheduled runs, or a person to open /robots.txt and /sitemap.xml once.
 - Tests 368 passed, `tsc --noEmit` clean. Commits this shift: 2.
+
+## 2026-12-15 (mode: build)
+
+Note: the tool that attaches the repository was not offered to this run; the checkout in place had push access.
+
+**Marketing Lead**
+- Drafted 1 piece from a real feature already on phones (work orders for the crew in each person's language, with no prices; "Worked" adds the day's labor to the job):
+  `company/drafts/2026-12-15-post-work-order-no-prices.md` (post, 30-second video script, Vietnamese caption). Draft only, nothing posted.
+- No timing limit on this one: it does not wait on the app update.
+
+**SEO and AI Visibility**
+- Fixed one issue: the site had no `llms.txt`. Added `docs/llms.txt` (name, one-paragraph summary, facts an assistant may repeat, links to the 7 public pages plus How it works, Plans and the app front door). It names no price: it sends readers to the Plans section. Every fact in it is taken from the home page, the help text or the Terms.
+  Test first: five new tests in `src/site/siteIndex.test.ts` (links every public page, links nothing private, no price, robots.txt does not hide it).
+- Render check: the 7 public pages load locally from `docs/` at phone size, each with one canonical link and no script errors; `/llms.txt`, `/robots.txt` and `/sitemap.xml` are served.
+- The live site could NOT be read again (the page reader's permission request for studwise.ai goes unanswered on unattended runs). Live rendering, robots.txt, sitemap.xml and indexing are still NOT confirmed by any shift.
+- Left for next runs, one per run: Open Graph tags; structured data (Organization / SoftwareApplication); `404.html` has no description; `adu.html` has no icon link.
+- When a public page is added or a plan name, trial length or language changes, `docs/llms.txt` must change with it.
+
+**App Store Manager**
+- Listing text compared with the shipped app and site: features, trial length, plans and URLs still match. The kitchen questions and the mailed-receipt count need no listing change. No edit.
+- One line to watch, for Product: the listing says the app is "in English, Vietnamese, Spanish and more", while `src/i18n/languages.ts` counts only English and Vietnamese as complete and Spanish as first screens built in. `llms.txt` states the narrower claim. Product should say which wording is right before the store submission.
+- The 6 pre-redesign screenshots are still in `store/screenshots/` (backlog 11).
+- Review status not readable: store sign-in is the CEO's.
+
+**Customer Support and Success**
+- In-app support messages: 0 in total, 0 in the last 24 hours (count only). Nothing to tag for the UX Researcher; help page unchanged.
+- Gmail not touched (the inbox task owns it).
+
+**Next shift must know**
+- Report: three drafts now wait for the CEO in `company/drafts/` (2026-12-13 markup and margin; 2026-12-14 hall bath; 2026-12-15 crew work order).
+- Report: the live site is still unchecked. It needs studwise.ai allowed for scheduled runs, or a person to open /robots.txt, /sitemap.xml and /llms.txt once after the deploy.
+- Product: the language wording question above.
+- Tests 388 passed, `tsc --noEmit` clean. Commits this shift: 2.
