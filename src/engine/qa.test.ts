@@ -315,6 +315,84 @@ describe('LVP on a concrete slab gets a vapor barrier (backlog 5)', () => {
   });
 });
 
+describe('basement: a slab under the floor and finished outside walls (backlog 23)', () => {
+  const base = (over: Record<string, string | number | boolean> = {}, rest: Partial<EstimateInput> = {}) =>
+    buildEstimate(input({ jobTypeId: 'basement', answers: { ...defaultAnswers('basement'), ...over }, ...rest }));
+  const qty = (r: ReturnType<typeof buildEstimate>, id: string) => r.lines.filter((l) => l.assemblyId === id).map((l) => l.qty);
+  const questions = JOB_TYPES.find((j) => j.id === 'basement')!.questions;
+  // The answers a basement estimate held before this item: Crawlspace, and no answer about the outside walls.
+  const without = (a: Record<string, string | number | boolean>, key: string) => Object.fromEntries(Object.entries(a).filter(([k]) => k !== key));
+  const saved = without({ ...defaultAnswers('basement'), foundation: 'crawl' }, 'perimeterFinish');
+  const LINES_BEFORE = [
+    'site_protection:1', 'demo_wall:10', 'frame_wall:45', 'frame_opening:6', 'drywall_hang:45', 'drywall_finish:45', 'drywall_patch:2', 'paint_new_wall:45',
+    'plumb_shower:2', 'install_shower_stall:2', 'plumb_toilet:1', 'install_toilet:1', 'plumb_vanity:1', 'install_vanity:1',
+    'supply_shower_stall:2', 'supply_toilet:1', 'supply_vanity:1', 'plumb_kitchen_sink:1', 'install_sink:1', 'supply_kitchen_sink:1', 'countertop:20',
+    'elec_20a_circuit:2', 'plumb_washer:1', 'plumb_icemaker:1', 'plumb_supply_run:15', 'elec_range_50a:1', 'elec_run_63:75', 'elec_dryer_30a:1',
+    'elec_run_103:75', 'vent_dryer:1', 'elec_light:20', 'elec_switch:5', 'elec_outlet:10', 'elec_bedroom_circuit:1', 'elec_smoke:5', 'elec_misc:1',
+    'vent_bath_fan:2', 'vent_range_hood:1', 'tile_floor:100', 'cabinet_install:12', 'cabinet_supply:12', 'door_interior:5', 'door_bifold:1',
+    'baseboard:99', 'cleanup_final:1',
+  ];
+  const lines = (r: ReturnType<typeof buildEstimate>) => r.lines.map((l) => `${l.assemblyId}:${l.qty}`);
+
+  it('the basement job starts on "Basement slab"; kitchen, bathroom and flooring still start on Crawlspace', () => {
+    expect(defaultAnswers('basement').foundation).toBe('basement');
+    for (const id of ['kitchen', 'bathroom', 'flooring'] as const) expect(defaultAnswers(id).foundation).toBe('crawl');
+  });
+  it('the default basement cuts and patches the slab for its drains: 15 LF, the distance to the main drain', () => {
+    expect(qty(base(), 'slab_trench')).toEqual([15]);
+    expect(qty(base({ drainDistanceFt: 22 }), 'slab_trench')).toEqual([22]);
+    expect(qty(base({ foundation: 'crawl' }), 'slab_trench')).toEqual([]);
+  });
+  it('a saved basement, on Crawlspace or with no foundation answer at all, re-builds with exactly the lines it has today', () => {
+    expect(lines(buildEstimate(input({ jobTypeId: 'basement', answers: saved })))).toEqual(LINES_BEFORE);
+    expect(lines(buildEstimate(input({ jobTypeId: 'basement', answers: without(saved, 'foundation') })))).toEqual(LINES_BEFORE);
+    // Also with outside walls to finish: no answer to the new question means no new paint and no extra baseboard.
+    const withWalls = lines(buildEstimate(input({ jobTypeId: 'basement', answers: { ...saved, perimeterWallLf: 90 } })));
+    expect(withWalls).toEqual([...LINES_BEFORE.slice(0, 2), 'finish_exterior_wall:90', ...LINES_BEFORE.slice(2)]);
+  });
+  it('asks "Paint and baseboard on those walls" right after the outside walls, in Walls, yes by default', () => {
+    const q = questions.find((x) => x.id === 'perimeterFinish');
+    expect(q).toMatchObject({ label: 'Paint and baseboard on those walls', kind: 'yesno', group: 'Walls', default: true });
+    const ids = questions.map((x) => x.id);
+    expect(ids.indexOf('perimeterFinish')).toBe(ids.indexOf('perimeterWallLf') + 1);
+    expect(defaultAnswers('basement').perimeterFinish).toBe(true);
+  });
+  it('painting one side of a wall is a price-book task at exactly half of both sides', () => {
+    const one = ASSEMBLY_BY_ID.paint_wall_one_side;
+    const both = ASSEMBLY_BY_ID.paint_new_wall;
+    expect(one).toMatchObject({ name: 'Prime and paint new wall (one side)', vi: 'Sơn lót và sơn tường mới (một mặt)', unit: 'LF', trade: 'painting' });
+    expect(one.labor).toBe(both.labor / 2);
+    expect(one.materials).toEqual(both.materials.map((m) => ({ materialId: m.materialId, perUnit: m.perUnit / 2 })));
+  });
+  it('90 LF of outside wall, answer yes: 90 LF painted on one side and 90 LF more baseboard', () => {
+    const r = base({ perimeterWallLf: 90 });
+    expect(qty(r, 'finish_exterior_wall')).toEqual([90]);
+    expect(qty(r, 'paint_wall_one_side')).toEqual([90]);
+    expect(qty(r, 'paint_new_wall')).toEqual([45]);
+    expect(qty(r, 'baseboard')).toEqual([99 + 90]);
+    const ids = r.lines.map((l) => l.assemblyId);
+    expect(ids.indexOf('paint_wall_one_side')).toBe(ids.indexOf('paint_new_wall') + 1);
+  });
+  it('answer no, or no outside wall: no such paint line and the baseboard of today', () => {
+    for (const r of [base({ perimeterWallLf: 90, perimeterFinish: false }), base({ perimeterWallLf: 0 }), base()]) {
+      expect(qty(r, 'paint_wall_one_side')).toEqual([]);
+      expect(qty(r, 'baseboard')).toEqual([99]);
+    }
+  });
+  it('outside walls only (no new inside walls): they still get paint and baseboard', () => {
+    const r = base({ newWallLf: 0, perimeterWallLf: 60 });
+    expect(qty(r, 'paint_wall_one_side')).toEqual([60]);
+    expect(qty(r, 'baseboard')).toEqual([60]);
+  });
+  it("the contractor's own price for painting one side wins", () => {
+    const r = base({ perimeterWallLf: 10 }, { priceBook: { labor: { paint_wall_one_side: 20 }, materials: {} } });
+    expect(r.lines.find((l) => l.assemblyId === 'paint_wall_one_side')?.labor).toBe(200);
+  });
+  it('the default basement stays in line with its built-in price per SF at mid finish', () => {
+    expect(base().comparison.flag).toBe('ok');
+  });
+});
+
 describe('demo AI edge cases', () => {
   const parse = (t: string, j?: Parameters<typeof demoAI.parseScope>[1]) => demoAI.parseScope(t, j);
   it('handles thousands separators', async () => {

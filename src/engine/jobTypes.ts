@@ -215,6 +215,8 @@ const basement: JobType = {
     { id: 'demoWallLf', label: 'Walls to remove', kind: 'number', unit: 'LF', default: 10, group: 'Walls' },
     { id: 'perimeterWallLf', label: 'Unfinished exterior walls to finish', kind: 'number', unit: 'LF', default: 0, group: 'Walls',
       help: 'Concrete or bare walls that need framing, insulation and drywall. 0 if already finished.' },
+    // Skipped by an estimate saved before it existed: no answer means no paint and no baseboard on those walls.
+    { id: 'perimeterFinish', label: 'Paint and baseboard on those walls', kind: 'yesno', default: true, group: 'Walls' },
     { id: 'doors', label: 'New doors (30")', kind: 'number', default: 5, group: 'Walls' },
     { id: 'bifolds', label: 'Bifold doors', kind: 'number', default: 1, group: 'Walls' },
     { id: 'bedrooms', label: 'Bedrooms when done', kind: 'number', default: 4, group: 'Rooms' },
@@ -222,7 +224,8 @@ const basement: JobType = {
     { id: 'egress', label: 'Do all bedrooms have an egress window?', kind: 'choice', default: 'unsure', group: 'Rooms',
       help: 'Every basement bedroom needs an emergency escape opening.',
       options: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'unsure', label: 'Not sure' }] },
-    foundation,
+    // A basement floor is a slab: new drains mean cutting it. An estimate saved on Crawlspace keeps its answer.
+    { ...foundation, default: 'basement' },
     { id: 'showers', label: 'New showers', kind: 'number', default: 2, group: 'Plumbing' },
     { id: 'toilets', label: 'New toilets', kind: 'number', default: 1, group: 'Plumbing' },
     { id: 'vanities', label: 'New vanities', kind: 'number', default: 1, group: 'Plumbing' },
@@ -248,19 +251,22 @@ const basement: JobType = {
   scope: (a) => {
     const s: ScopeItem[] = [];
     const wall = num(a, 'newWallLf');
+    const outside = num(a, 'perimeterWallLf');
+    const finishOutside = yes(a, 'perimeterFinish') ? outside : 0;
     const showers = num(a, 'showers');
     const toilets = num(a, 'toilets');
     const vanities = num(a, 'vanities');
     const contractor = str(a, 'fixturesBy') !== 'owner';
     add(s, 'site_protection', 1);
     add(s, 'demo_wall', num(a, 'demoWallLf'));
-    add(s, 'finish_exterior_wall', num(a, 'perimeterWallLf'));
+    add(s, 'finish_exterior_wall', outside);
     add(s, 'frame_wall', wall);
     add(s, 'frame_opening', num(a, 'doors') + num(a, 'bifolds'));
     add(s, 'drywall_hang', wall);
     add(s, 'drywall_finish', wall);
     add(s, 'drywall_patch', num(a, 'demoWallLf') > 0 ? 2 : 0);
     add(s, 'paint_new_wall', wall);
+    add(s, 'paint_wall_one_side', finishOutside);
     // Plumbing
     add(s, 'plumb_shower', showers);
     add(s, 'install_shower_stall', showers);
@@ -311,7 +317,7 @@ const basement: JobType = {
     if (str(a, 'cabinetsBy') !== 'owner') add(s, 'cabinet_supply', cab);
     add(s, 'door_interior', num(a, 'doors'));
     add(s, 'door_bifold', num(a, 'bifolds'));
-    add(s, 'baseboard', Math.round(wall * 2.2));
+    add(s, 'baseboard', Math.round(wall * 2.2) + finishOutside);
     add(s, 'cleanup_final', 1);
     return s;
   },

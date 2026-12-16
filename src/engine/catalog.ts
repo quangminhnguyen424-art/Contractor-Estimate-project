@@ -258,6 +258,9 @@ export const ASSEMBLIES: Assembly[] = [
   // Painting
   { id: 'paint_new_wall', name: 'Prime and paint new wall (both sides)', vi: 'Sơn lót và sơn tường mới (hai mặt)', trade: 'painting', unit: 'LF', labor: 27.5,
     materials: [m('primer', 0.07), m('paint_5gal', 0.022), m('caulk', 0.1)] },
+  // An outside wall that was framed and drywalled is painted on the room side only: half of `paint_new_wall`.
+  { id: 'paint_wall_one_side', name: 'Prime and paint new wall (one side)', vi: 'Sơn lót và sơn tường mới (một mặt)', trade: 'painting', unit: 'LF', labor: 13.75,
+    materials: [m('primer', 0.035), m('paint_5gal', 0.011), m('caulk', 0.05)] },
   { id: 'paint_room', name: 'Paint walls (per SF of floor area)', vi: 'Sơn tường (theo SF diện tích sàn)', trade: 'painting', unit: 'SF', labor: 2,
     materials: [m('primer', 0.006), m('paint_5gal', 0.0027), m('caulk', 0.01)] },
   // A small room costs a set-up and a visit whatever its floor area: labor is paint_room for 150 SF of floor.

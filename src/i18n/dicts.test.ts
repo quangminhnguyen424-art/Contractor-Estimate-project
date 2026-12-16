@@ -58,6 +58,16 @@ describe('the built-in languages', () => {
     expect(vi['Underlayment / vapor barrier (LVP over concrete)']).toBeTruthy();
   });
 
+  it('Tiếng Việt has the wording added with backlog 23 (basement outside walls)', () => {
+    const vi = viJson as Dict;
+    const added: Record<string, string> = {
+      'Paint and baseboard on those walls': 'Sơn và len chân tường cho các tường đó',
+      'Prime and paint new wall (one side)': 'Sơn lót và sơn tường mới (một mặt)',
+    };
+    expect(Object.keys(added).filter((s) => !all.includes(s))).toEqual([]);
+    for (const [en, want] of Object.entries(added)) expect(vi[en]).toBe(want);
+  });
+
   it('the catalog holds words for people, not code', () => {
     const junk = all.filter((s) => /<[a-z/!]|^\/|^data:|\.csv$|stroke=|^sms:/i.test(s));
     expect(junk).toEqual([]);
