@@ -124,7 +124,7 @@ Note: the tool that attaches the repository was again not offered to this run; t
 - Migrations: the project's latest for this app is still `ai_budget`, matching the repository. Backlog 5, 22 and 23 add no table, no function and no access path.
 - Functions: `ai` and `receipts-in` are both at the version Release deployed, both active; sign-in check on `ai`, none on `receipts-in`, as designed.
 - Logs, last 24 hours: about 100 lines, all routine database lines, no error or warning. No request reached the API or any function in the window, so the deploy of `ai` and `receipts-in` is still not proven by a live call. The first real call will be the proof.
-- `npm audit`: 21 alerts, one more than on 2026-12-14 (a new advisory in a parser library; `npm audit fix` is offered for it). Almost all are in test and build tools. Not applied unattended, same reason as before (backlog 14).
+- `npm audit`: 21 alerts, one more of the middle grade than on 2026-12-14; which package is new was not traced. Almost all are in test and build tools. Not applied unattended, same reason as before (backlog 14).
 
 **Privacy and Compliance**
 - Backlog 5, 22 and 23 collect nothing new: no change needed to Privacy or Terms.
@@ -146,5 +146,5 @@ Note: the tool that attaches the repository was again not offered to this run; t
 - Release: tests are now 412. This shift changed `src/ui/kit.tsx`, added `src/ui/spoken.ts` and rebuilt `docs/app`, so the site push carries a new web app with backlog 5, 22, 23 and the row labels; phones get them with the next over-the-air update (still waiting for the secret in approvals.md). Nothing to deploy on the server.
 - Release / Site Reliability: read the function log for the first calls to `ai` and `receipts-in`; none has happened since the deploy.
 - Report: no blocker. Still open for the CEO: the dashboard setting, the receipt clean-up gap, the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Quality has now gone four nights without seeing the live site or anything behind sign-in.
-- Commits this shift: 2 (limit 6). Backlog items built: none; one accessibility fix.
+- Commits this shift: 3 (limit 6). Backlog items built: none; one accessibility fix.
 
