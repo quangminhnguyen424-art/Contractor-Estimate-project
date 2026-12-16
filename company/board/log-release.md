@@ -55,3 +55,31 @@ Note: the tool that attaches the repository was again not offered to this run; t
 - Quality / next Release: read the function log for the first calls to `ai` and `receipts-in` after 2026-12-15 12:20 UTC. A boot error there means: undo as written in releases.md.
 - Next Release shift: when the secret exists, replace the line in the request file (what changed since 1550699f, plus the date) to publish.
 - Commits this shift: 1 (limit 6).
+
+## 2026-12-16 (mode: build)
+
+Note: the tool that attaches the repository was again not offered to this run; the checkout in place had push access.
+
+**Release Manager**
+- Gate: Quality logged no BLOCKER. `main` at 96b752b: 412 tests green, `npx tsc --noEmit` green.
+- Web: `node scripts/build-web-hosted.mjs` produced exactly the files already in `docs/app`, so there was nothing to commit. GitHub Pages deployed 96b752b at 10:30 UTC, status success.
+- Live check NOT done, fifth night: studwise.ai is refused by this run's network and the page reader's permission request went unanswered. The evidence is the Pages deploy status plus Quality's walk of the same built files.
+- Server: no change under `supabase/` since 5d3e9fc. `ai` and `receipts-in` are version 21 and ACTIVE. Migrations: none new; the project's latest for this app is still `ai_budget`. Nothing deployed, nothing applied.
+- Phones: `src/` has changed since update 1550699f, but the EXPO_TOKEN request is still PENDING, so `company/board/app-update-request.md` was not changed. The last run of the workflow is still the failed one of 2026-12-14. Whether the secret now exists cannot be read from this run.
+- No store build was started.
+
+**Site Reliability**
+- Supabase project status: healthy. Health checks: no issue.
+- Logs, last 24 hours: about 80 lines, all routine database and connection lines. No error or warning line. No request reached the API or any function in the window, so `ai` and `receipts-in` version 21 are still not proven by a live call.
+- No incident opened.
+
+**Left for later**
+- The live walk of studwise.ai and the web app.
+- The over-the-air update for phones (waits for the secret).
+
+**Next shift must know**
+- Report: two things still wait for the CEO: the EXPO_TOKEN secret (phones are on the 2026-12-09 update; everything since is on the web only), and allowing studwise.ai for scheduled runs so the live site can be checked. Five nights without a look at the live site.
+- Report: nobody used the API or a function in the last 24 hours.
+- Quality / next Release: keep reading the function log for the first calls to `ai` and `receipts-in`. A boot error there means: undo as written in releases.md (2026-12-15).
+- Next Release shift: when the secret exists, replace the line in the request file (what changed since 1550699f, plus the date) to publish.
+- Commits this shift: 1 (limit 6).
