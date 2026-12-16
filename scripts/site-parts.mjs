@@ -10,9 +10,24 @@ const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300&family=Manrope:wght@400..700&display=swap" rel="stylesheet">`;
 
+const SHARE_IMAGE = 'https://studwise.ai/assets/img/share.png';
+const SHARE_ALT = 'Studwise AI: price the job, send the quote. Two phone screens show an estimate and the money on a job.';
+
 // path: the page's address on studwise.ai ('/help.html'); it becomes the canonical link.
 export function head(title, desc, extra = '', path = '') {
-  const canonical = path ? `<link rel="canonical" href="https://studwise.ai${path}">\n` : '';
+  // The link preview (Open Graph): what a pasted studwise.ai link shows in Messages, Facebook or a group chat.
+  const canonical = path ? `<link rel="canonical" href="https://studwise.ai${path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Studwise AI">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:url" content="https://studwise.ai${path}">
+<meta property="og:image" content="${SHARE_IMAGE}">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:image:alt" content="${SHARE_ALT}">
+<meta name="twitter:card" content="summary_large_image">
+` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
