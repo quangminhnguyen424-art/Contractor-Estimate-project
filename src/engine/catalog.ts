@@ -82,6 +82,7 @@ export const MATERIALS: Material[] = [
   { id: 'shower_pan_kit', name: 'Shower pan kit (sloped pan, curb, drain)', unit: 'kit', price: 380, category: 'Tile & flooring', finishSensitive: true },
   { id: 'uncoupling', name: 'Uncoupling membrane (tile over wood subfloor)', unit: 'SF', price: 1.9, category: 'Tile & flooring' },
   { id: 'lvp', name: 'Luxury vinyl plank (LVP)', unit: 'SF', price: 2.75, category: 'Tile & flooring', finishSensitive: true },
+  { id: 'lvp_underlay', name: 'Underlayment / vapor barrier (LVP over concrete)', unit: 'SF', price: 0.32, category: 'Tile & flooring' },
   { id: 'transition', name: 'Transition strip', unit: 'ea', price: 22, category: 'Tile & flooring' },
 
   // Cabinets & counters
@@ -236,6 +237,9 @@ export const ASSEMBLIES: Assembly[] = [
   { id: 'tile_backsplash', name: 'Tile backsplash', vi: 'Ốp gạch tường bếp', trade: 'tile', unit: 'SF', labor: 50,
     materials: [m('tile', 1.1), m('thinset', 0.02), m('grout', 0.015)] },
   { id: 'lvp_floor', name: 'LVP floor', vi: 'Sàn vinyl LVP', trade: 'tile', unit: 'SF', labor: 3.15, materials: [m('lvp', 1.08)] },
+  // On a concrete slab only (see `onConcrete` in jobTypes.ts). A plank with an attached pad: the contractor deletes the line.
+  { id: 'lvp_underlayment', name: 'Underlayment / vapor barrier under LVP', vi: 'Lớp lót / màng chống ẩm dưới sàn LVP', trade: 'tile', unit: 'SF', labor: 0.5,
+    materials: [m('lvp_underlay', 1.05)] },
   { id: 'floor_transition', name: 'Floor transition strip', vi: 'Nẹp chuyển sàn', trade: 'tile', unit: 'EA', labor: 25, materials: [m('transition', 1)] },
 
   // Cabinets & counters

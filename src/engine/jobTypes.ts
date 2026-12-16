@@ -11,6 +11,9 @@ export const str = (a: Answers, k: string): string => (a[k] == null ? '' : Strin
 /** Tile on a wood subfloor (crawlspace or upper floor) needs an uncoupling membrane. */
 const woodSubfloor = (a: Answers) => !['slab', 'basement'].includes(str(a, 'foundation'));
 
+/** LVP laid on concrete (a slab, or a basement slab) needs an underlayment / vapor barrier under it. */
+const onConcrete = (a: Answers) => !woodSubfloor(a);
+
 const add = (items: ScopeItem[], assemblyId: string, qty: number) => {
   if (qty > 0) items.push({ assemblyId, qty });
 };
@@ -171,7 +174,10 @@ const kitchen: JobType = {
       add(s, 'tile_floor', num(a, 'sizeSf'));
       if (woodSubfloor(a)) add(s, 'tile_underlayment', num(a, 'sizeSf'));
     }
-    if (floor === 'lvp') add(s, 'lvp_floor', num(a, 'sizeSf'));
+    if (floor === 'lvp') {
+      add(s, 'lvp_floor', num(a, 'sizeSf'));
+      if (onConcrete(a)) add(s, 'lvp_underlayment', num(a, 'sizeSf'));
+    }
     if (floor !== 'none') add(s, 'floor_transition', 2);
     if (newFloor) add(s, 'baseboard', num(a, 'baseboardLf'));
     add(s, 'plumb_kitchen_sink', 1);
@@ -299,6 +305,7 @@ const basement: JobType = {
     // Finishes
     add(s, 'tile_floor', num(a, 'tileSf'));
     add(s, 'lvp_floor', num(a, 'lvpSf'));
+    add(s, 'lvp_underlayment', num(a, 'lvpSf')); // a basement floor is a slab, whatever the Property answer says
     const cab = num(a, 'cabinetLf');
     add(s, 'cabinet_install', cab);
     if (str(a, 'cabinetsBy') !== 'owner') add(s, 'cabinet_supply', cab);
@@ -334,13 +341,14 @@ const flooring: JobType = {
     const isTile = str(a, 'floorType') === 'tile';
     add(s, isTile ? 'tile_floor' : 'lvp_floor', sf);
     if (isTile && woodSubfloor(a)) add(s, 'tile_underlayment', sf);
+    if (!isTile && onConcrete(a)) add(s, 'lvp_underlayment', sf);
     add(s, 'floor_transition', num(a, 'transitions'));
     add(s, 'baseboard', num(a, 'baseboardLf'));
     add(s, 'cleanup_final', 1);
     return s;
   },
-  exclusions: [...COMMON_EXCLUSIONS, 'Subfloor repair or replacement', 'Moving furniture and appliances'],
-  exclusionsVi: [...COMMON_EXCLUSIONS_VI, 'Sửa hoặc thay sàn nền', 'Di chuyển đồ đạc và thiết bị'],
+  exclusions: [...COMMON_EXCLUSIONS, 'Subfloor repair or replacement', 'Floor leveling beyond minor patching', 'Painting new baseboard (supplied primed)', 'Moving furniture and appliances'],
+  exclusionsVi: [...COMMON_EXCLUSIONS_VI, 'Sửa hoặc thay sàn nền', 'Cân bằng sàn ngoài việc vá nhỏ', 'Sơn len chân tường mới (đã sơn lót sẵn)', 'Di chuyển đồ đạc và thiết bị'],
 };
 
 // ---- Interior painting ----

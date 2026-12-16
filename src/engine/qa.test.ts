@@ -1,7 +1,7 @@
 // Regression tests for issues found in the independent QA review (Oct 28, 2026).
 import { describe, expect, it } from 'vitest';
 import { demoAI, guessJobType } from './ai';
-import { ASSEMBLY_BY_ID } from './catalog';
+import { ASSEMBLY_BY_ID, MATERIAL_BY_ID } from './catalog';
 import { applyMarkup, buildEstimate, type EstimateInput } from './estimator';
 import { defaultAnswers, JOB_TYPES } from './jobTypes';
 import { quoteHtml, quoteSections, quoteWritePrompt, scheduleAmounts } from './quote';
@@ -253,6 +253,65 @@ describe('kitchen: what a GC would catch (Product review, Dec 14, 2026)', () => 
       'elec_range_50a:1', 'elec_run_63:40', 'vent_range_hood:1', 'elec_light:6', 'elec_gfci:5', 'elec_20a_circuit:3', 'elec_switch:2',
       'drywall_patch:2', 'paint_room:150', 'cleanup_final:1',
     ]);
+  });
+});
+
+describe('LVP on a concrete slab gets a vapor barrier (backlog 5)', () => {
+  const build = (jobTypeId: 'flooring' | 'kitchen' | 'basement', over: Record<string, string | number | boolean> = {}, rest: Partial<EstimateInput> = {}) =>
+    buildEstimate(input({ jobTypeId, answers: { ...defaultAnswers(jobTypeId), ...over }, ...rest }));
+  const qty = (r: ReturnType<typeof buildEstimate>, id: string) => r.lines.filter((l) => l.assemblyId === id).map((l) => l.qty);
+
+  it('is a price-book task of its own, priced from the tile membrane', () => {
+    const task = ASSEMBLY_BY_ID.lvp_underlayment;
+    expect(task).toMatchObject({ name: 'Underlayment / vapor barrier under LVP', vi: 'Lớp lót / màng chống ẩm dưới sàn LVP', unit: 'SF', trade: 'tile' });
+    expect(task.labor).toBeCloseTo(ASSEMBLY_BY_ID.tile_underlayment.labor / 4, 2);
+    expect(task.materials).toHaveLength(1);
+    expect(task.materials[0].perUnit).toBeCloseTo(1.05, 5); // 5% waste
+    const barrier = MATERIAL_BY_ID[task.materials[0].materialId];
+    expect(barrier.unit).toBe('SF');
+    expect(barrier.price).toBeCloseTo(MATERIAL_BY_ID.uncoupling.price / 6, 2);
+  });
+  it('flooring job: one line, same SF as the plank, on a slab or a basement slab only', () => {
+    for (const foundation of ['slab', 'basement']) {
+      const r = build('flooring', { floorType: 'lvp', foundation, sizeSf: 900 });
+      expect(qty(r, 'lvp_floor')).toEqual([900]);
+      expect(qty(r, 'lvp_underlayment')).toEqual([900]);
+    }
+    expect(qty(build('flooring', { floorType: 'lvp', foundation: 'crawl', sizeSf: 900 }), 'lvp_underlayment')).toEqual([]);
+    for (const foundation of ['slab', 'basement', 'crawl']) {
+      expect(qty(build('flooring', { floorType: 'tile', foundation }), 'lvp_underlayment')).toEqual([]);
+    }
+  });
+  it('the line sits right after the plank', () => {
+    const ids = build('flooring', { floorType: 'lvp', foundation: 'slab' }).lines.map((l) => l.assemblyId);
+    expect(ids.indexOf('lvp_underlayment')).toBe(ids.indexOf('lvp_floor') + 1);
+  });
+  it('kitchen with LVP: the same line on a slab, none on a crawlspace, with tile or with the floor kept', () => {
+    for (const foundation of ['slab', 'basement']) {
+      expect(qty(build('kitchen', { floorType: 'lvp', foundation, sizeSf: 160 }), 'lvp_underlayment')).toEqual([160]);
+    }
+    expect(qty(build('kitchen', { floorType: 'lvp', foundation: 'crawl' }), 'lvp_underlayment')).toEqual([]);
+    expect(qty(build('kitchen', { floorType: 'tile', foundation: 'slab' }), 'lvp_underlayment')).toEqual([]);
+    expect(qty(build('kitchen', { floorType: 'none', foundation: 'slab' }), 'lvp_underlayment')).toEqual([]);
+  });
+  it('basement job: LVP in the other rooms always gets it (a basement floor is a slab)', () => {
+    expect(qty(build('basement', { lvpSf: 550 }), 'lvp_underlayment')).toEqual([550]);
+    expect(qty(build('basement', { lvpSf: 0 }), 'lvp_underlayment')).toEqual([]);
+  });
+  it("the contractor's own price for the task wins", () => {
+    const r = build('flooring', { floorType: 'lvp', foundation: 'slab', sizeSf: 100 }, { priceBook: { labor: { lvp_underlayment: 1.25 }, materials: {} } });
+    expect(r.lines.find((l) => l.assemblyId === 'lvp_underlayment')?.labor).toBe(125);
+  });
+  it('the flooring quote says what is not included: leveling and painting the new baseboard', () => {
+    const jt = JOB_TYPES.find((j) => j.id === 'flooring')!;
+    expect(jt.exclusions).toEqual(expect.arrayContaining(['Floor leveling beyond minor patching', 'Painting new baseboard (supplied primed)']));
+    expect(jt.exclusionsVi).toEqual(expect.arrayContaining(['Cân bằng sàn ngoài việc vá nhỏ', 'Sơn len chân tường mới (đã sơn lót sẵn)']));
+    expect(jt.exclusionsVi).toHaveLength(jt.exclusions.length);
+  });
+  it('the default flooring job (a crawlspace) does not move and stays in line with its built-in price per SF', () => {
+    const r = build('flooring');
+    expect(qty(r, 'lvp_underlayment')).toEqual([]);
+    expect(r.comparison.flag).toBe('ok');
   });
 });
 
