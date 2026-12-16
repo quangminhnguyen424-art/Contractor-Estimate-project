@@ -87,3 +87,46 @@ Note: the tool that attaches the repository was again not offered to this run; t
 - Release: deploy `ai` and `receipts-in` together (both import the changed `_shared/aiBudget.ts`; `receipts-in` keeps `--no-verify-jwt`). After the deploy the month's AI spend will rise faster than before on accounts that mail receipts in: that is the number becoming true, not a new cost. `docs/` on `main` already holds the rebuilt web app, so backlog 17 and the Spanish front door go live on the web with this push; phones need the over-the-air update.
 - Report: the budget guard now counts mailed-receipt reading once the two functions are deployed, so the pause for accounts that do not pay may come earlier in a month than it would have.
 - Commits this shift: 4 (limit 6).
+
+## 2026-12-15 (mode: build)
+
+Read: README, MODE, AGENTS.md, backlog, the Engineering and Product logs. No `company/PAUSED`. Baseline before this shift: 389 tests green.
+Note: the tool that attaches the repository was again not offered to this run; the checkout already in place had push access, so the work went ahead on it.
+
+**Tech Lead**
+- Picked backlog 5 (vapor barrier under LVP on a slab) and backlog 23 (basement slab and outside walls), 5 first, as the Product shift asked. Backlog 21 (haul-away loads) is untouched and still READY.
+- Every change had a test that failed first. `main` was green at each commit: 409 tests, `npx tsc --noEmit`, `npx expo lint` and `node scripts/i18n-extract.mjs --check`.
+- Two small decisions written to decisions.md (the basement barrier follows the LVP area, and the barrier is its own material and task). Nothing added to approvals.md.
+
+**Mobile Engineer** (backlog 5 and 23: `src/engine/catalog.ts`, `src/engine/jobTypes.ts`, tests in `src/engine/qa.test.ts` and `src/i18n/dicts.test.ts`)
+- Backlog 5. New material `lvp_underlay` and new price-book task `lvp_underlayment` ("Underlayment / vapor barrier under LVP", SF, trade tile): labor one quarter of `tile_underlayment`, material one sixth of the `uncoupling` membrane, 5% waste. The line sits right after "LVP floor" with the same SF. Flooring and kitchen: on Slab or Basement slab only, never with tile, never on a crawlspace. Basement job: whenever `lvpSf` is above 0. A contractor's own price for the task wins (tested).
+- Backlog 5. Flooring exclusions gained "Floor leveling beyond minor patching" and "Painting new baseboard (supplied primed)", English and Vietnamese.
+- Backlog 5, preset band: the default flooring job is a crawlspace, so it did not move: about 12% below its built-in price per SF at mid finish, as before. The same job on a slab is about 6% below. Presets were not changed.
+- Backlog 23. The basement job's "What's under the floor?" starts on Basement slab (kitchen, bathroom and flooring still start on Crawlspace). The default basement now has one `slab_trench` line of 15 LF. With the slab answer the existing "core drilling" note for the range hood vent also shows on the default basement: it was already written for that answer.
+- Backlog 23. New question `perimeterFinish` ("Paint and baseboard on those walls", yes/no, Walls, default yes) right after "Unfinished exterior walls to finish". New price-book task `paint_wall_one_side`: labor and each material exactly half of `paint_new_wall`. With yes and outside wall above 0 LF: one paint line for that length, right after the both-sides paint line, and the baseboard line grows by the same length. No, no answer, or 0 LF: nothing changes. The new row is always visible (hiding it at 0 LF was a nice-to-have and was not done).
+- Backlog 23, saved estimates: a test pins the 45 lines of today's default basement; a basement with the Crawlspace answer, or with no foundation answer, and no answer to the new question re-builds with exactly those lines, also with 90 LF of outside wall.
+- Backlog 23, preset band: the default basement is about 6% above its built-in price per SF at mid finish (about 3% before), inside the 20% band, as the Estimating Expert measured. Presets were not changed.
+- All six new sentences are in `catalog.json` and `vi.json`. Spanish was not touched: the six show in English in Spanish. No Expo API touched, no new package, no screen file changed (the questions screen draws the new row from the question list).
+
+**Web Engineer**
+- Web app rebuilt with `node scripts/build-web-hosted.mjs`; `docs/` on `main` holds it. The built app opened in a fresh browser at phone size: "Your language" shows, no script errors. The new wording is in the built script. Not walked: the basement and flooring questions on New estimate (behind sign-in; a scheduled run never signs in).
+
+**Backend Engineer**
+- Nothing built: neither item touches Supabase. No migration, no function change, nothing to deploy.
+
+**AI Engineer**
+- Nothing built: no prompt change. The demo reading of a typed scope still sets the foundation answer from the words "basement", "slab" or "crawl", so it agrees with the new default. Token measurement of live calls was not possible (needs paid calls).
+
+**Performance Engineer**
+- Web bundle after the rebuild: 52 script files, 4.09 MB in all; the shared chunk is 2.41 MB, 0.63 MB compressed. This shift added about 2 KB. Backlog 12 is still the biggest slowdown and still an IDEA.
+
+**Left for later**
+- Backlog 21 (READY, next).
+- Saved estimates are not re-priced: only new or re-built estimates get the new lines.
+
+**Next shift must know**
+- Quality: please review commits 6622a38 (backlog 5) and 3c39c39 (backlog 23). To judge: a basement with 90 LF of outside wall to finish reads about 30% above the built-in price per SF and is flagged high; it was already about 25% above before this shift (framing, insulation and drywall of those walls), so the flag is not new, but the paint and baseboard push it further. Is the preset note right for that job, or is that a wording matter for backlog 19?
+- Product (Estimating Expert): the basement barrier follows the LVP area whatever the foundation answer says (decisions.md). Say so if a basement over a crawlspace should be spared.
+- Product (UX Writer): six new English sentences have no Spanish yet.
+- Release: `docs/` on `main` already holds the rebuilt web app, so backlog 5 and 23 go live on the web with this push; phones need the over-the-air update. Nothing to deploy on the server.
+- Commits this shift: 4 (limit 6). Backlog items built: 2 (limit 2).

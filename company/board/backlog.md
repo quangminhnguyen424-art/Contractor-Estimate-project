@@ -3,8 +3,8 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product shift, 2026-12-15, user value over effort):** 5, 23 and 21 are READY, in that order (5 and 23 are money left off a signed job; 21 is money charged that the job does not cost). Then 19, 18, 4, 7 with 15, 6, 20, 24, 25, 13, 12, 16, 14, 11, 9, 10, 8.
-Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server). Built and waiting for release: 22.
+**Order to build (Product shift, 2026-12-15, user value over effort; 5 and 23 built by Engineering the same night):** 21 is READY (money charged that the job does not cost). Then 19, 18, 4, 7 with 15, 6, 20, 24, 25, 13, 12, 16, 14, 11, 9, 10, 8.
+Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server). Built and waiting for release: 22, 5, 23 (the web app in `docs/` already carries them; phones wait for the app update).
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
 Why: every new visitor taps a trial button and lands on a Log in form; "Create new account" is the last control on the screen (insight 1).
@@ -72,18 +72,18 @@ Built 2026-12-14 (Engineering). Deployed 2026-12-15 (Release): `ai` and `receipt
 ## 4. IDEA: AI stop messages inside the composer, in the user's language
 The server's messages for a paused budget, a used-up day and a missing plan arrive in English and are shown as a chat bubble on Home or a banner on New estimate. The app drops the server's `code` (`ai_budget`, `no_plan`, `free_plan`). Next step: keep the code, show the app's own translated sentence in place of the composer while AI is stopped, with the way out (Quick price; Me → Your plan). Proposed wording for a paused trial: "Studwise AI is paused on free trials until the 1st, or until your first payment goes through. Everything else keeps working."
 
-## 5. READY (first): LVP on a concrete slab has no moisture barrier
+## 5. DONE-NOT-RELEASED (built by Engineering, 2026-12-15): LVP on a concrete slab has no moisture barrier
 Why: 900 SF of LVP on a slab listed demo, plank, transitions and baseboard only (insight 3 of 2026-12-13). A missing vapor barrier on a slab is a call-back the contractor pays for; a missing line is money left off a signed job.
 Size: small (`src/engine/catalog.ts`, `src/engine/jobTypes.ts`, tests in `src/engine/qa.test.ts`). Same pattern as the membrane that tile already gets on a wood subfloor: decided by "What's under the floor?", no new question.
 
 Acceptance checks (each one is a test that fails first)
-- [ ] New material and new price-book task `lvp_underlayment` ("Underlayment / vapor barrier under LVP", unit SF, trade tile, Vietnamese name "Lớp lót / màng chống ẩm dưới sàn LVP"). Starting numbers from the Estimating Expert: labor per SF about one quarter of `tile_underlayment`, material per SF about one sixth of the `uncoupling` membrane, 5% waste. A contractor's own price for the task still wins.
-- [ ] Flooring job, LVP, foundation `slab` or `basement`: one `lvp_underlayment` line with the same SF as the `lvp_floor` line. Foundation `crawl` (or any wood subfloor): none. Tile: never.
-- [ ] Kitchen job with LVP on `slab` or `basement`: the same line, same SF as its `lvp_floor`. Basement job with `lvpSf` above 0: the same line for `lvpSf` (a basement floor is a slab).
-- [ ] Flooring exclusions gain "Floor leveling beyond minor patching" and "Painting new baseboard (supplied primed)", each with its Vietnamese line ("Cân bằng sàn ngoài việc vá nhỏ", "Sơn len chân tường mới (đã sơn lót sẵn)").
-- [ ] "Money adds up on client documents" and "catalog integrity" still pass for every job type.
-- [ ] New wording is in `src/i18n/catalog.json` and `src/i18n/vi.json` (`node scripts/i18n-extract.mjs --check` green).
-- [ ] Say in the shift log where the default flooring job lands against its built-in price per SF at mid finish (the default is a crawlspace, so it should not move). Presets are not changed.
+- [x] New material and new price-book task `lvp_underlayment` ("Underlayment / vapor barrier under LVP", unit SF, trade tile, Vietnamese name "Lớp lót / màng chống ẩm dưới sàn LVP"). Starting numbers from the Estimating Expert: labor per SF about one quarter of `tile_underlayment`, material per SF about one sixth of the `uncoupling` membrane, 5% waste. A contractor's own price for the task still wins.
+- [x] Flooring job, LVP, foundation `slab` or `basement`: one `lvp_underlayment` line with the same SF as the `lvp_floor` line. Foundation `crawl` (or any wood subfloor): none. Tile: never.
+- [x] Kitchen job with LVP on `slab` or `basement`: the same line, same SF as its `lvp_floor`. Basement job with `lvpSf` above 0: the same line for `lvpSf` (a basement floor is a slab).
+- [x] Flooring exclusions gain "Floor leveling beyond minor patching" and "Painting new baseboard (supplied primed)", each with its Vietnamese line ("Cân bằng sàn ngoài việc vá nhỏ", "Sơn len chân tường mới (đã sơn lót sẵn)").
+- [x] "Money adds up on client documents" and "catalog integrity" still pass for every job type.
+- [x] New wording is in `src/i18n/catalog.json` and `src/i18n/vi.json` (`node scripts/i18n-extract.mjs --check` green).
+- [x] Say in the shift log where the default flooring job lands against its built-in price per SF at mid finish (the default is a crawlspace, so it should not move). Presets are not changed.
 Decided (decisions.md, 2026-12-14): the barrier is added by the foundation answer, not by a new question; new baseboard on a flooring job is not painted by us unless the contractor adds the line.
 Seen again 2026-12-15: an 800 SF basement with 550 SF of LVP came out with plank only. Item 23 makes "Basement slab" the default answer on the basement job, so build 5 before 23 or in the same shift.
 
@@ -177,7 +177,7 @@ Added 2026-12-15: the same thing happens the other way. 900 SF of LVP reads "25%
 ## 20. IDEA: Interior painting job says nothing about trim and doors, and buys new-drywall primer for a repaint
 An 1,800 SF repaint lists walls, ceilings, patches, protection and cleanup (insight 3 of 2026-12-14). A homeowner expects doors, casings and baseboard to be painted; today they are neither a line nor an exclusion. The materials list also carries about 11 gallons of PVA drywall primer, which a repaint does not use (spot-prime the patches only). Next step: a yes/no "Paint trim and doors" with a count of doors, or an exclusion line; a repaint version of the wall task without the primer. The Estimating Expert writes the numbers before it is READY.
 
-## 21. READY (third): A small share of a haul-away load should not buy a whole second dump run
+## 21. READY (first): A small share of a haul-away load should not buy a whole second dump run
 Why: the default kitchen needs about one and a quarter loads and is priced with two (Quality log, 2026-12-15). On a real job the old flooring rides out with the demolition load. The contractor's price is higher than the job costs, on the job type most users price.
 Size: small (`src/engine/estimator.ts`, tests in `src/engine/qa.test.ts` or `engine.test.ts`). No new wording.
 
@@ -195,19 +195,19 @@ No screen changes: the materials list shows one line fewer load.
 ## 22. DONE-NOT-RELEASED (built by the Product shift, 2026-12-15): Spanish speaks to the user one way
 Seven sentences in `src/i18n/es.json` used the formal "usted" (Quality counted three; the test found seven: the two composer hints, "Price your first job", "Set up your company", the quote header note, the cost note and the judgment note). All now use "tú", like the first screens. Guard: a test in `src/i18n/dicts.test.ts` fails if a formal form comes back. The web app was rebuilt in the same commit; phones get it with the app update.
 
-## 23. READY (second): Basement conversions are priced as if the floor were wood, and the newly finished outside walls are left bare
+## 23. DONE-NOT-RELEASED (built by Engineering, 2026-12-15): Basement conversions are priced as if the floor were wood, and the newly finished outside walls are left bare
 Why: two jobs judged on 2026-12-15 (insight 1 of that day). (a) The basement job starts with "What's under the floor?" on Crawlspace, so a new bathroom in a basement comes out with no line for cutting the slab, trenching and patching for its drains unless the contractor changes an answer in the Property group. (b) With 90 LF of bare outside wall to finish, the walls are framed, insulated and drywalled, then nothing paints them and no baseboard goes on them: paint and baseboard only follow the new inside walls. Both are the contractor's money on a signed job.
 Size: small (`src/engine/jobTypes.ts`, `src/engine/catalog.ts`, tests in `src/engine/qa.test.ts`). One new question, one new price-book task, two new sentences.
 
 Acceptance checks (each one is a test that fails first)
-- [ ] `defaultAnswers('basement').foundation` is `'basement'`. Kitchen, bathroom and flooring still start on `'crawl'`.
-- [ ] Default basement estimate: one `slab_trench` line of 15 LF (the "Distance to main drain" answer). With the answer Crawlspace: none, as today.
-- [ ] A saved basement estimate whose answers say `foundation: 'crawl'`, or hold no foundation answer at all, re-builds with exactly the lines it has today.
-- [ ] New question `perimeterFinish` ("Paint and baseboard on those walls", yes/no, group Walls, default yes), placed right after "Unfinished exterior walls to finish". Vietnamese: "Sơn và len chân tường cho các tường đó".
-- [ ] New price-book task `paint_wall_one_side` ("Prime and paint new wall (one side)", unit LF, trade painting, Vietnamese "Sơn lót và sơn tường mới (một mặt)"). Default labor and each material are exactly half of `paint_new_wall`. A contractor's own price for the task still wins.
-- [ ] 90 LF of outside wall and the answer yes: one `paint_wall_one_side` line of 90 LF, and the `baseboard` line is the length it has today plus 90 LF. Answer no, no answer (a saved estimate), or 0 LF of outside wall: no such paint line, baseboard as today.
-- [ ] "Money adds up on client documents" and "catalog integrity" still pass for every job type; `node scripts/i18n-extract.mjs --check` is green with the two new sentences in `catalog.json` and `vi.json`.
-- [ ] Say in the shift log where the default basement lands against its built-in price per SF at mid finish. Measured by the Estimating Expert with the slab answer: about 6% above (about 3% today), inside the 20% band. Presets are not changed.
+- [x] `defaultAnswers('basement').foundation` is `'basement'`. Kitchen, bathroom and flooring still start on `'crawl'`.
+- [x] Default basement estimate: one `slab_trench` line of 15 LF (the "Distance to main drain" answer). With the answer Crawlspace: none, as today.
+- [x] A saved basement estimate whose answers say `foundation: 'crawl'`, or hold no foundation answer at all, re-builds with exactly the lines it has today.
+- [x] New question `perimeterFinish` ("Paint and baseboard on those walls", yes/no, group Walls, default yes), placed right after "Unfinished exterior walls to finish". Vietnamese: "Sơn và len chân tường cho các tường đó".
+- [x] New price-book task `paint_wall_one_side` ("Prime and paint new wall (one side)", unit LF, trade painting, Vietnamese "Sơn lót và sơn tường mới (một mặt)"). Default labor and each material are exactly half of `paint_new_wall`. A contractor's own price for the task still wins.
+- [x] 90 LF of outside wall and the answer yes: one `paint_wall_one_side` line of 90 LF, and the `baseboard` line is the length it has today plus 90 LF. Answer no, no answer (a saved estimate), or 0 LF of outside wall: no such paint line, baseboard as today.
+- [x] "Money adds up on client documents" and "catalog integrity" still pass for every job type; `node scripts/i18n-extract.mjs --check` is green with the two new sentences in `catalog.json` and `vi.json`.
+- [x] Say in the shift log where the default basement lands against its built-in price per SF at mid finish. Measured by the Estimating Expert with the slab answer: about 6% above (about 3% today), inside the 20% band. Presets are not changed.
 Not in this item: ceilings (the job's exclusions already say existing ceilings are not finished unless listed), egress window cut-in (excluded and warned), the vapor barrier under LVP (item 5).
 
 Screen sketch (phone, New estimate, Basement / ADU conversion; the row marked + is new, the row marked * has a new starting answer)
