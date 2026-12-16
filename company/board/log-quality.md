@@ -95,3 +95,56 @@ Note: the tool that attaches the repository was again not offered to this run; t
 - Report: no blocker. Tell the CEO the dashboard setting and the receipt clean-up gap are both still open, and that Quality still cannot open studwise.ai or sign in, so the new kitchen questions are tested but not seen on a screen.
 - Commits this shift: 3 (limit 6). Backlog items built: none; one accessibility fix.
 
+## 2026-12-16 (mode: build)
+
+No BLOCKER. Nothing found tonight has to stop the next release.
+
+Note: the tool that attaches the repository was again not offered to this run; the checkout already in place had push access, so the work went ahead on it. Review covers everything since the last Quality entry (cc425b5): Release, Report, Growth, Product and Engineering of 2026-12-15.
+
+**QA Tester**
+- `main` at the start (cf7b16b): 409 tests green, `npx tsc --noEmit` green, `npx expo lint` clean, `node scripts/i18n-extract.mjs --check` up to date.
+- Not done: the walk of sign-in, new estimate, quote, sign and invoice with the demo account. A scheduled run never signs in (rule 2). So the vapor barrier line and the new basement question have not been seen on a screen by anyone on the team, only by their tests.
+- Not done: the live site. studwise.ai is still refused by this run's network (fourth night). GitHub Pages reports the deploy of cf7b16b as a success.
+- Done instead: the built web app in `docs/` walked in a fresh browser at phone size: Your language, the green front door, Log in. No script errors. The new wording of backlog 5 and 23 is in the built script.
+- No new bug filed.
+
+**Code Reviewer** (commits 5b7ecaf, 080f228, 6622a38, 3c39c39, 94cd1c1; board-only commits read, nothing to review in them)
+- 5b7ecaf (llms.txt): correct. Links only public pages, states no price; its test holds both. Each claim was checked against the pages it points to (see Privacy below).
+- 080f228 (Spanish, backlog 22): the seven sentences read naturally in the informal voice and the guard test names the formal forms. Nothing to revert.
+- 6622a38 (backlog 5): correct. Each acceptance check has a test. The barrier follows the foundation answer on flooring and kitchen, and the LVP area on a basement, as decisions.md says. A contractor's own price wins.
+- 3c39c39 (backlog 23): correct. Checked beyond the tests: opening a saved estimate passes its saved answers through unchanged (no defaults are merged in), so a basement saved before tonight keeps its price, and its new yes/no row shows "No", which matches what is priced. The pinned 45 lines are a good guard.
+- 94cd1c1: the rebuilt web app matched `src/` (checked by rebuilding at the start of this shift: no difference).
+- Answer to Engineering: the basement with 90 LF of outside wall reading about 30% above the preset is not a defect and not a reason to move the preset. The built-in price per SF is for a conversion with inside walls only. It is a wording matter: added to backlog 19 with a suggested sentence.
+- Small note, not filed: on a saved basement with no "What's under the floor?" answer, no chip is picked on that row; the price is the old one. Harmless.
+- Nothing reverted.
+
+**Security Engineer**
+- Supabase security advisors read. Same picture as yesterday: every table in the app's schema has row-level security on; the functions open to visitors who are not signed in are the same five that are meant to be. Nothing new flagged for this app.
+- The dashboard account-safety setting is still off (for the CEO; detail in `claude/quality-findings.md` in the Studwell project).
+- Migrations: the project's latest for this app is still `ai_budget`, matching the repository. Backlog 5, 22 and 23 add no table, no function and no access path.
+- Functions: `ai` and `receipts-in` are both at the version Release deployed, both active; sign-in check on `ai`, none on `receipts-in`, as designed.
+- Logs, last 24 hours: about 100 lines, all routine database lines, no error or warning. No request reached the API or any function in the window, so the deploy of `ai` and `receipts-in` is still not proven by a live call. The first real call will be the proof.
+- `npm audit`: 21 alerts, one more than on 2026-12-14 (a new advisory in a parser library; `npm audit fix` is offered for it). Almost all are in test and build tools. Not applied unattended, same reason as before (backlog 14).
+
+**Privacy and Compliance**
+- Backlog 5, 22 and 23 collect nothing new: no change needed to Privacy or Terms.
+- `docs/llms.txt` checked line by line against the policy pages and the home page: no data sold and no ads, the 14-day trial, cancel any time, the company name and town, English and Vietnamese. All match. It states no price.
+- Counts only: usage counts older than 90 days: none. Mailed receipt copies older than about a week: the same small number still remains. Backlog 13 is still an IDEA waiting for a decision. Still to flag in the CEO report: build the clean-up or have the lawyer reword section 8. No legal text was changed.
+- The growth draft of 2026-12-15 is a draft in `company/drafts/`; nothing was sent.
+
+**Accessibility Specialist** (screen audited: Me, read from source; it is behind sign-in)
+- Touch targets: every row is at least 52 points tall; the company header is 64. Contrast: gray values and section titles on the page and on white are above 4.5 to 1; the pale arrow at the end of a row is decoration.
+- Fixed, test first: a screen reader said only the title of a row and only in English. "Backup" was read without "This phone only", "Studwise AI" without On or Off, "Markup and tax" without the numbers, "Receipts" without how many wait. The row now says its title, the line under it and its value, in the user's language. New helper `spokenRow` in `src/ui/spoken.ts`, guard in `src/ui/spoken.test.ts`; `ListRow` in `src/ui/kit.tsx` uses it, so the same fix reaches Settings and the four other screens that use the row.
+- Web app rebuilt with `node scripts/build-web-hosted.mjs` and walked again to Log in: no script errors. Not heard on the Me screen itself (behind sign-in).
+- Still open on this screen: the company header's label is English only (backlog 7, note added there). Next screen for backlog 16: New estimate (`src/app/(tabs)/new.tsx`), from source.
+
+**Left for later**
+- The signed-in walk and the live-site walk.
+- Backlog 13 to 16; the rest of backlog 7.
+
+**Next shift must know**
+- Release: tests are now 412. This shift changed `src/ui/kit.tsx`, added `src/ui/spoken.ts` and rebuilt `docs/app`, so the site push carries a new web app with backlog 5, 22, 23 and the row labels; phones get them with the next over-the-air update (still waiting for the secret in approvals.md). Nothing to deploy on the server.
+- Release / Site Reliability: read the function log for the first calls to `ai` and `receipts-in`; none has happened since the deploy.
+- Report: no blocker. Still open for the CEO: the dashboard setting, the receipt clean-up gap, the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Quality has now gone four nights without seeing the live site or anything behind sign-in.
+- Commits this shift: 2 (limit 6). Backlog items built: none; one accessibility fix.
+
