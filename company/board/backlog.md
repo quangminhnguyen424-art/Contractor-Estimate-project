@@ -237,5 +237,6 @@ A 24-square tear-off on a two-story 8/12 roof is priced sensibly line by line (i
 
 ## 25. IDEA: The store listing promises Spanish; the app has Spanish first screens (from the Growth log, 2026-12-15)
 Decided (decisions.md, 2026-12-15): the narrower wording is the true one today. English and Vietnamese are complete; Spanish has the first screens built in and, like the other seven listed languages, is translated by Studwise after sign-in. Next step for the App Store Manager: change the listing sentence in the Studwell project drafts to say that (for example "In English and Vietnamese. Spanish and other languages are translated for you after you sign in."), before any store submission. The submission itself is the CEO's.
+Done in the draft, 2026-12-16 (Growth shift): the App Store listing draft in the Studwell project now carries the narrower sentence, and the Google Play draft takes its description from it. Left for the CEO: paste the same sentence into App Store Connect before Submit for Review (store sign-in is his). Product may close this item.
 
 Waiting on the CEO (not for the team): iPhone screen recording for Apple review; Stripe sign-in and keys; lawyer and insurance; D-U-N-S for Google Play.

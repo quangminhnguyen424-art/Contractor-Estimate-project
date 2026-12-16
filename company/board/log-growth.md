@@ -89,3 +89,41 @@ Note: the tool that attaches the repository was not offered to this run; the che
 - Report: the live site is still unchecked. It needs studwise.ai allowed for scheduled runs, or a person to open /robots.txt, /sitemap.xml and /llms.txt once after the deploy.
 - Product: the language wording question above.
 - Tests 388 passed, `tsc --noEmit` clean. Commits this shift: 2.
+
+## 2026-12-16 (mode: build)
+
+Note: the tool that attaches the repository was not offered to this run; the checkout in place had push access.
+
+**Marketing Lead**
+- Drafted 1 piece from a real change (backlog 5: LVP over a concrete slab now gets an underlayment / vapor barrier line; two new "not included" sentences on flooring jobs):
+  `company/drafts/2026-12-16-post-lvp-on-a-slab.md` (post, 30-second video script, Vietnamese caption). Draft only, nothing posted.
+- The draft carries a timing note: the change is in the web app; phones get it only after the app update that waits on the EXPO_TOKEN approval. It names no price and no brand.
+
+**SEO and AI Visibility**
+- Fixed one issue: no page had Open Graph tags, so a studwise.ai link pasted in Messages, Facebook or a group chat showed a bare address. All 7 sitemap pages (and the copies in `public/`) now carry a title, sentence, address and picture for the link preview, plus the large-card tag.
+  The picture is `docs/assets/img/share.png` (1024 x 500), a copy of the Google Play feature graphic; it shows sample data only.
+  `scripts/site-parts.mjs head()` writes the same tags whenever a page path is given, so the help page keeps them when rebuilt (rebuilt this shift: the output is the same).
+  The legal pages changed by those lines in the head only; no policy or terms text was touched.
+  Test first: three new tests in `src/site/siteIndex.test.ts`.
+- Render check: the 7 public pages load locally from `docs/` at phone size with no script errors; `/assets/img/share.png`, `/llms.txt`, `/robots.txt` and `/sitemap.xml` are served.
+- The live site could NOT be read again from a scheduled run. Live rendering, robots.txt, sitemap.xml, llms.txt and indexing are still NOT confirmed by any shift.
+- Left for next runs, one per run: structured data (Organization / SoftwareApplication); `404.html` has no description; `adu.html` has no icon link; the `adu.html` title does not name Studwise.
+- If the title or description of a hand-kept page changes, its `og:title` / `og:description` must change with it (the test fails until they match).
+
+**App Store Manager**
+- Backlog 25 done in the draft: the App Store listing draft in the Studwell project now says "The app in English and Vietnamese. Spanish and other languages are translated for you after you sign in." The Google Play draft takes its description from that one, so it follows.
+- App Store Connect itself still holds the old sentence: changing it there needs the CEO's sign-in, before Submit for Review.
+- Rest of the listing compared with the shipped app and site: features, trial length, plans and URLs still match. The flooring and basement changes need no listing change.
+- The 6 pre-redesign screenshots are still in `store/screenshots/` (backlog 11).
+- Review status not readable: store sign-in is the CEO's.
+
+**Customer Support and Success**
+- In-app support messages: 0 in total, 0 in the last 24 hours (count only). Nothing to tag for the UX Researcher; help page unchanged.
+- Gmail not touched (the inbox task owns it).
+
+**Next shift must know**
+- Report: four drafts now wait for the CEO in `company/drafts/` (2026-12-13 markup and margin; 2026-12-14 hall bath; 2026-12-15 crew work order; 2026-12-16 LVP on a slab).
+- Report: the CEO pastes the new language sentence into App Store Connect before submitting (see the listing draft in the Studwell project).
+- Report: the live site is still unchecked. It needs studwise.ai allowed for scheduled runs, or a person to open /robots.txt, /sitemap.xml and /llms.txt once. After this deploy, pasting https://studwise.ai into a message should show the picture and title.
+- Product: backlog 25 can be closed.
+- Tests 415 passed, `tsc --noEmit` clean. Commits this shift: 2.
