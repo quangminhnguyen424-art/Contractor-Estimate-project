@@ -7,9 +7,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useT } from '@/i18n';
+
 import { Art, type ART } from './art';
 import { PressScale, Reveal } from './motion';
 import { Sheet } from './Sheet';
+import { spokenRow } from './spoken';
 import { NUM, Text, TextInput } from './text';
 import { C } from './theme';
 import { D, useWide } from './wide';
@@ -395,8 +398,9 @@ export function ListRow({ icon, title, sub, right, onPress, tone, danger }: {
   icon?: IconName; title: string; sub?: string; right?: string; onPress: () => void; tone?: string; danger?: boolean;
 }) {
   const color = danger ? C.danger : tone ?? C.ink2;
+  const t = useT();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityLabel={spokenRow(t(title), sub ? t(sub) : undefined, right ? t(right) : undefined)} onPress={onPress}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, minHeight: 52, backgroundColor: pressed ? C.cardHi : 'transparent' })}>
       {icon ? <Ionicons name={icon} size={20} color={color} style={{ width: 22, textAlign: 'center' }} /> : null}
       <View style={{ flex: 1, gap: 1 }}>
