@@ -3,8 +3,8 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product shift, 2026-12-14, user value over effort):** 5 is READY and next (3 and 17 were built by Engineering on 2026-12-14 and wait for release). Then 19, 18, 4, 7 with 15, 6, 20, 13, 12, 16, 14, 11, 9, 10, 8.
-Shipped: 1 (web), 2 (web; phones wait for the app update).
+**Order to build (Product shift, 2026-12-15, user value over effort):** 5, 23 and 21 are READY, in that order (5 and 23 are money left off a signed job; 21 is money charged that the job does not cost). Then 19, 18, 4, 7 with 15, 6, 20, 24, 25, 13, 12, 16, 14, 11, 9, 10, 8.
+Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server). Built and waiting for release: 22.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
 Why: every new visitor taps a trial button and lands on a Log in form; "Create new account" is the last control on the screen (insight 1).
@@ -55,7 +55,7 @@ Acceptance checks (each one is a test that fails first)
 Built 2026-12-13 (Engineering). In the rebuilt web app; the phone apps get it with the next over-the-air update. The default bathroom is inside the preset band but near its top, and a 40 SF tub bath now reads just above it: see the Engineering log.
 Phones get it with the app update that waits on the EXPO_TOKEN approval (approvals.md). The note a small bath now shows is item 19.
 
-## 3. DONE-NOT-RELEASED: Count the Claude cost of mailed-in receipts in the monthly AI spend
+## 3. RELEASED (server, 2026-12-15): Count the Claude cost of mailed-in receipts in the monthly AI spend
 Why: the budget guard only counts calls made through the `ai` function, so the month's real spend is higher than the number the guard compares with the budget.
 Size: small (`supabase/functions/receipts-in/index.ts`, `supabase/functions/_shared/aiBudget.ts`). No migration: `add_ai_spend` exists.
 
@@ -67,12 +67,12 @@ Acceptance checks
 - [x] `supabase/functions/receipts-in/check.ts` covers the three cases above with a Claude stand-in that returns a `usage` block. If Deno is not available on the shift, say so in the log; the pure helper test is the minimum.
 - [x] Nothing about amounts is printed to the function log.
 Decided (see decisions.md): the budget pause does not stop mailed receipts from being read; they are only counted.
-Built 2026-12-14 (Engineering). On `main`, not deployed: the `ai` and `receipts-in` functions both changed and must be deployed together by Release (`receipts-in` with `--no-verify-jwt`, as its header says). Deno was available on the shift: `check.ts` and `check-confirm.ts` both pass.
+Built 2026-12-14 (Engineering). Deployed 2026-12-15 (Release): `ai` and `receipts-in` together. No live call had reached either function when Release ended; the first one in the function log is the proof (Release log).
 
 ## 4. IDEA: AI stop messages inside the composer, in the user's language
 The server's messages for a paused budget, a used-up day and a missing plan arrive in English and are shown as a chat bubble on Home or a banner on New estimate. The app drops the server's `code` (`ai_budget`, `no_plan`, `free_plan`). Next step: keep the code, show the app's own translated sentence in place of the composer while AI is stopped, with the way out (Quick price; Me → Your plan). Proposed wording for a paused trial: "Studwise AI is paused on free trials until the 1st, or until your first payment goes through. Everything else keeps working."
 
-## 5. READY: LVP on a concrete slab has no moisture barrier
+## 5. READY (first): LVP on a concrete slab has no moisture barrier
 Why: 900 SF of LVP on a slab listed demo, plank, transitions and baseboard only (insight 3 of 2026-12-13). A missing vapor barrier on a slab is a call-back the contractor pays for; a missing line is money left off a signed job.
 Size: small (`src/engine/catalog.ts`, `src/engine/jobTypes.ts`, tests in `src/engine/qa.test.ts`). Same pattern as the membrane that tile already gets on a wood subfloor: decided by "What's under the floor?", no new question.
 
@@ -85,9 +85,24 @@ Acceptance checks (each one is a test that fails first)
 - [ ] New wording is in `src/i18n/catalog.json` and `src/i18n/vi.json` (`node scripts/i18n-extract.mjs --check` green).
 - [ ] Say in the shift log where the default flooring job lands against its built-in price per SF at mid finish (the default is a crawlspace, so it should not move). Presets are not changed.
 Decided (decisions.md, 2026-12-14): the barrier is added by the foundation answer, not by a new question; new baseboard on a flooring job is not painted by us unless the contractor adds the line.
+Seen again 2026-12-15: an 800 SF basement with 550 SF of LVP came out with plank only. Item 23 makes "Basement slab" the default answer on the basement job, so build 5 before 23 or in the same shift.
+
+Where the line shows (phone, estimate, Tile and flooring section; the row marked + is new)
+```
++--------------------------------------+
+| Tile and flooring         (serif)    |
+| Remove existing flooring     900 SF  |
+| LVP floor                    900 SF  |
+|+ Underlayment / vapor barrier        |
+|+ under LVP                   900 SF  |
+| Floor transition strip         3 EA  |
++--------------------------------------+
+```
+A line like any other: same row, no badge, no new color. The contractor deletes it for a plank with an attached pad.
 
 ## 6. IDEA: First-run screens in the Studwise look
 "Your language" (the first screen a new visitor sees) and "Pick your plan" use a heavy sans title; "Log in" uses the serif page title. Use `SERIF_TITLE` on both, and show the small brand mark and "Studwise" above "Your language" on first run only, so the step from the green website does not look like a different product.
+Added 2026-12-15 (walk with the browser set to Vietnamese): the phone's own language comes first and is already ticked, but the title and the button stay "Your language" and "Continue" until the visitor taps the row that is already ticked. Next step: on first run, when the ticked language is built in, show the screen in it from the start (the same preview a tap gives). Test first on a pure helper that picks the first-run preview language.
 
 ## 7. IDEA: Screen-reader labels in the user's language
 With the app in Vietnamese the field labels read aloud are still English ("Password", "Type the password again"): `accessibilityLabel` is skipped by the i18n extract. For the Quality shift's Accessibility Specialist to size.
@@ -117,7 +132,7 @@ On the web app the page stays marked as English after the user picks Vietnamese 
 ## 16. IDEA: 44-point touch targets on the rest of the app (from the Quality log, 2026-12-14)
 `TAP` in `src/ui/tap.ts` is now used on Log in. Other small text links still rely on `hitSlop`, which does nothing on the web app (for example the link in `Section` in `src/ui/kit.tsx`). One screen per Quality run; extend the source check in `src/ui/tap.test.ts` as each screen is done.
 
-## 17. DONE-NOT-RELEASED: Kitchen estimates miss three things a GC would catch
+## 17. RELEASED on the web app (2026-12-15), DONE-NOT-RELEASED on phones: Kitchen estimates miss three things a GC would catch
 Why: a 160 SF kitchen with new tile, six new ceiling lights and contractor-supplied cabinets came out with no removal of the old floor, no ceiling paint and no baseboard (insight 3 of 2026-12-14). The kitchen is the largest job most users price, and each missing line is the contractor's money.
 Size: small (`src/engine/jobTypes.ts`, tests in `src/engine/qa.test.ts`). No new price-book task and no new wording: all three questions reuse labels that exist in the catalog and in Vietnamese.
 
@@ -130,7 +145,7 @@ Acceptance checks (each one is a test that fails first)
 - [x] "Money adds up on client documents" and "catalog integrity" still pass for every job type; `node scripts/i18n-extract.mjs --check` is green with no new string.
 - [x] Say in the shift log where the default kitchen lands against the built-in price per SF at mid finish. If it leaves the "In line with your preset" band, say so and leave the preset alone (presets are the contractor's numbers).
 Not in this item: garbage disposal (no price-book task exists; say if a contractor asks), a 120V outlet for a gas range.
-Built 2026-12-14 (Engineering). In the rebuilt web app on `main`; phones get it with the next over-the-air update. The default kitchen stays in the preset band and its materials list now rounds up to a second haul-away load: see the Engineering log.
+Built 2026-12-14 (Engineering). Released on the web app 2026-12-15; phones get it with the app update that waits on the EXPO_TOKEN approval (approvals.md). The default kitchen stays in the preset band; the second haul-away load is item 21.
 
 Screen sketch (phone, New estimate, Kitchen remodel, group Scope; the rows marked + are new)
 ```
@@ -157,14 +172,68 @@ Seen on the built web app at phone size (insight 1 of 2026-12-14). Two parts.
 
 ## 19. IDEA: A small job that is honestly above the preset should not read like a mistake
 A 40 SF bath now reads "21% above your preset. Check scope or quantities." The price is right: small rooms cost more per SF (Code Reviewer and Estimating Expert agree, 2026-12-14). Next step: in `compareMessage`, when the price is above the band and the job is under half the job type's default size, say "{pct}% above your preset ({rate}). Small jobs often run higher per SF." and keep the flag as it is. New sentence goes in the catalog and in Vietnamese. Test first on `compareMessage` / `comparePrice` with a 40 SF and a 60 SF bath.
+Added 2026-12-15: the same thing happens the other way. 900 SF of LVP reads "25% below your preset. Make sure nothing is missing." and nothing is missing: a large job spreads its fixed costs. When the price is below the band and the job is over one and a half times the job type's default size, say "{pct}% below your preset ({rate}). Large jobs often run lower per SF." Vietnamese for both: "Việc nhỏ thường có giá mỗi SF cao hơn." and "Việc lớn thường có giá mỗi SF thấp hơn." (the unit follows the job type, as the message does today).
 
 ## 20. IDEA: Interior painting job says nothing about trim and doors, and buys new-drywall primer for a repaint
 An 1,800 SF repaint lists walls, ceilings, patches, protection and cleanup (insight 3 of 2026-12-14). A homeowner expects doors, casings and baseboard to be painted; today they are neither a line nor an exclusion. The materials list also carries about 11 gallons of PVA drywall primer, which a repaint does not use (spot-prime the patches only). Next step: a yes/no "Paint trim and doors" with a count of doors, or an exclusion line; a repaint version of the wall task without the primer. The Estimating Expert writes the numbers before it is READY.
 
-## 21. IDEA: A small share of a haul-away load should not buy a whole second dump run (from the Quality log, 2026-12-15)
-Kitchen and bathroom demolition each carry one load; removing the old floor adds a small part of a load (about a quarter for a 150 SF kitchen, less for a hall bath), and the materials list rounds that up to a second full load. On a real job that flooring rides out with the demolition load. Steps to see it: New estimate, Kitchen, defaults, read the haul-away quantity with "Remove existing flooring" on and off. Next step for the Estimating Expert: decide the rule (for example, a remainder under a third of a load rides with the load before it), then the Mobile Engineer builds it test first. Presets stay as they are.
+## 21. READY (third): A small share of a haul-away load should not buy a whole second dump run
+Why: the default kitchen needs about one and a quarter loads and is priced with two (Quality log, 2026-12-15). On a real job the old flooring rides out with the demolition load. The contractor's price is higher than the job costs, on the job type most users price.
+Size: small (`src/engine/estimator.ts`, tests in `src/engine/qa.test.ts` or `engine.test.ts`). No new wording.
 
-## 22. IDEA: Spanish speaks to the user two ways (from the Quality log, 2026-12-15)
-The five new front-door sentences and the Log in form use the informal "tú"; three older sentences in `src/i18n/es.json` use the formal "usted" ("Solo usted ve esto…", "Diga o escriba…", "…revíselo"). Next step for the UX Writer: move the three to "tú" and add a line to `src/i18n/dicts.test.ts` so the two do not mix again.
+Rule (Estimating Expert, decisions.md 2026-12-15): at least one load whenever there is anything to haul; above one load, a remainder under one third of a load rides with the loads before it; one third or more is another load. Only the haul-away load is counted this way: boxes, sheets, bags and rolls still round up.
+
+Acceptance checks (each one is a test that fails first)
+- [ ] A pure helper (for example `haulLoads(raw: number)`) gives: 0.4 → 1, 1 → 1, 1.23 → 1, 1.3 → 1, 1.35 → 2, 2.25 → 2, 2.5 → 3.
+- [ ] Default kitchen: the materials list has 1 haul-away load (2 today). Kitchen with "Remove existing flooring" off: 1, as today.
+- [ ] Flooring job, LVP, remove existing: 500 SF → 1 load, 900 SF → 2, 1,500 SF → 2 (3 today).
+- [ ] Every other material in those estimates has the same purchase quantity as before the change.
+- [ ] "Money adds up on client documents" still passes for every job type, and the lines' materials still add up to the materials total.
+- [ ] Say in the shift log where the default kitchen now lands against its built-in price per SF (about 6% above today; it should come back to about 5%), and whether opening a saved estimate re-prices it. Presets are not changed.
+No screen changes: the materials list shows one line fewer load.
+
+## 22. DONE-NOT-RELEASED (built by the Product shift, 2026-12-15): Spanish speaks to the user one way
+Seven sentences in `src/i18n/es.json` used the formal "usted" (Quality counted three; the test found seven: the two composer hints, "Price your first job", "Set up your company", the quote header note, the cost note and the judgment note). All now use "tú", like the first screens. Guard: a test in `src/i18n/dicts.test.ts` fails if a formal form comes back. The web app was rebuilt in the same commit; phones get it with the app update.
+
+## 23. READY (second): Basement conversions are priced as if the floor were wood, and the newly finished outside walls are left bare
+Why: two jobs judged on 2026-12-15 (insight 1 of that day). (a) The basement job starts with "What's under the floor?" on Crawlspace, so a new bathroom in a basement comes out with no line for cutting the slab, trenching and patching for its drains unless the contractor changes an answer in the Property group. (b) With 90 LF of bare outside wall to finish, the walls are framed, insulated and drywalled, then nothing paints them and no baseboard goes on them: paint and baseboard only follow the new inside walls. Both are the contractor's money on a signed job.
+Size: small (`src/engine/jobTypes.ts`, `src/engine/catalog.ts`, tests in `src/engine/qa.test.ts`). One new question, one new price-book task, two new sentences.
+
+Acceptance checks (each one is a test that fails first)
+- [ ] `defaultAnswers('basement').foundation` is `'basement'`. Kitchen, bathroom and flooring still start on `'crawl'`.
+- [ ] Default basement estimate: one `slab_trench` line of 15 LF (the "Distance to main drain" answer). With the answer Crawlspace: none, as today.
+- [ ] A saved basement estimate whose answers say `foundation: 'crawl'`, or hold no foundation answer at all, re-builds with exactly the lines it has today.
+- [ ] New question `perimeterFinish` ("Paint and baseboard on those walls", yes/no, group Walls, default yes), placed right after "Unfinished exterior walls to finish". Vietnamese: "Sơn và len chân tường cho các tường đó".
+- [ ] New price-book task `paint_wall_one_side` ("Prime and paint new wall (one side)", unit LF, trade painting, Vietnamese "Sơn lót và sơn tường mới (một mặt)"). Default labor and each material are exactly half of `paint_new_wall`. A contractor's own price for the task still wins.
+- [ ] 90 LF of outside wall and the answer yes: one `paint_wall_one_side` line of 90 LF, and the `baseboard` line is the length it has today plus 90 LF. Answer no, no answer (a saved estimate), or 0 LF of outside wall: no such paint line, baseboard as today.
+- [ ] "Money adds up on client documents" and "catalog integrity" still pass for every job type; `node scripts/i18n-extract.mjs --check` is green with the two new sentences in `catalog.json` and `vi.json`.
+- [ ] Say in the shift log where the default basement lands against its built-in price per SF at mid finish. Measured by the Estimating Expert with the slab answer: about 6% above (about 3% today), inside the 20% band. Presets are not changed.
+Not in this item: ceilings (the job's exclusions already say existing ceilings are not finished unless listed), egress window cut-in (excluded and warned), the vapor barrier under LVP (item 5).
+
+Screen sketch (phone, New estimate, Basement / ADU conversion; the row marked + is new, the row marked * has a new starting answer)
+```
++--------------------------------------+
+| Walls                     (serif)    |
+| New wall length         [  45 ] LF   |
+| Walls to remove         [  10 ] LF   |
+| Unfinished exterior walls            |
+| to finish               [   0 ] LF   |
+|+ Paint and baseboard on              |
+|+ those walls                [ Yes ]  |
+| New doors (30")         [   5 ]      |
+| Bifold doors            [   1 ]      |
++--------------------------------------+
+| Property                  (serif)    |
+|* What's under the floor?             |
+|*  ( Slab | Crawlspace |[Basement slab])|
++--------------------------------------+
+```
+Same rows and controls as the questions around them: no new component, no new color. The new row may stay visible when the length above it is 0 (it adds nothing); hiding it is a nice-to-have, not a check.
+
+## 24. IDEA: The roof job protects floors and walls, and buys twice the nails (from the Estimating Expert, 2026-12-15)
+A 24-square tear-off on a two-story 8/12 roof is priced sensibly line by line (insight 2 of 2026-12-15), but two things would make a roofer doubt the rest. The first line of the client's quote reads "Floor and wall protection, dust control" and the materials list buys floor board, painter's tape and plastic sheeting: a roof job protects plants, siding, windows and the driveway with tarps and plywood. And the list buys about 860 coil nails per square; four nails a shingle is about 320, six in high wind about 480, plus starters and caps. Next step: a roof protection task ("Protect landscaping, siding and driveway", tarps) used by the roofing job in place of `site_protection`, and the nail quantity per square cut to about half. The Estimating Expert writes the numbers before it is READY.
+
+## 25. IDEA: The store listing promises Spanish; the app has Spanish first screens (from the Growth log, 2026-12-15)
+Decided (decisions.md, 2026-12-15): the narrower wording is the true one today. English and Vietnamese are complete; Spanish has the first screens built in and, like the other seven listed languages, is translated by Studwise after sign-in. Next step for the App Store Manager: change the listing sentence in the Studwell project drafts to say that (for example "In English and Vietnamese. Spanish and other languages are translated for you after you sign in."), before any store submission. The submission itself is the CEO's.
 
 Waiting on the CEO (not for the team): iPhone screen recording for Apple review; Stripe sign-in and keys; lawyer and insurance; D-U-N-S for Google Play.

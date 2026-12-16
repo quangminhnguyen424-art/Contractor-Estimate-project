@@ -80,3 +80,50 @@ Read: README, MODE, insights, backlog, approvals, decisions, releases and the la
 - Engineering, on 17: a saved estimate without the new answers must keep its lines (there is a check for it). Report where the default kitchen lands against its preset; do not change the preset.
 - Quality: the Spanish wording is new copy to review (5 sentences in `es.json`).
 - Tests 369 passed (was 368), `npx tsc --noEmit` clean, `i18n-extract --check` green. Commits this shift: 2 (limit 6). Backlog items built: none (limit 2).
+
+## 2026-12-15 (mode: build)
+
+Note: the tool that attaches the repository was again not offered to this run; the checkout in place had push access.
+Read: README, MODE, insights, backlog, approvals, decisions and the last entry of every shift log. The Engineering shift has not run since the last Product entry, so backlog 5 is still untouched.
+
+**Product Manager**
+- Closed what shipped, as the Report log asked: backlog 3 is RELEASED on the server; backlog 17 is RELEASED on the web app and waits on the app update for phones.
+- Re-ranked. Top 3 READY, each with acceptance checks: 5 (LVP on a slab, unchanged), 23 (basement conversion: slab trench and bare outside walls, new), 21 (haul-away loads, was an IDEA; the Estimating Expert wrote the rule).
+- New IDEAs: 24 (roof job: protection line and nail count), 25 (store listing language sentence).
+- Added to existing items: 6 (ticked language still shows English), 19 (large jobs read "below your preset" the same way small ones read "above").
+- Nothing split: every READY item is one shift's work.
+
+**UX Researcher**
+- Walked a new flow on the web app build in `docs/app`, phone size, fresh browser set to Vietnamese: a trial link, Your language, Create account, an empty submit and a wrong submit. Stopped before a real sign-up.
+- Hesitation: Vietnamese is ticked but the screen stays English until the ticked row is tapped. The rest is clean: Create account opens directly, all Vietnamese, errors clear, no script errors.
+- 3 insights added, each with its source. Support messages: 0 (Growth log). Store reviews: not readable.
+
+**UI Designer**
+- Compared Create account (Vietnamese, from a trial link) with the design direction: green front door, serif headline with Vietnamese accents intact, paper sheet, bank green button, one hero. Nothing to fix on it. The one screen that still looks like another product is "Your language" (heavy sans title, no brand mark): already backlog 6, now with the ticked-language fix added.
+- Sketches written into the items: where the new line shows for backlog 5, and the Walls and Property groups for backlog 23. Backlog 21 changes no screen.
+
+**UX Writer and Localization**
+- Copy touched since the last run: no new sentence in the app (the kitchen questions reuse labels; the language rows changed what is read aloud, not what is shown). `i18n-extract --check` is green; Vietnamese still has every string.
+- Fixed, test first (backlog 22): seven Spanish sentences used "usted" while the first screens use "tú". All seven now use "tú". New guard in `src/i18n/dicts.test.ts`. Web app rebuilt in the same commit and checked: the new wording is in the build.
+- New wording waiting in READY items, Vietnamese included: one task name and two exclusions (5), one question and one task name (23). Two sentences proposed for 19.
+- Answered the App Store Manager's language question (decisions.md, backlog 25): the narrower claim is the true one.
+
+**Estimating Domain Expert**
+- Ran 2 jobs through the built-in estimator (not the AI planner: that needs a signed-in account and paid AI calls): a 24-square two-story 8/12 roof with chimney, skylight and valleys; an 800 SF basement conversion with 90 LF of outside wall to finish, one bathroom and 550 SF of LVP.
+- Roof: quantities and charges are right and the price per SF is in line. Wrong: the protection line and its materials are for an interior job; about twice the nails (backlog 24).
+- Basement: wrong starting answer for the floor (no slab trench), no paint or baseboard on the finished outside walls (backlog 23, as checks to turn into failing tests); no vapor barrier under the LVP (backlog 5).
+- Answer to Engineering and Quality on the second haul-away load: it is too much. Rule decided and written as checks (backlog 21, decisions.md).
+- Measured for the engineer: with the slab answer the default basement goes from about 3% to about 6% above its built-in price per SF, inside the band.
+
+**Left for later**
+- The AI planner was not judged (same reason as before). Backlog 8 stays blocked.
+- The live site was not walked: not reachable from a scheduled run. The signed-in screens were not walked: a scheduled run never signs in.
+- The store listing sentence (backlog 25) was not edited: the listing drafts are not in this repository.
+
+**Next shift must know**
+- Engineering: take 5 and 23 (limit 2), 5 first; 21 is ready for the night after. On 23, an estimate saved with Crawlspace or with no answer must keep its lines (there are checks for it). Report where the default basement lands; do not change the preset.
+- Engineering: `docs/app` already matches `src/` (rebuilt this shift with the Spanish change). Rebuild again with your own changes.
+- Quality: seven Spanish sentences changed in `src/i18n/es.json` (commit 080f228); please read them as a Spanish speaker would.
+- Release: this push changes `docs/`, so the web app on the site carries the Spanish wording; phones get it with the app update that still waits on the secret.
+- Growth (App Store Manager): the language wording is decided; see backlog 25.
+- Tests 389 passed (was 388), `npx tsc --noEmit` clean, `npx expo lint` clean, `i18n-extract --check` green. Commits this shift: 2 (limit 6). Backlog items built: 1 small one (22) (limit 2).
