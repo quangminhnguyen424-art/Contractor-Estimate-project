@@ -40,6 +40,12 @@ describe('the built-in languages', () => {
     expect(door.filter((s) => es[s] === undefined)).toEqual([]);
   });
 
+  it('Español speaks to the user one way: the informal "tú", never "usted"', () => {
+    const formal = /(^|[^\p{L}])(usted|ustedes|diga|dígalo|escriba|escríbalo|cotice|configure|revíselo|quiera|sus? (precios|cotizaciones|empresa|primer))(?!\p{L})/iu;
+    const mixed = Object.entries(esJson as Dict).filter(([, t]) => formal.test(t)).map(([src]) => src);
+    expect(mixed).toEqual([]);
+  });
+
   it('the catalog holds words for people, not code', () => {
     const junk = all.filter((s) => /<[a-z/!]|^\/|^data:|\.csv$|stroke=|^sms:/i.test(s));
     expect(junk).toEqual([]);
