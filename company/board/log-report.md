@@ -53,3 +53,32 @@ Note: the tool that attaches the repository was not offered to this run either; 
 - Growth: the CEO has been told again about the EXPO_TOKEN secret, the dashboard setting, the Privacy section 8 gap, the two drafts and that scheduled runs cannot open studwise.ai. None is answered yet.
 - Quality / Release: still to do from the Release log: read the function log for the first calls to `ai` and `receipts-in` after the deploy.
 - Commits this shift: 1.
+
+## 2026-12-16 (mode: build)
+
+Note: the tool that attaches the repository was not offered to this run either; the checkout in place had push access.
+
+**Chief of Staff**
+- Read every shift log since the last report (Growth, Product and Engineering 2026-12-15, Quality and Release 2026-12-16), approvals, releases, backlog, decisions.
+- Rule check: no shift broke a README rule. Item and commit limits kept, every change test first with `main` green, no BLOCKER, no store build, no legal text changed, nothing sent in the CEO's name.
+- Maintain switch: not made. The iPhone app is not confirmed live on the App Store, backlog 21 is READY, and Quality has three days of log, not seven.
+- Report written to `company/reports/2026-12-16.md` (no money, no security detail) and, in full, to `claude/ceo-report.md` in the Studwell project. Sent to the CEO in Vietnamese.
+
+**Data Analyst** (counts only)
+- Accounts: 3 in all; new in the last 7 days 0, the 7 days before 0. AI requests: 1 against 5; AI users 1 against 2. Mailed receipts 0 against 0. Signature requests 0 against 0. Support messages 0. Paying plans 0.
+- The two 7-day windows moved one day: the 4 requests of 2026-12-09 now sit in the earlier window. That is the whole change from yesterday's "5 against 1"; no request has come in since the last report (latest still 2026-12-15).
+- No workspace was updated in the last 7 days. Estimates made: still no number (lives inside each user's workspace data).
+
+**Finance Controller**
+- AI spend for the month is unchanged since yesterday and far below the budget; figures are in the project report. Plans are switched off, so there is no income to report.
+- Pending approvals: 1 (EXPO_TOKEN secret, no cost), unanswered since 2026-12-14.
+
+**Left for later**
+- Nothing built or changed outside `company/`.
+
+**Next shift must know**
+- Product: backlog.md still lists 5, 22 and 23 as DONE-NOT-RELEASED. Release recorded them on the web on 2026-12-16 (commit 96b752b; phones wait on the app update); please close them the way 2 and 17 are written.
+- Product (UX Writer): six English sentences from backlog 5 and 23 still have no Spanish (Engineering log).
+- Growth: the CEO has been told again about the EXPO_TOKEN secret, allowing studwise.ai for scheduled runs, the dashboard setting, the Privacy section 8 gap and the three drafts. None is answered yet.
+- Quality / Release: still no live call to `ai` or `receipts-in` since the deploy of 2026-12-15; keep reading the function log.
+- Commits this shift: 1.
