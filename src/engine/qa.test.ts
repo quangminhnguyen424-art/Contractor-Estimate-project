@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { demoAI, guessJobType } from './ai';
 import { ASSEMBLY_BY_ID, MATERIAL_BY_ID } from './catalog';
-import { applyMarkup, buildEstimate, type EstimateInput } from './estimator';
+import { applyMarkup, buildEstimate, haulLoads, type EstimateInput } from './estimator';
 import { defaultAnswers, JOB_TYPES } from './jobTypes';
 import { quoteHtml, quoteSections, quoteWritePrompt, scheduleAmounts } from './quote';
 import type { Estimate, FinishLevel, Profile } from './types';
@@ -435,5 +435,37 @@ describe('demo AI edge cases', () => {
     expect(r.finish).toBeUndefined();
     expect(r.sizeSf).toBe(160);
     expect(r.price).toBe(24000);
+  });
+});
+
+describe('haul-away loads (backlog 21)', () => {
+  const loads = (over: Partial<EstimateInput>) => buildEstimate(input(over)).materials.find((m) => m.materialId === 'haul_load')?.qty;
+  const flooring = (sizeSf: number) => loads({ jobTypeId: 'flooring', answers: { ...defaultAnswers('flooring'), sizeSf, floorType: 'lvp', removeExisting: true } });
+
+  it('a remainder under one third of a load rides with the loads before it', () => {
+    const cases: [number, number][] = [[0.4, 1], [1, 1], [1.23, 1], [1.3, 1], [1.35, 2], [2.25, 2], [2.5, 3]];
+    for (const [raw, want] of cases) expect(haulLoads(raw), `${raw}`).toBe(want);
+  });
+  it('the default kitchen buys one load, with and without removing the old floor', () => {
+    expect(loads({ jobTypeId: 'kitchen', answers: defaultAnswers('kitchen') })).toBe(1);
+    expect(loads({ jobTypeId: 'kitchen', answers: { ...defaultAnswers('kitchen'), removeExisting: false } })).toBe(1);
+  });
+  it('flooring: 500 SF is 1 load, 900 SF is 2, 1,500 SF is 2', () => {
+    expect(flooring(500)).toBe(1);
+    expect(flooring(900)).toBe(2);
+    expect(flooring(1500)).toBe(2);
+  });
+  it('every other material still rounds up to a whole purchase unit, and lines add up to the materials total', () => {
+    for (const over of [
+      { jobTypeId: 'kitchen' as const, answers: defaultAnswers('kitchen') },
+      { jobTypeId: 'flooring' as const, answers: { ...defaultAnswers('flooring'), sizeSf: 1500 } },
+    ]) {
+      const r = buildEstimate(input(over));
+      for (const m of r.materials) {
+        if (m.materialId === 'haul_load') continue;
+        expect(m.qty, m.materialId).toBe(Math.max(1, Math.ceil(m.rawQty - 1e-6)));
+      }
+      expect(Math.abs(r.lines.reduce((t, l) => t + l.materials, 0) - r.materialTotal)).toBeLessThan(0.05 * r.lines.length);
+    }
   });
 });

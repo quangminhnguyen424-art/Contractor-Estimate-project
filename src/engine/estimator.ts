@@ -61,6 +61,16 @@ export function extraLines(jt: JobType, a: Answers): ExtraLine[] {
   return out;
 }
 
+/**
+ * Haul-away loads to buy: at least one; above one load, a remainder under one third of a load
+ * rides with the loads before it. Only the haul-away load is counted this way.
+ */
+export function haulLoads(raw: number): number {
+  const whole = Math.floor(raw + 1e-6);
+  if (whole < 1) return 1;
+  return raw - whole >= 1 / 3 - 1e-6 ? whole + 1 : whole;
+}
+
 /** Merge duplicate scope items so the same assembly appears once. */
 function mergeScope(items: ScopeItem[]): ScopeItem[] {
   const map = new Map<string, number>();
@@ -236,7 +246,7 @@ function priceWork(
 
   const bookMaterials: MaterialLine[] = [...rawByMaterial.entries()].map(([id, rawQty]) => {
     const mat = MATERIAL_BY_ID[id];
-    const qty = Math.max(1, Math.ceil(rawQty - 1e-6));
+    const qty = id === 'haul_load' ? haulLoads(rawQty) : Math.max(1, Math.ceil(rawQty - 1e-6));
     const unitPrice = round2(materialPrice(id, pb, input.finish));
     return { materialId: id, name: mat.name, category: mat.category, rawQty: round2(rawQty), qty, unit: mat.unit, unitPrice, total: round2(qty * unitPrice) };
   });
