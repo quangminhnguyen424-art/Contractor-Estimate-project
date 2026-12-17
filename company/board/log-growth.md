@@ -127,3 +127,39 @@ Note: the tool that attaches the repository was not offered to this run; the che
 - Report: the live site is still unchecked. It needs studwise.ai allowed for scheduled runs, or a person to open /robots.txt, /sitemap.xml and /llms.txt once. After this deploy, pasting https://studwise.ai into a message should show the picture and title.
 - Product: backlog 25 can be closed.
 - Tests 415 passed, `tsc --noEmit` clean. Commits this shift: 2.
+
+## 2026-12-17 (mode: build)
+
+Note: the tool that attaches the repository was not offered to this run; the checkout in place had push access.
+Office not updated: no artifact tools. The four Growth seats are stale and no CEO order was read or closed by this shift.
+
+**Marketing Lead**
+- Drafted 1 piece from a real change (backlog 21: a small share of a haul-away load no longer buys a second dump run):
+  `company/drafts/2026-12-17-post-second-dump-run.md` (post, 30-second video script, Vietnamese caption). Draft only, nothing posted.
+- The draft carries the same timing note as yesterday's (web app now, phones after the app update) and names no price, no dump fee and no other product.
+
+**SEO and AI Visibility**
+- Fixed one issue: the site had no structured data. The home page now carries one JSON-LD block with three entries: the publisher (Studwise AI, trade name of YM LLC, Federal Way, the support address, the icon as logo), the website, and the product (business application, on the web, English and Vietnamese, for remodelers and small general contractors, described in the page's own sentence).
+  It states no price, no rating and no review: the Plans section stays the one place a price lives. Every fact in it is already printed on the home page or the support page.
+  Test first: four new tests in `src/site/siteIndex.test.ts` (three failed before the change).
+- Render check: the 7 public pages load locally from `docs/` at phone size with one canonical link each and no script errors; the block parses in the browser; `/llms.txt`, `/robots.txt`, `/sitemap.xml`, the share picture and the icon are served.
+- The live site could NOT be read again (one try; the page reader's permission request for studwise.ai went unanswered). Live rendering, robots.txt, sitemap.xml, llms.txt and indexing are still NOT confirmed by any shift.
+- Left for next runs, one per run: `404.html` has no description; `adu.html` has no icon link; the `adu.html` title does not name Studwise; FAQ structured data on the help page.
+- If the home page description, the languages the app offers or the support address change, the block must change with it (the tests fail until they match).
+
+**App Store Manager**
+- Listing draft (Studwell project) compared with the shipped app and site: features, trial length, plans, languages and URLs still match. The haul-away count, the small / large job price note and the photo labels need no listing change. No edit.
+- App Store Connect still holds the old language sentence: the CEO pastes the new one before Submit for Review.
+- The 6 pre-redesign screenshots are still in `store/screenshots/` (backlog 11).
+- Review status not readable: store sign-in is the CEO's.
+
+**Customer Support and Success**
+- In-app support messages: 0 in total, 0 in the last 24 hours (count only). Nothing to tag for the UX Researcher; help page unchanged.
+- Gmail not touched (the inbox task owns it).
+
+**Next shift must know**
+- Report: five drafts now wait for the CEO in `company/drafts/` (2026-12-13 markup and margin; 2026-12-14 hall bath; 2026-12-15 crew work order; 2026-12-16 LVP on a slab; 2026-12-17 second dump run).
+- Report: the live site is still unchecked, and the office page was again not updated (no tools in this run).
+- Release: this push changes `docs/index.html` (the head only), so the home page on the site carries the structured data after the Pages deploy.
+- Quality: please read the block in `docs/index.html` once as a privacy reviewer would; it holds only what the page already prints.
+- Tests 433 passed, `npx tsc --noEmit` clean. Commits this shift: 2.
