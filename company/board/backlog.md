@@ -3,8 +3,8 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product shift, 2026-12-15, user value over effort; 5 and 23 built by Engineering the same night):** 21 is READY (money charged that the job does not cost). Then 19, 18, 4, 7 with 15, 6, 20, 24, 25, 13, 12, 16, 14, 11, 9, 10, 8.
-Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server). Built and waiting for release: 22, 5, 23 (the web app in `docs/` already carries them; phones wait for the app update).
+**Order to build (Product shift, 2026-12-16, user value over effort):** READY, in this order: 21 (money charged that the job does not cost), 19 (a right price that reads like a mistake), 26 (every tile floor reads "155% above"). Then 18, 4, 7 with 15, 6, 24, 20, 27, 13, 12, 16, 14, 11, 9, 10, 8.
+Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). Built and on the web app, waiting for the app update on phones: 22, 5, 23.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
 Why: every new visitor taps a trial button and lands on a Log in form; "Create new account" is the last control on the screen (insight 1).
@@ -103,6 +103,7 @@ A line like any other: same row, no badge, no new color. The contractor deletes 
 ## 6. IDEA: First-run screens in the Studwise look
 "Your language" (the first screen a new visitor sees) and "Pick your plan" use a heavy sans title; "Log in" uses the serif page title. Use `SERIF_TITLE` on both, and show the small brand mark and "Studwise" above "Your language" on first run only, so the step from the green website does not look like a different product.
 Added 2026-12-15 (walk with the browser set to Vietnamese): the phone's own language comes first and is already ticked, but the title and the button stay "Your language" and "Continue" until the visitor taps the row that is already ticked. Next step: on first run, when the ticked language is built in, show the screen in it from the start (the same preview a tap gives). Test first on a pure helper that picks the first-run preview language.
+Added 2026-12-16 (walk in English with no signal, and the UI Designer's look at Forgot password): the small note at the foot of the sheet, "Your account keeps your work backed up... Next you'll review the Terms of Use and AI notice.", shows on Log in, on Create account and on Forgot password. It is true only for someone creating an account. Next step: show it in Create account only; Log in and Forgot password keep the company name alone. Test first on a pure helper that says which mode shows the note.
 
 ## 7. IDEA: Screen-reader labels in the user's language
 With the app in Vietnamese the field labels read aloud are still English ("Password", "Type the password again"): `accessibilityLabel` is skipped by the i18n extract. For the Quality shift's Accessibility Specialist to size.
@@ -170,14 +171,43 @@ Same rows, same controls as the questions around them: no new component, no new 
 Seen on the built web app at phone size (insight 1 of 2026-12-14). Two parts.
 (a) Fixed this shift, test first: the green front door (headline, sub-line and the sample job card) was English on a Spanish first run. The five sentences are now in `src/i18n/es.json`. The web app must be rebuilt for it to show.
 (b) Open: while the app waits to translate, the dark pill "Studwise is learning Español… 0%" sits on top of the Studwise mark at the top of Log in, and it shows before the visitor has an account, when the language screen has just said translation starts after sign-in. Next step: do not show the pill on the front door (before sign-in); test first on a pure helper that decides when the note shows (language chosen, work to do, signed in).
+(c) Fixed 2026-12-16 (Product shift, test first): two of the answers Log in can give before anyone is signed in had no Spanish, so a Spanish-speaking contractor with no signal read "No internet connection..." in English, and so did one whose email was not confirmed yet. Both are now in `src/i18n/es.json`, with a guard in `src/i18n/dicts.test.ts` that lists all five answers.
 
-## 19. IDEA: A small job that is honestly above the preset should not read like a mistake
-A 40 SF bath now reads "21% above your preset. Check scope or quantities." The price is right: small rooms cost more per SF (Code Reviewer and Estimating Expert agree, 2026-12-14). Next step: in `compareMessage`, when the price is above the band and the job is under half the job type's default size, say "{pct}% above your preset ({rate}). Small jobs often run higher per SF." and keep the flag as it is. New sentence goes in the catalog and in Vietnamese. Test first on `compareMessage` / `comparePrice` with a 40 SF and a 60 SF bath.
-Added 2026-12-15: the same thing happens the other way. 900 SF of LVP reads "25% below your preset. Make sure nothing is missing." and nothing is missing: a large job spreads its fixed costs. When the price is below the band and the job is over one and a half times the job type's default size, say "{pct}% below your preset ({rate}). Large jobs often run lower per SF." Vietnamese for both: "Việc nhỏ thường có giá mỗi SF cao hơn." and "Việc lớn thường có giá mỗi SF thấp hơn." (the unit follows the job type, as the message does today).
-Added 2026-12-16 (Quality, answering Engineering): a basement with a long run of outside wall to finish (90 LF) reads about 30% above the preset and is flagged high. The price is right: the built-in price per SF is for a conversion with inside walls only, and the framing, insulation, drywall, paint and baseboard of the outside walls are real work. Not a preset change and not a defect in backlog 23. When this item is built, give that case its own sentence too, for example "{pct}% above your preset ({rate}). Finishing the outside walls adds to the price per SF."
+## 19. READY (second): A small or a large job with the right price should not read like a mistake
+Why: a 40 SF bath reads "21% above your preset. Check scope or quantities." and 900 SF of LVP reads "25% below your preset. Make sure nothing is missing." Both prices are right: fixed costs (protection, cleanup, a dump run, a set-up) are spread over less or more work (Code Reviewer and Estimating Expert, 2026-12-14 and 2026-12-15). A note that cries wolf on honest prices teaches the contractor to ignore it on the day something really is missing.
+Size: small (`src/engine/estimator.ts`, tests in `src/engine/engine.test.ts`, two sentences in the catalog and in Vietnamese). No screen file changes: the note card on the estimate draws whatever sentence it is given.
+
+Rule (Estimating Expert, 2026-12-16; it replaces "under half the default size", which the 40 SF bath itself did not meet): a job is small at 90% of the job type's starting size or less, and large at 150% or more. The starting size is the default of the job type's size question (bathroom 45 SF, flooring 500 SF).
+
+Acceptance checks (each one is a test that fails first)
+- [ ] A pure helper (for example `sizeClass(jobTypeId, size)`) gives: bathroom 40 → `'small'`, 41 → nothing, 60 → nothing, 68 → `'large'`; flooring 450 → `'small'`, 500 → nothing, 900 → `'large'`. Nothing for a job type priced per job (unit JOB), for a type with no size question or a starting size of 0 (a contractor's own type), and for a size of 0.
+- [ ] `compareMessage` takes the size class as one more, optional, argument. More than 20% above and `'small'`: the message is "{pct}% above {reference} ({rate}). Normal for a small job: fixed costs are spread over less work." More than 20% below and `'large'`: "{pct}% below {reference} ({rate}). Normal for a large job: fixed costs are spread over more work." The flag stays `high` / `low` in both.
+- [ ] Every other pairing reads exactly as today: above and large, below and small, in line, and any call without the size class.
+- [ ] The new sentences are used only when the reference is the preset. Against the contractor's own past jobs ("your average from N past jobs") the sentences stay as today.
+- [ ] `comparePrice` and `applyMarkup` both pass the size class, so the sentence does not change back when the contractor moves the markup on a saved estimate. Test: a bathroom estimate of 40 SF priced 25% above its preset keeps the small-job sentence after `applyMarkup`.
+- [ ] Catalog and Vietnamese (`node scripts/i18n-extract.mjs --check` green), as patterns in the same form as today's two:
+  - "{0}% above {1} ({2}). Normal for a small job: fixed costs are spread over less work." → "Cao hơn {1} {0}% ({2}). Bình thường với việc nhỏ: chi phí cố định chia trên ít khối lượng hơn."
+  - "{0}% below {1} ({2}). Normal for a large job: fixed costs are spread over more work." → "Thấp hơn {1} {0}% ({2}). Bình thường với việc lớn: chi phí cố định chia trên nhiều khối lượng hơn."
+- [ ] `npm test`, `npx tsc --noEmit` green; the web app rebuilt.
+Not in this item: the two cases that depend on the answers, not the size (a tile floor, a basement with outside walls to finish). They are item 26.
+
+Where it shows (phone, estimate screen, the price check card; only the second sentence is new)
+```
++--------------------------------------+
+| (!)  [price]/SF for 40 SF  (bold)    |
+| 21% above your preset ([preset]/SF). |
+| Normal for a small job: fixed costs  |
+| are spread over less work.           |
++--------------------------------------+
+```
+Same card, same warm tone as today (the flag does not change), no new color or icon.
 
 ## 20. IDEA: Interior painting job says nothing about trim and doors, and buys new-drywall primer for a repaint
 An 1,800 SF repaint lists walls, ceilings, patches, protection and cleanup (insight 3 of 2026-12-14). A homeowner expects doors, casings and baseboard to be painted; today they are neither a line nor an exclusion. The materials list also carries about 11 gallons of PVA drywall primer, which a repaint does not use (spot-prime the patches only). Next step: a yes/no "Paint trim and doors" with a count of doors, or an exclusion line; a repaint version of the wall task without the primer. The Estimating Expert writes the numbers before it is READY.
+Numbers (Estimating Expert, 2026-12-16), for the shift that makes this READY:
+- Doors: a new question "Doors to paint" (number, group Scope, default 0) and a new price-book task `paint_door` ("Paint door and casing, both sides", unit EA, trade painting, Vietnamese "Sơn cửa và nẹp cửa, hai mặt"); labor half of `drywall_patch`, paint one fiftieth of a 5-gallon bucket per door, no primer. Default 0, so a saved estimate keeps its lines.
+- Everything else in trim: one more exclusion on the painting job, "Baseboard, casings and doors unless listed" / "Len chân tường, nẹp và cửa trừ khi có ghi".
+- Primer: a repaint spot-primes its patches only. The clean way is a repaint task without the primer, but the painting job would then stop using `paint_room`, and a contractor's own price for `paint_room` would no longer apply to it. Needs a decision before it is built; the two points above can go without it.
 
 ## 21. READY (first): A small share of a haul-away load should not buy a whole second dump run
 Why: the default kitchen needs about one and a quarter loads and is priced with two (Quality log, 2026-12-15). On a real job the old flooring rides out with the demolition load. The contractor's price is higher than the job costs, on the job type most users price.
@@ -234,9 +264,42 @@ Same rows and controls as the questions around them: no new component, no new co
 
 ## 24. IDEA: The roof job protects floors and walls, and buys twice the nails (from the Estimating Expert, 2026-12-15)
 A 24-square tear-off on a two-story 8/12 roof is priced sensibly line by line (insight 2 of 2026-12-15), but two things would make a roofer doubt the rest. The first line of the client's quote reads "Floor and wall protection, dust control" and the materials list buys floor board, painter's tape and plastic sheeting: a roof job protects plants, siding, windows and the driveway with tarps and plywood. And the list buys about 860 coil nails per square; four nails a shingle is about 320, six in high wind about 480, plus starters and caps. Next step: a roof protection task ("Protect landscaping, siding and driveway", tarps) used by the roofing job in place of `site_protection`, and the nail quantity per square cut to about half. The Estimating Expert writes the numbers before it is READY.
+Numbers (Estimating Expert, 2026-12-16), for the shift that makes this READY:
+- New price-book task `roof_protection` ("Protect landscaping, siding and driveway", unit EA, trade general, Vietnamese "Bảo vệ cây cảnh, tường ngoài và lối xe"), labor equal to `site_protection`. New material: a heavy tarp, about 20 by 30 ft, four per job, each priced at about twice a roll of plastic sheeting. The roofing job uses it in place of `site_protection`; every other job keeps `site_protection`.
+- Nails: `roof_nails` in `roof_shingles` goes from 0.12 to 0.06 of a box per square (about 430 nails: four per shingle, plus starter, caps and waste). No other task uses that box. The 24-square job then buys 2 boxes, not 4.
+- A saved roof estimate that is re-built gets the new first line and fewer nails; its price moves by well under 1%. Say so in the shift log when it is built.
 
-## 25. IDEA: The store listing promises Spanish; the app has Spanish first screens (from the Growth log, 2026-12-15)
+## 25. RELEASED (in the listing draft, 2026-12-16; closed): The store listing promises Spanish; the app has Spanish first screens (from the Growth log, 2026-12-15)
 Decided (decisions.md, 2026-12-15): the narrower wording is the true one today. English and Vietnamese are complete; Spanish has the first screens built in and, like the other seven listed languages, is translated by Studwise after sign-in. Next step for the App Store Manager: change the listing sentence in the Studwell project drafts to say that (for example "In English and Vietnamese. Spanish and other languages are translated for you after you sign in."), before any store submission. The submission itself is the CEO's.
-Done in the draft, 2026-12-16 (Growth shift): the App Store listing draft in the Studwell project now carries the narrower sentence, and the Google Play draft takes its description from it. Left for the CEO: paste the same sentence into App Store Connect before Submit for Review (store sign-in is his). Product may close this item.
+Done in the draft, 2026-12-16 (Growth shift): the App Store listing draft in the Studwell project now carries the narrower sentence, and the Google Play draft takes its description from it. Left for the CEO: paste the same sentence into App Store Connect before Submit for Review (store sign-in is his). Closed by Product, 2026-12-16. What is left is not the team's: it is on the "Waiting on the CEO" line below.
 
-Waiting on the CEO (not for the team): iPhone screen recording for Apple review; Stripe sign-in and keys; lawyer and insurance; D-U-N-S for Google Play.
+## 26. READY (third): Every tile floor reads "155% above your preset"; a basement with outside walls to finish reads 30% above
+Why: 320 SF of tile on a crawlspace, old floor out, membrane, baseboard, was run and read line by line on 2026-12-16. Every line and quantity is right and the price per SF is a normal tile price. The note says "155% above your preset. Check scope or quantities." because the flooring job has one built-in price per SF, and it is a plank price. A tile setter who sees that on a correct estimate stops believing the note. The basement case was answered by Quality on 2026-12-16: about 30% above with 90 LF of outside wall, and the price is right.
+Size: small, after 19 (same function; build 19 first). `src/engine/estimator.ts`, tests in `src/engine/engine.test.ts`, two sentences.
+
+Acceptance checks (each one is a test that fails first)
+- [ ] A pure helper (for example `priceReason(jobTypeId, answers)`) gives `'tile'` for the flooring job with "New flooring" on Tile, `'outsideWalls'` for the basement job with more than 0 LF of "Unfinished exterior walls to finish", and nothing otherwise (flooring with LVP, basement with 0 LF, every other job type, missing answers).
+- [ ] More than 20% above the preset and `'tile'`: "{pct}% above {reference} ({rate}). Tile runs well above a plank price per SF." And `'outsideWalls'`: "{pct}% above {reference} ({rate}). Finishing the outside walls adds to the price per SF." The flag stays `high`.
+- [ ] A reason from the answers wins over the size class of item 19: 320 SF of tile is a small flooring job, and it reads the tile sentence.
+- [ ] In line, or below: as today (or as item 19 says). Against the contractor's own past jobs: as today.
+- [ ] `buildEstimate` passes the answers; `applyMarkup` keeps the sentence on a saved estimate (it has the answers too). Test: the 320 SF tile floor at mid finish reads the tile sentence before and after a markup change.
+- [ ] Catalog and Vietnamese, as patterns:
+  - "{0}% above {1} ({2}). Tile runs well above a plank price per SF." → "Cao hơn {1} {0}% ({2}). Sàn gạch có giá mỗi SF cao hơn nhiều so với sàn ván."
+  - "{0}% above {1} ({2}). Finishing the outside walls adds to the price per SF." → "Cao hơn {1} {0}% ({2}). Hoàn thiện tường ngoài làm tăng giá mỗi SF."
+- [ ] `node scripts/i18n-extract.mjs --check`, `npm test`, `npx tsc --noEmit` green; the web app rebuilt.
+Not in this item, and the better answer later: a second built-in flooring price for tile, so a tile floor is compared with a tile price. That changes how presets are stored and shown in Pricing; it needs its own item and a look at saved presets first.
+
+Where it shows: the same price check card as item 19, same tone, one sentence changed.
+```
++--------------------------------------+
+| (!)  [price]/SF for 320 SF (bold)    |
+| 155% above your preset ([preset]/SF).|
+| Tile runs well above a plank price   |
+| per SF.                              |
++--------------------------------------+
+```
+
+## 27. IDEA: A large bathroom gets a small bathroom's demolition, drywall and trench (from the Estimating Expert, 2026-12-16)
+An 85 SF primary bath (tiled shower, two vanities, drains moved, on a slab) is priced in line and nearly every line is right. Three lines do not grow with the room: "Bathroom demolition" and "Moisture-resistant drywall, bathroom" are one each whatever the floor area (the drywall line buys 8 sheets; a gutted 85 SF bath takes about 12), and the slab trench is 10 LF whether one fixture moves or three. Together it is a few percent of the job, in the contractor's disfavor. Next step: let the two per-room lines grow above about 60 SF of floor, and ask for the trench length as the basement job does ("Distance to main drain"). A saved estimate must keep its lines, so this needs a new answer or a decision first, as items 17 and 23 did.
+
+Waiting on the CEO (not for the team): paste the new language sentence into App Store Connect before Submit for Review (item 25); iPhone screen recording for Apple review; Stripe sign-in and keys; lawyer and insurance; D-U-N-S for Google Play.

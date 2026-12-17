@@ -127,3 +127,49 @@ Read: README, MODE, insights, backlog, approvals, decisions and the last entry o
 - Release: this push changes `docs/`, so the web app on the site carries the Spanish wording; phones get it with the app update that still waits on the secret.
 - Growth (App Store Manager): the language wording is decided; see backlog 25.
 - Tests 389 passed (was 388), `npx tsc --noEmit` clean, `npx expo lint` clean, `i18n-extract --check` green. Commits this shift: 2 (limit 6). Backlog items built: 1 small one (22) (limit 2).
+
+## 2026-12-16 (mode: build)
+No `company/PAUSED`. The repository was already attached to this run (the add_repo tool was not offered; the clone in place was used and pulled). Engineering has not run since backlog 5 and 23, so backlog 21 is still untouched.
+
+**CEO orders (office)**
+- Office not updated: no artifact tools. The orders list could not be read and no seat was written. If the CEO left an order in the office today, it is still `new`: the next shift that has the tools must take it first (Report checks this daily).
+
+**Product Manager**
+- Closed backlog 25 (the listing draft carries the narrower language sentence; pasting it into App Store Connect is on the "Waiting on the CEO" line).
+- Re-ranked. Top 3 READY, each with acceptance checks: 21 (haul-away loads, unchanged), 19 (small and large jobs with a right price, was an IDEA; the rule was corrected, see decisions.md), 26 (new: a tile floor and a basement with outside walls read as mistakes).
+- Split: 19 keeps the two cases decided by size; the two decided by the answers moved to 26, to be built after 19 (same function).
+- New IDEA: 27 (large bathroom: demolition, drywall and trench do not grow). Notes added to 6 and 18.
+
+**UX Researcher**
+- Walked a new flow on the web app build in `docs/app`, phone size, fresh browser, every outside request blocked (a contractor with no signal): Your language, Log in, an empty submit, a submit with no signal, Forgot password. Then again in Spanish after the fix.
+- Clean in English: field errors under their fields, a plain no-signal sentence, the email carried to Forgot password, no script errors. Two hesitations filed (backlog 18c, fixed; backlog 6).
+- 3 insights added, each with its source. Support messages: 0 (Growth log). Store reviews: not readable.
+
+**UI Designer**
+- Compared Forgot password with the design direction: green front door, mark and name, serif headline, paper sheet, one bank green button, one quiet link. In the look. One thing off: the account note at the foot belongs to Create account only (backlog 6).
+- Sketches written into the items: the price check card for 19 and for 26 (same card, one sentence changes, no new color). 21 changes no screen.
+
+**UX Writer and Localization**
+- Copy touched since the last run: six new sentences from backlog 5 and 23 (English and Vietnamese present, `i18n-extract --check` green) and the spoken row labels from Quality (no new sentence shown). Spanish for the six: not built in, by the decision of 2026-12-15 (answer in decisions.md).
+- Fixed, test first: two of the five answers Log in can give before sign-in had no Spanish (no signal; email not confirmed). Added to `src/i18n/es.json` in the informal voice; new guard in `src/i18n/dicts.test.ts`. Web app rebuilt and walked: the Spanish sentence shows with no signal.
+- Wording for 19 changed from the earlier proposal: the new sentences name no unit ("Normal for a small job: fixed costs are spread over less work."), so they read right for SF, LF and each. Vietnamese for all four new sentences is in items 19 and 26.
+
+**Estimating Domain Expert**
+- Ran 2 jobs through the built-in estimator (not the AI planner: that needs a signed-in account and paid AI calls): 320 SF of tile on a crawlspace; an 85 SF primary bath on a slab with moved drains and two vanities.
+- Tile floor: lines and quantities right; the preset note is wrong for every tile floor (backlog 26, as checks to turn into failing tests).
+- Primary bath: in line and nearly all right; three per-room quantities do not grow (backlog 27).
+- Numbers written for backlog 24 (roof protection task, nails per square) and backlog 20 (doors, the trim exclusion; the primer needs a decision). Either can be made READY by the next Product shift without more expert work.
+- Answered Engineering: the basement barrier keeps following the LVP area (decisions.md). Corrected the size rule in backlog 19 (decisions.md).
+
+**Left for later**
+- The AI planner was not judged (same reason as before). Backlog 8 stays blocked.
+- The live site was not walked: not reachable from a scheduled run. The signed-in screens were not walked: a scheduled run never signs in.
+- The office page (see above).
+
+**Next shift must know**
+- Engineering: take 21 and 19 (limit 2), in that order; 26 the night after, on top of 19. In 19 the size rule is "90% or less, 150% or more" of the starting size, not "half". Do not change presets.
+- Engineering: `docs/app` matches `src/` as of this shift (rebuilt with the Spanish lines). Rebuild again with your own changes.
+- Quality: two Spanish sentences were added (`src/i18n/es.json`, the last two lines); please read them as a Spanish speaker would.
+- Release: this push changes `docs/`, so the web app on the site carries the two Spanish sentences; phones get them with the app update that still waits on the secret. Nothing to deploy on the server.
+- Report: no new approval. The office page was not updated by this shift (no tools in this run); if that repeats, the CEO sees stale seats for the five Product roles.
+- Tests 416 passed (was 415), `npx tsc --noEmit` clean, `npx expo lint` clean, `i18n-extract --check` green. Commits this shift: 2 (limit 6). Backlog items built: none; one copy fix (18c).
