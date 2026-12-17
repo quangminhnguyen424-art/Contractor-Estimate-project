@@ -126,3 +126,45 @@ describe('llms.txt', () => {
     expect(read('robots.txt')).not.toMatch(/^Disallow: \/llms\.txt/m);
   });
 });
+
+// Structured data (schema.org JSON-LD) tells Google and AI assistants, in a form they do not have to guess
+// at, who publishes the site and what the product is. It lives on the home page only. It must say nothing
+// the page does not say: no price (the Plans section is the one place a price lives), no rating, no review.
+describe('structured data on the home page', () => {
+  const html = read('index.html');
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const graph: Record<string, any>[] = blocks.length === 1 ? JSON.parse(blocks[0])['@graph'] ?? [] : [];
+  const node = (type: string) => graph.find((n) => n['@type'] === type) ?? {};
+
+  it('is one block of valid JSON-LD', () => {
+    expect(blocks).toHaveLength(1);
+    expect(JSON.parse(blocks[0])['@context']).toBe('https://schema.org');
+    expect(graph.map((n) => n['@type']).sort()).toEqual(['Organization', 'SoftwareApplication', 'WebSite']);
+  });
+
+  it('names the publisher with a logo that is really on the site', () => {
+    const org = node('Organization');
+    expect(org.name).toBe('Studwise AI');
+    expect(org.url).toBe(`${ORIGIN}/`);
+    expect(org.logo).toMatch(/^https:\/\/studwise\.ai\/assets\/img\/[\w.-]+\.png$/);
+    expect(existsSync(join(docs, String(org.logo).slice(ORIGIN.length + 1)))).toBe(true);
+    expect(read('support.html')).toContain(`mailto:${org.email}`);
+  });
+
+  it('describes the product in the words of the page, in the languages the app really offers', () => {
+    const app = node('SoftwareApplication');
+    const desc = /<meta name="description" content="([^"]*)">/.exec(html)?.[1];
+    expect(app.name).toBe('Studwise AI');
+    expect(app.description).toBe(desc);
+    expect(app.url).toBe(`${ORIGIN}/`);
+    expect(app.applicationCategory).toBe('BusinessApplication');
+    expect(app.operatingSystem).toBe('Web');
+    expect(app.inLanguage).toEqual(['en', 'vi']);
+    expect(app.publisher).toEqual({ '@id': node('Organization')['@id'] });
+    expect(node('WebSite').publisher).toEqual({ '@id': node('Organization')['@id'] });
+  });
+
+  it('states no price, rating or review', () => {
+    expect(blocks.join('')).not.toMatch(/\$|"(offers|price|priceCurrency|aggregateRating|review)"/);
+  });
+});
