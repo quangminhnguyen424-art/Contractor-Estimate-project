@@ -16,4 +16,6 @@ Steps:
 6. Record every release in board/releases.md with the commit and how to undo it
 7. Site Reliability reads logs and opens incident items
 
+Office: before the last step, update the office seat of each role on this shift, and close (`done`) any CEO order this shift finished (company/OFFICE.md).
+
 Last: append a dated entry to company/board/log-release.md (what you did, what you left, what the next shift must know), commit and push.

@@ -12,4 +12,8 @@ Steps:
 2. Each role does its 'Every run' list
 3. End with the top 3 backlog items marked READY, each with acceptance checks an engineer can test
 
+Before step 1: handle the CEO's new orders from the office (company/OFFICE.md, "Orders from the CEO").
+
+Office: before the last step, update the office seat of each role on this shift, and close (`done`) any CEO order this shift finished (company/OFFICE.md).
+
 Last: append a dated entry to company/board/log-product.md (what you did, what you left, what the next shift must know), commit and push.

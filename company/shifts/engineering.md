@@ -13,4 +13,6 @@ Steps:
 3. Commit small, with a clear message, to main only when everything is green; otherwise commit to a branch named wip/<item> and log it
 4. Mark items DONE-NOT-RELEASED on the board
 
+Office: before the last step, update the office seat of each role on this shift, and close (`done`) any CEO order this shift finished (company/OFFICE.md).
+
 Last: append a dated entry to company/board/log-engineering.md (what you did, what you left, what the next shift must know), commit and push.

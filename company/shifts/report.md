@@ -16,4 +16,8 @@ Steps:
 
 In build mode, also check the three conditions for switching to maintain (README) and switch when all are true.
 
+Also: write `meta/office` and name any order left `new` for over a day (company/OFFICE.md).
+
+Office: before the last step, update the office seat of each role on this shift, and close (`done`) any CEO order this shift finished (company/OFFICE.md).
+
 Last: append a dated entry to company/board/log-report.md (what you did, what you left, what the next shift must know), commit and push.
