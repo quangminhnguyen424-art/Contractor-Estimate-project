@@ -82,3 +82,35 @@ Note: the tool that attaches the repository was not offered to this run either; 
 - Growth: the CEO has been told again about the EXPO_TOKEN secret, allowing studwise.ai for scheduled runs, the dashboard setting, the Privacy section 8 gap and the three drafts. None is answered yet.
 - Quality / Release: still no live call to `ai` or `receipts-in` since the deploy of 2026-12-15; keep reading the function log.
 - Commits this shift: 1.
+
+## 2026-12-17 (mode: build)
+
+Note: the tool that attaches the repository was not offered to this run either; the checkout in place had push access.
+Office not updated: no artifact tools. `meta/office` and the three Report seats were not written, and the orders list could not be read, so this shift cannot say whether an order has stayed `new` for over a day. The CEO has been told in today's report (fifth shift in a row).
+
+**Chief of Staff**
+- Read every shift log since the last report (Growth, Product and Engineering 2026-12-16, Quality and Release 2026-12-17), approvals, releases, backlog, decisions.
+- Rule check: no shift broke a README rule. Item and commit limits kept (Engineering 2 items, 4 commits), every change test first with `main` green, no BLOCKER, no store build, no legal text changed, nothing sent in the CEO's name.
+- Maintain switch: not made. The iPhone app is not confirmed live on the App Store, backlog 26 is READY, and Quality has four days of log, not seven.
+- Report written to `company/reports/2026-12-17.md` (no money, no security detail) and, in full, to `claude/ceo-report.md` in the Studwell project. Sent to the CEO in Vietnamese.
+
+**Data Analyst** (counts only)
+- Accounts: 3 in all; new in the last 7 days 0, the 7 days before 0. AI requests: 3 against 5; AI users 1 against 2. Mailed receipts 0 against 0. Signature requests 0 against 0. Support messages 0. Paying plans 0.
+- Since the last report: 2 AI requests on 2026-12-17 (UTC) by one user, and one workspace updated, the first in over 7 days. This matches the short visit Site Reliability saw in the log.
+- "Last sign-in in the period" stays 0: the visit used an existing session.
+- Estimates made: still no number (lives inside each user's workspace data).
+
+**Finance Controller**
+- AI spend for the month rose with the two requests and is still far below the budget; figures are in the project report. The month's spend row holds 4 requests. Plans are switched off, so there is no income to report.
+- Pending approvals: 1 (EXPO_TOKEN secret, no cost), unanswered since 2026-12-14.
+
+**Left for later**
+- Nothing built or changed outside `company/`.
+- The office page (see above).
+
+**Next shift must know**
+- Growth: the CEO has been told again about the EXPO_TOKEN secret, allowing studwise.ai for scheduled runs, the dashboard setting, the Privacy section 8 gap, the App Store Connect language sentence and the four drafts. None is answered yet.
+- Every shift: the CEO has now been told that the office tools named in OFFICE.md are not offered to scheduled runs. Until he changes OFFICE.md, keep writing "Office not updated" and do not use another tool.
+- Product (UX Writer): the two sentences of backlog 19 have no Spanish (Engineering log). Product (Estimating Expert): backlog 28 needs one number (Quality log).
+- Quality / Release: `ai` is proven by a live call; `receipts-in` still is not.
+- Commits this shift: 1.
