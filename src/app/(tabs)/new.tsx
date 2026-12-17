@@ -16,7 +16,7 @@ import { NeedSizeError, type PlanResult } from '@/engine/workPlan';
 import { INDOOR_NOTE, isIndoorType, suggestFromScan } from '@/engine/recommend';
 import { workSummary } from '@/engine/profile';
 import type { JobTypeId } from '@/engine/types';
-import { aiLanguage, docLang } from '@/i18n';
+import { aiLanguage, docLang, useT } from '@/i18n';
 import { useApp } from '@/store/AppContext';
 import { contactsAvailable, pickClient } from '@/ui/contacts';
 import { AiWorking, atLeast, type WorkJob } from '@/ui/AiWorking';
@@ -30,10 +30,12 @@ import { aiFor, inClaudeApp } from '@/ui/host';
 import { useCloud } from '@/cloud/CloudProvider';
 import { toAiImages } from '@/ui/photos';
 import { resolvePhotoUri, savePhoto } from '@/ui/photoStore';
+import { spokenRow } from '@/ui/spoken';
 
 export default function NewEstimate() {
   const { profile, draft, setDraft, apiKey, pastJobs, pendingPlan, setPendingPlan, aiAllowed, lessons, projects, estimates, priceBook } = useApp();
   const cloud = useCloud();
+  const t = useT();
   // The AI is reachable with a Studwise account, a personal key, or inside the Claude app.
   const claudeOn = aiAllowed && (!!apiKey || inClaudeApp || !!cloud.user);
   const params = useLocalSearchParams<{ type?: string; project?: string; lead?: string; client?: string; address?: string; note?: string }>();
@@ -262,8 +264,8 @@ export default function NewEstimate() {
       <View style={{ gap: 8 }}>
         {photos.length > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-            {photos.map((uri) => (
-              <Pressable key={uri} accessibilityLabel="Remove photo" onPress={() => setPhotos((p) => p.filter((x) => x !== uri))}>
+            {photos.map((uri, i) => (
+              <Pressable key={uri} accessibilityRole="button" accessibilityLabel={spokenRow(t('Remove'), t(`Photo ${i + 1}`))} onPress={() => setPhotos((p) => p.filter((x) => x !== uri))}>
                 <Image source={{ uri: resolvePhotoUri(uri) }} style={{ width: 52, height: 52, borderRadius: 10 }} />
                 <View style={{ position: 'absolute', top: 2, right: 2, width: 18, height: 18, borderRadius: 9, backgroundColor: 'rgba(11,19,36,0.7)', alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name="close" size={12} color="#FFFFFF" />
