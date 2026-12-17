@@ -77,6 +77,14 @@ describe('the built-in languages', () => {
     for (const [en, want] of Object.entries(added)) expect(vi[en]).toBe(want);
   });
 
+  it('Tiếng Việt has the wording added with backlog 19 (a small or a large job with the right price)', () => {
+    const t = createTranslator(catalog, viJson as Dict);
+    expect(t.translate('25% above your preset ($300/SF). Normal for a small job: fixed costs are spread over less work.'))
+      .toBe('Cao hơn mức giá đã đặt 25% ($300/SF). Bình thường với việc nhỏ: chi phí cố định chia trên ít khối lượng hơn.');
+    expect(t.translate('25% below your preset ($16/SF). Normal for a large job: fixed costs are spread over more work.'))
+      .toBe('Thấp hơn mức giá đã đặt 25% ($16/SF). Bình thường với việc lớn: chi phí cố định chia trên nhiều khối lượng hơn.');
+  });
+
   it('the catalog holds words for people, not code', () => {
     const junk = all.filter((s) => /<[a-z/!]|^\/|^data:|\.csv$|stroke=|^sms:/i.test(s));
     expect(junk).toEqual([]);

@@ -91,12 +91,39 @@ export function historyPerSf(jobTypeId: JobTypeId, finish: FinishLevel, pastJobs
   return { perSf: round2(perSf), count: use.length, exactFinish: exact.length > 0 };
 }
 
-/** The comparison message for a price that is `diff` (fraction) away from the reference. */
-export function compareMessage(diff: number, ref: number, refLabel: string, unit: PriceUnit | undefined) {
+export type SizeClass = 'small' | 'large';
+
+/**
+ * Small at 90% of the job type's starting size or less, large at 150% or more. The starting size is the
+ * default of the type's size question. Nothing for a type priced per job or with no starting size.
+ */
+export function sizeClass(jobTypeId: JobTypeId, size: number): SizeClass | undefined {
+  const jt = jobType(jobTypeId);
+  if (jt.unit === 'JOB' || !(size > 0)) return undefined;
+  const start = jt.questions.find((q) => q.id === 'sizeSf')?.default;
+  if (typeof start !== 'number' || !(start > 0)) return undefined;
+  if (size <= start * 0.9 + 1e-9) return 'small';
+  if (size >= start * 1.5 - 1e-9) return 'large';
+  return undefined;
+}
+
+/**
+ * The comparison message for a price that is `diff` (fraction) away from the reference.
+ * `size` is passed only when the reference is the preset: fixed costs explain a small job above it and a large job below it.
+ */
+export function compareMessage(diff: number, ref: number, refLabel: string, unit: PriceUnit | undefined, size?: SizeClass) {
   const pct = Math.round(Math.abs(diff) * 100);
   const per = `${rate(ref)}${perUnit(unit)}`;
-  if (diff > 0.2) return { flag: 'high' as const, message: `${pct}% above ${refLabel} (${per}). Check scope or quantities.` };
-  if (diff < -0.2) return { flag: 'low' as const, message: `${pct}% below ${refLabel} (${per}). Make sure nothing is missing.` };
+  if (diff > 0.2) {
+    return { flag: 'high' as const, message: size === 'small'
+      ? `${pct}% above ${refLabel} (${per}). Normal for a small job: fixed costs are spread over less work.`
+      : `${pct}% above ${refLabel} (${per}). Check scope or quantities.` };
+  }
+  if (diff < -0.2) {
+    return { flag: 'low' as const, message: size === 'large'
+      ? `${pct}% below ${refLabel} (${per}). Normal for a large job: fixed costs are spread over more work.`
+      : `${pct}% below ${refLabel} (${per}). Make sure nothing is missing.` };
+  }
   return { flag: 'ok' as const, message: `In line with ${refLabel} (${per}).` };
 }
 
@@ -127,7 +154,7 @@ export function comparePrice(
   const refLabel = hist.perSf
     ? `your average from ${hist.count} past job${hist.count === 1 ? '' : 's'}`
     : 'your preset';
-  const { flag, message } = compareMessage((pricePerSf - ref) / ref, ref, refLabel, unit);
+  const { flag, message } = compareMessage((pricePerSf - ref) / ref, ref, refLabel, unit, hist.perSf ? undefined : sizeClass(jobTypeId, sizeSf));
   return { unit, sizeSf, pricePerSf, presetPerSf, historyPerSf: hist.perSf, historyCount: hist.count, flag, message };
 }
 
@@ -336,7 +363,8 @@ export function applyMarkup<T extends EstimateResult & { mode: 'quick' | 'detail
   let comparison = { ...est.comparison, pricePerSf };
   if (ref && pricePerSf > 0) {
     const refLabel = est.comparison.historyPerSf ? `your average from ${est.comparison.historyCount} past job${est.comparison.historyCount === 1 ? '' : 's'}` : 'your preset';
-    comparison = { ...comparison, ...compareMessage((pricePerSf - ref) / ref, ref, refLabel, est.comparison.unit) };
+    comparison = { ...comparison, ...compareMessage((pricePerSf - ref) / ref, ref, refLabel, est.comparison.unit,
+      est.comparison.historyPerSf ? undefined : sizeClass(est.jobTypeId, sizeSf)) };
   }
   // Section prices the contractor set by hand on the quote stay set; the rest follow the new markup.
   return reapplySectionPrices({ ...est, markupPct, trades, price, markup: round2(price - est.cost), tax, total: round2(price + tax), checks, comparison }, est.priceEdits);

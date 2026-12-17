@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { demoAI } from './ai';
 import { ASSEMBLIES, MATERIAL_BY_ID } from './catalog';
-import { buildEstimate, comparePrice, historyPerSf, type EstimateInput } from './estimator';
+import { applyMarkup, buildEstimate, compareMessage, comparePrice, historyPerSf, sizeClass, type EstimateInput } from './estimator';
 import { defaultAnswers, JOB_TYPES } from './jobTypes';
 import type { PastJob } from './types';
 
@@ -83,6 +83,63 @@ describe('quick mode and price checks', () => {
   it('warns when markup is below the minimum', () => {
     const est = buildEstimate(base({ markupPct: 10 }));
     expect(est.checks[0].id).toBe('margin');
+  });
+});
+
+describe('a small or a large job with the right price (backlog 19)', () => {
+  const SMALL = 'Normal for a small job: fixed costs are spread over less work.';
+  const LARGE = 'Normal for a large job: fixed costs are spread over more work.';
+  it('a job is small at 90% of the starting size or less, large at 150% or more', () => {
+    expect(sizeClass('bathroom', 40)).toBe('small');
+    expect(sizeClass('bathroom', 41)).toBeUndefined();
+    expect(sizeClass('bathroom', 60)).toBeUndefined();
+    expect(sizeClass('bathroom', 68)).toBe('large');
+    expect(sizeClass('flooring', 450)).toBe('small');
+    expect(sizeClass('flooring', 500)).toBeUndefined();
+    expect(sizeClass('flooring', 900)).toBe('large');
+  });
+  it('has no size class for a job priced per job, a contractor\'s own type, or a size of 0', () => {
+    expect(sizeClass('small', 1)).toBeUndefined();
+    expect(sizeClass('ct_fence' as never, 10)).toBeUndefined();
+    expect(sizeClass('ct_fence' as never, 1000)).toBeUndefined();
+    expect(sizeClass('bathroom', 0)).toBeUndefined();
+  });
+  it('above the preset on a small job, below it on a large one: the note says it is normal, the flag stays', () => {
+    expect(compareMessage(0.21, 300, 'your preset', 'SF', 'small')).toEqual({ flag: 'high', message: `21% above your preset ($300/SF). ${SMALL}` });
+    expect(compareMessage(-0.25, 16, 'your preset', 'SF', 'large')).toEqual({ flag: 'low', message: `25% below your preset ($16/SF). ${LARGE}` });
+  });
+  it('every other pairing reads as before', () => {
+    const high = { flag: 'high', message: '21% above your preset ($300/SF). Check scope or quantities.' };
+    const low = { flag: 'low', message: '25% below your preset ($16/SF). Make sure nothing is missing.' };
+    expect(compareMessage(0.21, 300, 'your preset', 'SF', 'large')).toEqual(high);
+    expect(compareMessage(0.21, 300, 'your preset', 'SF')).toEqual(high);
+    expect(compareMessage(-0.25, 16, 'your preset', 'SF', 'small')).toEqual(low);
+    expect(compareMessage(-0.25, 16, 'your preset', 'SF')).toEqual(low);
+    for (const size of ['small', 'large', undefined] as const) {
+      expect(compareMessage(0.1, 300, 'your preset', 'SF', size)).toEqual({ flag: 'ok', message: 'In line with your preset ($300/SF).' });
+    }
+  });
+  it('comparePrice uses the new sentences against the preset only, never against past jobs', () => {
+    expect(comparePrice('bathroom', 'mid', 40, 40 * 375, {}, []).message).toBe(`25% above your preset ($300/SF). ${SMALL}`);
+    expect(comparePrice('flooring', 'mid', 900, 900 * 12, {}, []).message).toBe(`25% below your preset ($16/SF). ${LARGE}`);
+    expect(comparePrice('bathroom', 'mid', 45, 45 * 375, {}, []).message).toBe('25% above your preset ($300/SF). Check scope or quantities.');
+    const jobs: PastJob[] = [{ id: '1', jobTypeId: 'bathroom', title: 'A', sizeSf: 40, finish: 'mid', price: 12000, date: '2025-01-01' }];
+    expect(comparePrice('bathroom', 'mid', 40, 40 * 375, {}, jobs).message).toBe('25% above your average from 1 past job ($300/SF). Check scope or quantities.');
+  });
+  it('a 40 SF bathroom priced 25% above its preset keeps the small-job sentence after a markup change', () => {
+    const bath = (presets: EstimateInput['presets']) => buildEstimate(base({ jobTypeId: 'bathroom', answers: { ...defaultAnswers('bathroom'), sizeSf: 40 }, presets }));
+    const perSf = bath({}).comparison.pricePerSf / 1.25;
+    const r = bath({ bathroom: { basic: perSf, mid: perSf, high: perSf } });
+    expect(r.comparison.flag).toBe('high');
+    expect(r.comparison.message).toContain(SMALL);
+    const est = { ...r, mode: 'detailed' as const, salesTaxPct: 10.4, markupPct: 20, jobTypeId: 'bathroom' as const };
+    const after = applyMarkup(est, 22, 15);
+    expect(after.comparison.flag).toBe('high');
+    expect(after.comparison.message).toContain(SMALL);
+    const jobs: PastJob[] = [{ id: '1', jobTypeId: 'bathroom', title: 'A', sizeSf: 40, finish: 'mid', price: Math.round(perSf * 40), date: '2025-01-01' }];
+    const hist = buildEstimate(base({ jobTypeId: 'bathroom', answers: { ...defaultAnswers('bathroom'), sizeSf: 40 }, pastJobs: jobs }));
+    const histAfter = applyMarkup({ ...hist, mode: 'detailed' as const, salesTaxPct: 10.4, markupPct: 20, jobTypeId: 'bathroom' as const }, 22, 15);
+    expect(histAfter.comparison.message).toContain('Check scope or quantities.');
   });
 });
 
