@@ -148,3 +148,58 @@ Note: the tool that attaches the repository was again not offered to this run; t
 - Report: no blocker. Still open for the CEO: the dashboard setting, the receipt clean-up gap, the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Quality has now gone four nights without seeing the live site or anything behind sign-in.
 - Commits this shift: 3 (limit 6). Backlog items built: none; one accessibility fix.
 
+
+## 2026-12-17 (mode: build)
+
+No BLOCKER. Nothing found tonight has to stop the next release.
+
+Note: the tool that attaches the repository was again not offered to this run; the checkout already in place had push access, so the work went ahead on it. Review covers everything since the last Quality entry (96b752b): Release, Report, Growth, Product and Engineering of 2026-12-16.
+Office not updated: no artifact tools. The seats of the five Quality roles are stale, and no CEO order could be read or closed by this shift (third shift in a row).
+
+**QA Tester**
+- `main` at the start (8598f41): 427 tests green, `npx tsc --noEmit` green, `npx expo lint` clean, `node scripts/i18n-extract.mjs --check` up to date.
+- Not done: the walk of sign-in, new estimate, quote, sign and invoice with the demo account. A scheduled run never signs in (rule 2). The new price note of backlog 19 and the load count of backlog 21 have been seen only by their tests.
+- Not done: the live site. studwise.ai is still refused by this run's network (fifth night).
+- Done instead: the built web app in `docs/` walked in a fresh browser at phone size: Your language, the green front door with Log in; then the home page, Help, Privacy and Terms from `docs/`. No script errors. The two new sentences of backlog 19 are in the built script.
+- One bug filed from the review: backlog 28.
+
+**Code Reviewer** (commits 1973d1b, 1daa838, 0684438, 2d36ee0, cacb691; 0c666f4 and the board-only commits read, nothing to review in them)
+- 1973d1b (link previews): correct. Seven pages, one set of tags each, the picture is on the site and is the size the tags say (checked on the file). The test rebuilds nothing but reads every sitemap page.
+- 1daa838 (Spanish, backlog 18c): the two sentences read naturally and in the informal voice of backlog 22; the guard names all five Log in answers.
+- 0684438 (backlog 21): correct. The rule is what the item says: 1.3 loads buys 1, 1.35 buys 2, never less than 1. Only the haul-away load is counted this way; a test holds every other material to a whole purchase unit. Several small demolition lines add up first and are rounded once, which is the right order. A saved estimate is not re-priced.
+- 2d36ee0 (backlog 19): correct against its acceptance checks; each has a test. A contractor's own job type and a size of 0 give no size class, so nothing can break on an old saved estimate. Against past jobs the old sentences stay.
+- Found in 19, filed as backlog 28: the reassuring sentence has no upper limit. A small job far above its preset (a typing mistake in a quantity) also reads "Normal for a small job". The flag and color still warn. A pricing rule for the Estimating Expert, not a defect against the item as written; it does not hold the release.
+- Answer to Engineering: yes, 320 SF of tile reading "Normal for a small job" is the wrong reason; backlog 26 fixes it and should be built before or together with the phone release of 19 if that is cheap.
+- cacb691: the rebuilt web app matched `src/` (checked by rebuilding at the start of this shift: no difference).
+- Nothing reverted.
+
+**Security Engineer**
+- Supabase security advisors read. Same picture as yesterday: every table in the app's schema has row-level security on; the functions open to visitors who are not signed in are the same five that are meant to be. Nothing new flagged for this app.
+- The dashboard account-safety setting is still off (for the CEO; detail in `claude/quality-findings.md` in the Studwell project).
+- Migrations: the project's latest for this app is still `ai_budget`, matching the repository. Backlog 18c, 19 and 21 and the link previews add no table, no function and no access path.
+- Functions: `ai` and `receipts-in` are at the same versions as yesterday, both active; sign-in check on `ai`, none on `receipts-in`, as designed.
+- Logs, last 24 hours: about 150 lines, no error or warning line; every request answered with success. `ai` took its first calls since the deploy and answered them with success, so that deploy is now proven by a live call. `receipts-in` has still had none.
+- `npm audit`: 22 alerts, one more of the middle grade than last night. The lock file has not changed since 2026-12-09, so it is a newly published notice on a package already there, not a new package. Almost all are in test and build tools. Not applied unattended, same reason as before (backlog 14).
+
+**Privacy and Compliance**
+- Backlog 18c, 19 and 21 collect nothing new: no change needed to Privacy or Terms.
+- Link previews: the tags repeat each page's own title and sentence and one picture of the app with sample data; no tracking script was added, nothing is sent anywhere. No policy change needed.
+- The growth draft of 2026-12-16 is a draft in `company/drafts/`; nothing was sent.
+- Counts only: usage counts older than 90 days: none. Mailed receipt copies older than about a week: the same small number still remains. Backlog 13 is still an IDEA waiting for a decision. Still to flag in the CEO report: build the clean-up or have the lawyer reword section 8. No legal text was changed.
+
+**Accessibility Specialist** (screen audited: New estimate, `src/app/(tabs)/new.tsx`, read from source; it is behind sign-in)
+- Touch targets: the fields, the "Type of work" drop-down, the two-way switch and the photo buttons are 44 points or more.
+- Fixed, test first: with several photos added, a screen reader said "Remove photo" for each one, in English, and not as a button, so nobody could tell which photo they were about to take off. Each photo is now a button that says "Remove, Photo 2" in the user's language (words already in the catalog; Vietnamese: "Gỡ, Ảnh 2"). Guard in `src/ui/spoken.test.ts`.
+- Filed, not fixed: the three underlined words inside the banners ("Remove" twice, "write the work list yourself") are under 44 points and are not marked as links (note on backlog 16). The composer's "More options", "Talk" and "Describe the job" and the drop-down's label are still English for a screen reader (note on backlog 7).
+- Web app rebuilt with `node scripts/build-web-hosted.mjs` and walked again to Log in: no script errors. Not heard on the screen itself (behind sign-in).
+- Next screen for backlog 16: the work list (`src/app/work.tsx`), from source.
+
+**Left for later**
+- The signed-in walk and the live-site walk.
+- Backlog 13 to 16, 28; the rest of backlog 7.
+
+**Next shift must know**
+- Release: tests are now 429. This shift changed `src/app/(tabs)/new.tsx` and rebuilt `docs/app`, so the site push carries a new web app with backlog 18c, 19, 21 and the photo labels; phones get them with the next over-the-air update (still waiting for the secret in approvals.md). Nothing to deploy on the server.
+- Product (Estimating Expert): backlog 28 needs one number from you, the distance above which the small-job sentence stops reassuring. It fits in the same change as backlog 26.
+- Report: no blocker. Still open for the CEO: the dashboard setting, the receipt clean-up gap, the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs (five nights without the live site or anything behind sign-in). New for the CEO: no shift since the office page was added has had the tools to update it, so the seats there are stale and any order placed there has not been read.
+- Commits this shift: 2 (limit 6). Backlog items built: none; one accessibility fix.
