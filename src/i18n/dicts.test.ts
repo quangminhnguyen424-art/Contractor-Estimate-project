@@ -40,6 +40,15 @@ describe('the built-in languages', () => {
     expect(door.filter((s) => es[s] === undefined)).toEqual([]);
   });
 
+  it('Español covers what Log in can answer before anyone is signed in (no signal, unconfirmed email, too many tries)', () => {
+    const es = esJson as Dict;
+    const answers = ['No internet connection. Check your signal and try again.', 'Too many tries. Wait a minute and try again.',
+      'Confirm your email first: open the email from Studwise and tap the link, then log in. If it is not there, check spam or create the account again to get a new email.',
+      'Email or password is wrong.', 'That email already has an account. Sign in instead.'];
+    expect(answers.filter((s) => !all.includes(s))).toEqual([]);
+    expect(answers.filter((s) => es[s] === undefined)).toEqual([]);
+  });
+
   it('Español speaks to the user one way: the informal "tú", never "usted"', () => {
     const formal = /(^|[^\p{L}])(usted|ustedes|diga|dígalo|escriba|escríbalo|cotice|configure|revíselo|quiera|sus? (precios|cotizaciones|empresa|primer))(?!\p{L})/iu;
     const mixed = Object.entries(esJson as Dict).filter(([, t]) => formal.test(t)).map(([src]) => src);
