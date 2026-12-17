@@ -3,8 +3,8 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product shift, 2026-12-16, user value over effort):** READY, in this order: 21 (money charged that the job does not cost), 19 (a right price that reads like a mistake), 26 (every tile floor reads "155% above"). Then 18, 4, 7 with 15, 6, 24, 20, 27, 13, 12, 16, 14, 11, 9, 10, 8.
-Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). Built and on the web app, waiting for the app update on phones: 22, 5, 23.
+**Order to build (Product shift, 2026-12-16, user value over effort; statuses updated by Engineering the same night):** READY: 26 (every tile floor reads "155% above"; it builds on 19, which is now in). Then 18, 4, 7 with 15, 6, 24, 20, 27, 13, 12, 16, 14, 11, 9, 10, 8.
+Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). Built and on the web app, waiting for the app update on phones: 22, 5, 23, 21, 19.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
 Why: every new visitor taps a trial button and lands on a Log in form; "Create new account" is the last control on the screen (insight 1).
@@ -173,22 +173,22 @@ Seen on the built web app at phone size (insight 1 of 2026-12-14). Two parts.
 (b) Open: while the app waits to translate, the dark pill "Studwise is learning Español… 0%" sits on top of the Studwise mark at the top of Log in, and it shows before the visitor has an account, when the language screen has just said translation starts after sign-in. Next step: do not show the pill on the front door (before sign-in); test first on a pure helper that decides when the note shows (language chosen, work to do, signed in).
 (c) Fixed 2026-12-16 (Product shift, test first): two of the answers Log in can give before anyone is signed in had no Spanish, so a Spanish-speaking contractor with no signal read "No internet connection..." in English, and so did one whose email was not confirmed yet. Both are now in `src/i18n/es.json`, with a guard in `src/i18n/dicts.test.ts` that lists all five answers.
 
-## 19. READY (second): A small or a large job with the right price should not read like a mistake
+## 19. DONE-NOT-RELEASED (built by Engineering, 2026-12-16): A small or a large job with the right price should not read like a mistake
 Why: a 40 SF bath reads "21% above your preset. Check scope or quantities." and 900 SF of LVP reads "25% below your preset. Make sure nothing is missing." Both prices are right: fixed costs (protection, cleanup, a dump run, a set-up) are spread over less or more work (Code Reviewer and Estimating Expert, 2026-12-14 and 2026-12-15). A note that cries wolf on honest prices teaches the contractor to ignore it on the day something really is missing.
 Size: small (`src/engine/estimator.ts`, tests in `src/engine/engine.test.ts`, two sentences in the catalog and in Vietnamese). No screen file changes: the note card on the estimate draws whatever sentence it is given.
 
 Rule (Estimating Expert, 2026-12-16; it replaces "under half the default size", which the 40 SF bath itself did not meet): a job is small at 90% of the job type's starting size or less, and large at 150% or more. The starting size is the default of the job type's size question (bathroom 45 SF, flooring 500 SF).
 
 Acceptance checks (each one is a test that fails first)
-- [ ] A pure helper (for example `sizeClass(jobTypeId, size)`) gives: bathroom 40 → `'small'`, 41 → nothing, 60 → nothing, 68 → `'large'`; flooring 450 → `'small'`, 500 → nothing, 900 → `'large'`. Nothing for a job type priced per job (unit JOB), for a type with no size question or a starting size of 0 (a contractor's own type), and for a size of 0.
-- [ ] `compareMessage` takes the size class as one more, optional, argument. More than 20% above and `'small'`: the message is "{pct}% above {reference} ({rate}). Normal for a small job: fixed costs are spread over less work." More than 20% below and `'large'`: "{pct}% below {reference} ({rate}). Normal for a large job: fixed costs are spread over more work." The flag stays `high` / `low` in both.
-- [ ] Every other pairing reads exactly as today: above and large, below and small, in line, and any call without the size class.
-- [ ] The new sentences are used only when the reference is the preset. Against the contractor's own past jobs ("your average from N past jobs") the sentences stay as today.
-- [ ] `comparePrice` and `applyMarkup` both pass the size class, so the sentence does not change back when the contractor moves the markup on a saved estimate. Test: a bathroom estimate of 40 SF priced 25% above its preset keeps the small-job sentence after `applyMarkup`.
-- [ ] Catalog and Vietnamese (`node scripts/i18n-extract.mjs --check` green), as patterns in the same form as today's two:
+- [x] A pure helper (for example `sizeClass(jobTypeId, size)`) gives: bathroom 40 → `'small'`, 41 → nothing, 60 → nothing, 68 → `'large'`; flooring 450 → `'small'`, 500 → nothing, 900 → `'large'`. Nothing for a job type priced per job (unit JOB), for a type with no size question or a starting size of 0 (a contractor's own type), and for a size of 0.
+- [x] `compareMessage` takes the size class as one more, optional, argument. More than 20% above and `'small'`: the message is "{pct}% above {reference} ({rate}). Normal for a small job: fixed costs are spread over less work." More than 20% below and `'large'`: "{pct}% below {reference} ({rate}). Normal for a large job: fixed costs are spread over more work." The flag stays `high` / `low` in both.
+- [x] Every other pairing reads exactly as today: above and large, below and small, in line, and any call without the size class.
+- [x] The new sentences are used only when the reference is the preset. Against the contractor's own past jobs ("your average from N past jobs") the sentences stay as today.
+- [x] `comparePrice` and `applyMarkup` both pass the size class, so the sentence does not change back when the contractor moves the markup on a saved estimate. Test: a bathroom estimate of 40 SF priced 25% above its preset keeps the small-job sentence after `applyMarkup`.
+- [x] Catalog and Vietnamese (`node scripts/i18n-extract.mjs --check` green), as patterns in the same form as today's two:
   - "{0}% above {1} ({2}). Normal for a small job: fixed costs are spread over less work." → "Cao hơn {1} {0}% ({2}). Bình thường với việc nhỏ: chi phí cố định chia trên ít khối lượng hơn."
   - "{0}% below {1} ({2}). Normal for a large job: fixed costs are spread over more work." → "Thấp hơn {1} {0}% ({2}). Bình thường với việc lớn: chi phí cố định chia trên nhiều khối lượng hơn."
-- [ ] `npm test`, `npx tsc --noEmit` green; the web app rebuilt.
+- [x] `npm test`, `npx tsc --noEmit` green; the web app rebuilt.
 Not in this item: the two cases that depend on the answers, not the size (a tile floor, a basement with outside walls to finish). They are item 26.
 
 Where it shows (phone, estimate screen, the price check card; only the second sentence is new)
@@ -209,19 +209,19 @@ Numbers (Estimating Expert, 2026-12-16), for the shift that makes this READY:
 - Everything else in trim: one more exclusion on the painting job, "Baseboard, casings and doors unless listed" / "Len chân tường, nẹp và cửa trừ khi có ghi".
 - Primer: a repaint spot-primes its patches only. The clean way is a repaint task without the primer, but the painting job would then stop using `paint_room`, and a contractor's own price for `paint_room` would no longer apply to it. Needs a decision before it is built; the two points above can go without it.
 
-## 21. READY (first): A small share of a haul-away load should not buy a whole second dump run
+## 21. DONE-NOT-RELEASED (built by Engineering, 2026-12-16): A small share of a haul-away load should not buy a whole second dump run
 Why: the default kitchen needs about one and a quarter loads and is priced with two (Quality log, 2026-12-15). On a real job the old flooring rides out with the demolition load. The contractor's price is higher than the job costs, on the job type most users price.
 Size: small (`src/engine/estimator.ts`, tests in `src/engine/qa.test.ts` or `engine.test.ts`). No new wording.
 
 Rule (Estimating Expert, decisions.md 2026-12-15): at least one load whenever there is anything to haul; above one load, a remainder under one third of a load rides with the loads before it; one third or more is another load. Only the haul-away load is counted this way: boxes, sheets, bags and rolls still round up.
 
 Acceptance checks (each one is a test that fails first)
-- [ ] A pure helper (for example `haulLoads(raw: number)`) gives: 0.4 → 1, 1 → 1, 1.23 → 1, 1.3 → 1, 1.35 → 2, 2.25 → 2, 2.5 → 3.
-- [ ] Default kitchen: the materials list has 1 haul-away load (2 today). Kitchen with "Remove existing flooring" off: 1, as today.
-- [ ] Flooring job, LVP, remove existing: 500 SF → 1 load, 900 SF → 2, 1,500 SF → 2 (3 today).
-- [ ] Every other material in those estimates has the same purchase quantity as before the change.
-- [ ] "Money adds up on client documents" still passes for every job type, and the lines' materials still add up to the materials total.
-- [ ] Say in the shift log where the default kitchen now lands against its built-in price per SF (about 6% above today; it should come back to about 5%), and whether opening a saved estimate re-prices it. Presets are not changed.
+- [x] A pure helper (for example `haulLoads(raw: number)`) gives: 0.4 → 1, 1 → 1, 1.23 → 1, 1.3 → 1, 1.35 → 2, 2.25 → 2, 2.5 → 3.
+- [x] Default kitchen: the materials list has 1 haul-away load (2 today). Kitchen with "Remove existing flooring" off: 1, as today.
+- [x] Flooring job, LVP, remove existing: 500 SF → 1 load, 900 SF → 2, 1,500 SF → 2 (3 today).
+- [x] Every other material in those estimates has the same purchase quantity as before the change.
+- [x] "Money adds up on client documents" still passes for every job type, and the lines' materials still add up to the materials total.
+- [x] Say in the shift log where the default kitchen now lands against its built-in price per SF (about 6% above today; it should come back to about 5%), and whether opening a saved estimate re-prices it. Presets are not changed.
 No screen changes: the materials list shows one line fewer load.
 
 ## 22. DONE-NOT-RELEASED (built by the Product shift, 2026-12-15): Spanish speaks to the user one way
@@ -273,7 +273,7 @@ Numbers (Estimating Expert, 2026-12-16), for the shift that makes this READY:
 Decided (decisions.md, 2026-12-15): the narrower wording is the true one today. English and Vietnamese are complete; Spanish has the first screens built in and, like the other seven listed languages, is translated by Studwise after sign-in. Next step for the App Store Manager: change the listing sentence in the Studwell project drafts to say that (for example "In English and Vietnamese. Spanish and other languages are translated for you after you sign in."), before any store submission. The submission itself is the CEO's.
 Done in the draft, 2026-12-16 (Growth shift): the App Store listing draft in the Studwell project now carries the narrower sentence, and the Google Play draft takes its description from it. Left for the CEO: paste the same sentence into App Store Connect before Submit for Review (store sign-in is his). Closed by Product, 2026-12-16. What is left is not the team's: it is on the "Waiting on the CEO" line below.
 
-## 26. READY (third): Every tile floor reads "155% above your preset"; a basement with outside walls to finish reads 30% above
+## 26. READY (first): Every tile floor reads "155% above your preset"; a basement with outside walls to finish reads 30% above
 Why: 320 SF of tile on a crawlspace, old floor out, membrane, baseboard, was run and read line by line on 2026-12-16. Every line and quantity is right and the price per SF is a normal tile price. The note says "155% above your preset. Check scope or quantities." because the flooring job has one built-in price per SF, and it is a plank price. A tile setter who sees that on a correct estimate stops believing the note. The basement case was answered by Quality on 2026-12-16: about 30% above with 90 LF of outside wall, and the price is right.
 Size: small, after 19 (same function; build 19 first). `src/engine/estimator.ts`, tests in `src/engine/engine.test.ts`, two sentences.
 

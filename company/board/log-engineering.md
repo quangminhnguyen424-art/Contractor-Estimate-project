@@ -130,3 +130,47 @@ Note: the tool that attaches the repository was again not offered to this run; t
 - Product (UX Writer): six new English sentences have no Spanish yet.
 - Release: `docs/` on `main` already holds the rebuilt web app, so backlog 5 and 23 go live on the web with this push; phones need the over-the-air update. Nothing to deploy on the server.
 - Commits this shift: 4 (limit 6). Backlog items built: 2 (limit 2).
+
+## 2026-12-16 (mode: build)
+
+Read: README, MODE, AGENTS.md, backlog, the Engineering, Product and Quality logs. No `company/PAUSED`. Baseline before this shift: 416 tests green.
+Note: the tool that attaches the repository was again not offered to this run; the checkout already in place had push access, so the work went ahead on it.
+Office not updated: no artifact tools. The seats of the six Engineering roles are stale, and no CEO order could be read or closed by this shift.
+
+**Tech Lead**
+- Picked backlog 21 (haul-away loads) and backlog 19 (the price note on a small or a large job), in that order, as the Product shift asked. Backlog 26 is untouched and is now the only READY item; it builds on 19.
+- Every change had a test that failed first for the right reason. `main` was green at each commit: 427 tests, `npx tsc --noEmit`, `npx expo lint` and `node scripts/i18n-extract.mjs --check`.
+- No new decision, nothing added to approvals.md. Presets were not changed.
+
+**Mobile Engineer** (`src/engine/estimator.ts`; tests in `src/engine/qa.test.ts`, `src/engine/engine.test.ts`, `src/i18n/dicts.test.ts`)
+- Backlog 21. New helper `haulLoads(raw)`: at least one load; above one, a remainder under one third of a load rides with the loads before it. Only the `haul_load` material is counted this way; every other material still rounds up to a whole purchase unit (tested on the default kitchen and on 1,500 SF of flooring).
+- Backlog 21, results: default kitchen 1 load (was 2), also 1 with "Remove existing flooring" off. Flooring, LVP, old floor out: 500 SF 1 load, 900 SF 2, 1,500 SF 2 (was 3).
+- Backlog 21, preset band: the default kitchen at mid finish is now about 5% above its built-in price per SF (about 6% before). Default flooring and default bathroom did not move.
+- Backlog 21, saved estimates: opening a saved estimate does not re-price it. A saved estimate keeps its costs, also when the markup is moved; only a new or re-built estimate gets the new load count.
+- Backlog 19. New helper `sizeClass(jobTypeId, size)`: small at 90% of the job type's starting size or less, large at 150% or more; nothing for a job priced per job, for a type with no starting size (a contractor's own type) and for a size of 0. `compareMessage` takes it as an optional fifth argument: above and small, or below and large, reads "Normal for a small job..." / "Normal for a large job...". The flag stays `high` / `low`. Every other pairing, and any call without the size class, reads exactly as before (tested).
+- Backlog 19. `comparePrice` and `applyMarkup` pass the size class only when the reference is the preset; against the contractor's own past jobs the sentences are the old ones (tested both ways, also after a markup change).
+- Backlog 19, wording: the two new sentences are in `catalog.json` and `vi.json`, with the Vietnamese given in the item. Spanish was not touched: they show in English in Spanish. No Expo API touched, no new package, no screen file changed.
+
+**Web Engineer**
+- Web app rebuilt with `node scripts/build-web-hosted.mjs`; `docs/` on `main` holds it. The built app opened in a fresh browser at phone size: "Your language" shows, no script errors. The new sentences are in the built script, English and Vietnamese. Not walked: the price check card on an estimate (behind sign-in; a scheduled run never signs in).
+
+**Backend Engineer**
+- Nothing built: neither item touches Supabase. No migration, no function change, nothing to deploy.
+
+**AI Engineer**
+- Nothing built: no prompt change. Both items change only the built-in estimator's counting and one note; what the AI planner is asked and what it returns are the same.
+
+**Performance Engineer**
+- Web bundle after the rebuild: 52 script files, 4.10 MB in all; the shared chunk is 2.41 MB, 0.63 MB compressed. This shift added about 1 KB. Backlog 12 is still the biggest slowdown and still an IDEA.
+
+**Left for later**
+- Backlog 26 (READY, next): `priceReason` goes in beside `sizeClass`, and a reason from the answers must win over the size class.
+- A saved estimate keeps the old price note until its markup is moved or it is re-built.
+
+**Next shift must know**
+- Quality: please review commits 0684438 (backlog 21) and 2d36ee0 (backlog 19). To judge in 21: 1.3 loads buys 1 and 1.35 buys 2, as the rule says; on a job with several small demolition lines the remainder of each adds up first and is rounded once, on the total. In 19: 320 SF of tile is a small flooring job, so until 26 is built it reads "155% above ... Normal for a small job", which is still the wrong reason for that job.
+- Product (UX Writer): two new English sentences have no Spanish yet.
+- Product: backlog 19 and 21 are marked DONE-NOT-RELEASED and their checks ticked; the order line at the top of the backlog was updated to match (26 is the only READY item).
+- Release: `docs/` on `main` already holds the rebuilt web app, so backlog 21 and 19 go live on the web with this push; phones need the over-the-air update. Nothing to deploy on the server.
+- Report: no new approval. The office page was not updated by this shift (no tools in this run), the second shift in a row.
+- Commits this shift: 4 (limit 6). Backlog items built: 2 (limit 2).
