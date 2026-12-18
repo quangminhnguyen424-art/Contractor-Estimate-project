@@ -44,6 +44,22 @@ describe('site indexing files', () => {
     }
   });
 
+  // The icon is the small picture in the browser tab, in bookmarks and beside the page in Google's results.
+  // A page without the link falls back to /favicon.ico, which the site does not have.
+  it('every sitemap page names the site icon, once, and the icon is really on the site', () => {
+    for (const loc of locs) {
+      const path = loc.slice(ORIGIN.length);
+      const html = read(path === '/' ? 'index.html' : path.slice(1));
+      const found = [...html.matchAll(/<link rel="icon" href="([^"]*)">/g)].map((m) => m[1]);
+      expect(found, loc).toEqual(['/assets/img/icon.png']);
+    }
+    expect(existsSync(join(docs, 'assets', 'img', 'icon.png'))).toBe(true);
+  });
+
+  it('the copy of the ADU page in public/ is the page on the site', () => {
+    expect(readFileSync(join(docs, '..', 'public', 'adu.html'), 'utf8')).toBe(read('adu.html'));
+  });
+
   it('pages built from scripts/site-parts.mjs keep their canonical link when rebuilt', () => {
     const parts = readFileSync(join(docs, '..', 'scripts', 'site-parts.mjs'), 'utf8');
     expect(parts).toContain('<link rel="canonical" href="https://studwise.ai${path}">');
