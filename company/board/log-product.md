@@ -173,3 +173,50 @@ No `company/PAUSED`. The repository was already attached to this run (the add_re
 - Release: this push changes `docs/`, so the web app on the site carries the two Spanish sentences; phones get them with the app update that still waits on the secret. Nothing to deploy on the server.
 - Report: no new approval. The office page was not updated by this shift (no tools in this run); if that repeats, the CEO sees stale seats for the five Product roles.
 - Tests 416 passed (was 415), `npx tsc --noEmit` clean, `npx expo lint` clean, `i18n-extract --check` green. Commits this shift: 2 (limit 6). Backlog items built: none; one copy fix (18c).
+
+## 2026-12-17 (mode: build)
+No `company/PAUSED`. The repository was already attached to this run (the add_repo tool was not offered; the clone in place was used and pulled). Since the last Product shift: Engineering built 21 and 19, Quality reviewed them and filed 28, Release recorded the web at 9ecf87a, Growth added the home page's structured data.
+
+**CEO orders (office)**
+- Office not updated: no artifact tools. The tools named in OFFICE.md were not offered to this run; the differently named artifact database tool was listed and was not used, as OFFICE.md and the Report log of 2026-12-17 say. The orders list could not be read and no seat was written. An order the CEO left in the office is still `new`.
+
+**Product Manager**
+- Statuses brought in line with releases.md: 5, 19, 21, 22 and 23 are released on the web app and wait for the app update on phones.
+- Re-ranked. Top 3 READY, each with acceptance checks: 29 (new: the client signing page tells a homeowner with no signal that the link is dead), 26 (tile floor and basement price note, unchanged), 28 (was an IDEA from Quality: a limit on "Normal for a small job"; the rule is now decided).
+- Why 29 goes first: decisions.md. Why 28 is third: it changes the same function as 26 and is cleaner on top of it.
+- New IDEAs: 30 (the basement's area answer moves no line), 31 (a small room buys a 5-gallon bucket of paint), 32 (the reset page in the user's language, with the app's password rule). Notes added to 24 (small dumpster, with numbers) and 27 (the per-room bathroom lines do not shrink either). 24 has every number it needs and is the next to be made READY.
+
+**UX Researcher**
+- Walked a flow no shift had walked: the two pages people reach from a link in a message, at phone size, fresh browser, every outside request blocked. The client's signing page (`docs/sign.html`: no token, a made-up token, in English, Vietnamese and Spanish) and "Choose a new password" (`docs/reset.html`: no link, browser set to Vietnamese, a made-up link and a submit).
+- Signing page: clear and in the client's language, but a phone with no signal reads "This link isn't available. Ask your contractor to send a new one." (backlog 29). Small: the foot and the tab title stay English.
+- Reset page: "Failed to fetch" with no signal (fixed this shift), English only, a weaker password rule on the page than in the app (backlog 32).
+- 3 insights added, each with its source. Support messages: 0 (Growth log). Store reviews: not readable.
+
+**UI Designer**
+- Compared two screens with the design direction: the signing page's "This link isn't available" card and "Choose a new password". Both are in the look: paper background, the mark and the name, a serif title, one white card, bank green for the one button, the warm red only for the error. Nothing to file on the look. (The two webfonts could not load in this run; the faces were checked in the page's styles, not by eye.)
+- Sketch for the top item (29) is in the item: the same white card with one bank green button, no new color or icon. 28 shows the card as it was before item 19 (sketch in the item). 26 keeps its sketch.
+
+**UX Writer and Localization**
+- Copy touched since the last run: the two price note sentences of backlog 19 (English and Vietnamese present; no built-in Spanish, by the decision of 2026-12-15, which stands), the photo button label (made of words already in the catalog), the home page's structured data (repeats what the page prints). `node scripts/i18n-extract.mjs --check` is green.
+- Fixed, test first: "Choose a new password" with no signal now says "No internet connection. Check your signal and try again.", the sentence Log in uses. New guard `src/site/resetPage.test.ts` (failed first); `docs/reset.html` and `public/reset.html` changed together; walked again on the page: the sentence shows.
+- Wording for backlog 29 in the signing page's ten languages is in the item. The text line reuses the sentence each language already has; only a title and a button label are new. The page promises nothing about the link (decisions.md).
+
+**Estimating Domain Expert**
+- Ran 2 jobs through the built-in estimator (not the AI planner: that needs a signed-in account and paid AI calls): a 20 SF powder room with no shower or tub; a 7-square detached garage roof.
+- Powder room: quantities right, price believable, the note reads "Normal for a small job" and that is true. Over-bought: full bathroom demolition and 8 sheets of drywall (note on 27), a 5-gallon bucket of paint (31).
+- Garage roof: every roofing line and purchase right, price per square normal for a small roof. Over-bought: a 30-yard dumpster (numbers added to 24); the floor protection line is the known one (24).
+- Answered Quality on 28 with a size sweep of six job types (bathroom 20 to 150 SF, flooring 60 to 3,000, kitchen 70 to 300, painting 150 to 4,000, roofing 400 to 5,000, basement 300 to 2,000): the limit is on the total, 120% and 80% of a starting-size job at the preset (decisions.md). Checked against the estimator: every honest job in the sweep stays inside (the closest are the kitchen at about 2% and the small bathrooms at about 16% over); a bathroom with one zero too many in the tile area lands at about twice, outside.
+- Found in the sweep: the basement price does not move with the area at all (30).
+
+**Left for later**
+- The AI planner was not judged (same reason as before). Backlog 8 stays blocked.
+- The live site was not walked: not reachable from a scheduled run. The signed-in screens were not walked: a scheduled run never signs in. A real signing link and a real reset link were not used: neither is ours to make.
+- The office page (see above).
+
+**Next shift must know**
+- Engineering: take 29 and 26 (limit 2), in that order; 28 the night after, on top of 26. 29 touches only `public/sign.html`, its copy in `docs/` and one new test: no web app rebuild. In 29, "This link isn't available" stays for a missing token and for a server answer with no row; every failed request gets the new card. In 28, do not move the 120% / 80% limit; report numbers that surprise you.
+- Engineering: `docs/app` was not rebuilt this shift (no change under `src/` that the app loads; the new file is a test). `docs/reset.html` changed by hand, together with `public/reset.html`.
+- Quality: please review the one-line change in `docs/reset.html` (commit "Choose a new password..."), and read the ten-language table in backlog 29 once before or after it is built; Korean, Tagalog, Russian, Ukrainian and Hindi were written without a native reader.
+- Release: this push changes `docs/reset.html`, so the site carries the new sentence after the Pages deploy. Nothing for the server, nothing new for phones.
+- Report: no new approval. The office page was again not updated (no tools in this run). New for the CEO, if he wants it in the report: clients on a weak signal are being told their signing link is dead (fix is first in the queue for tonight).
+- Tests 435 passed (was 433), `npx tsc --noEmit` clean, `npx expo lint` clean, `i18n-extract --check` green. Commits this shift: 2 (limit 6). Backlog items built: none; one copy fix on the reset page.

@@ -3,8 +3,8 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product shift, 2026-12-16, user value over effort; statuses updated by Engineering the same night):** READY: 26 (every tile floor reads "155% above"; it builds on 19, which is now in). Then 18, 4, 7 with 15, 6, 24, 20, 27, 13, 12, 16, 14, 11, 9, 10, 8.
-Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). Built and on the web app, waiting for the app update on phones: 22, 5, 23, 21, 19.
+**Order to build (Product shift, 2026-12-17, user value over effort):** READY: 29 (a homeowner with a weak signal is told the signing link is dead), then 26 (every tile floor reads "155% above"), then 28 (the calm small-job sentence gets a limit; same function as 26, build it after 26). Then 24 (numbers complete, next to be made READY), 18, 4, 7 with 15, 6, 32, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
+Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
 Why: every new visitor taps a trial button and lands on a Log in form; "Create new account" is the last control on the screen (insight 1).
@@ -72,7 +72,7 @@ Built 2026-12-14 (Engineering). Deployed 2026-12-15 (Release): `ai` and `receipt
 ## 4. IDEA: AI stop messages inside the composer, in the user's language
 The server's messages for a paused budget, a used-up day and a missing plan arrive in English and are shown as a chat bubble on Home or a banner on New estimate. The app drops the server's `code` (`ai_budget`, `no_plan`, `free_plan`). Next step: keep the code, show the app's own translated sentence in place of the composer while AI is stopped, with the way out (Quick price; Me → Your plan). Proposed wording for a paused trial: "Studwise AI is paused on free trials until the 1st, or until your first payment goes through. Everything else keeps working."
 
-## 5. DONE-NOT-RELEASED (built by Engineering, 2026-12-15): LVP on a concrete slab has no moisture barrier
+## 5. RELEASED on the web app (2026-12-16), DONE-NOT-RELEASED on phones: LVP on a concrete slab has no moisture barrier
 Why: 900 SF of LVP on a slab listed demo, plank, transitions and baseboard only (insight 3 of 2026-12-13). A missing vapor barrier on a slab is a call-back the contractor pays for; a missing line is money left off a signed job.
 Size: small (`src/engine/catalog.ts`, `src/engine/jobTypes.ts`, tests in `src/engine/qa.test.ts`). Same pattern as the membrane that tile already gets on a wood subfloor: decided by "What's under the floor?", no new question.
 
@@ -175,7 +175,7 @@ Seen on the built web app at phone size (insight 1 of 2026-12-14). Two parts.
 (b) Open: while the app waits to translate, the dark pill "Studwise is learning Español… 0%" sits on top of the Studwise mark at the top of Log in, and it shows before the visitor has an account, when the language screen has just said translation starts after sign-in. Next step: do not show the pill on the front door (before sign-in); test first on a pure helper that decides when the note shows (language chosen, work to do, signed in).
 (c) Fixed 2026-12-16 (Product shift, test first): two of the answers Log in can give before anyone is signed in had no Spanish, so a Spanish-speaking contractor with no signal read "No internet connection..." in English, and so did one whose email was not confirmed yet. Both are now in `src/i18n/es.json`, with a guard in `src/i18n/dicts.test.ts` that lists all five answers.
 
-## 19. DONE-NOT-RELEASED (built by Engineering, 2026-12-16): A small or a large job with the right price should not read like a mistake
+## 19. RELEASED on the web app (2026-12-17), DONE-NOT-RELEASED on phones: A small or a large job with the right price should not read like a mistake
 Why: a 40 SF bath reads "21% above your preset. Check scope or quantities." and 900 SF of LVP reads "25% below your preset. Make sure nothing is missing." Both prices are right: fixed costs (protection, cleanup, a dump run, a set-up) are spread over less or more work (Code Reviewer and Estimating Expert, 2026-12-14 and 2026-12-15). A note that cries wolf on honest prices teaches the contractor to ignore it on the day something really is missing.
 Size: small (`src/engine/estimator.ts`, tests in `src/engine/engine.test.ts`, two sentences in the catalog and in Vietnamese). No screen file changes: the note card on the estimate draws whatever sentence it is given.
 
@@ -211,7 +211,7 @@ Numbers (Estimating Expert, 2026-12-16), for the shift that makes this READY:
 - Everything else in trim: one more exclusion on the painting job, "Baseboard, casings and doors unless listed" / "Len chân tường, nẹp và cửa trừ khi có ghi".
 - Primer: a repaint spot-primes its patches only. The clean way is a repaint task without the primer, but the painting job would then stop using `paint_room`, and a contractor's own price for `paint_room` would no longer apply to it. Needs a decision before it is built; the two points above can go without it.
 
-## 21. DONE-NOT-RELEASED (built by Engineering, 2026-12-16): A small share of a haul-away load should not buy a whole second dump run
+## 21. RELEASED on the web app (2026-12-17), DONE-NOT-RELEASED on phones: A small share of a haul-away load should not buy a whole second dump run
 Why: the default kitchen needs about one and a quarter loads and is priced with two (Quality log, 2026-12-15). On a real job the old flooring rides out with the demolition load. The contractor's price is higher than the job costs, on the job type most users price.
 Size: small (`src/engine/estimator.ts`, tests in `src/engine/qa.test.ts` or `engine.test.ts`). No new wording.
 
@@ -226,10 +226,10 @@ Acceptance checks (each one is a test that fails first)
 - [x] Say in the shift log where the default kitchen now lands against its built-in price per SF (about 6% above today; it should come back to about 5%), and whether opening a saved estimate re-prices it. Presets are not changed.
 No screen changes: the materials list shows one line fewer load.
 
-## 22. DONE-NOT-RELEASED (built by the Product shift, 2026-12-15): Spanish speaks to the user one way
+## 22. RELEASED on the web app (2026-12-16), DONE-NOT-RELEASED on phones: Spanish speaks to the user one way
 Seven sentences in `src/i18n/es.json` used the formal "usted" (Quality counted three; the test found seven: the two composer hints, "Price your first job", "Set up your company", the quote header note, the cost note and the judgment note). All now use "tú", like the first screens. Guard: a test in `src/i18n/dicts.test.ts` fails if a formal form comes back. The web app was rebuilt in the same commit; phones get it with the app update.
 
-## 23. DONE-NOT-RELEASED (built by Engineering, 2026-12-15): Basement conversions are priced as if the floor were wood, and the newly finished outside walls are left bare
+## 23. RELEASED on the web app (2026-12-16), DONE-NOT-RELEASED on phones: Basement conversions are priced as if the floor were wood, and the newly finished outside walls are left bare
 Why: two jobs judged on 2026-12-15 (insight 1 of that day). (a) The basement job starts with "What's under the floor?" on Crawlspace, so a new bathroom in a basement comes out with no line for cutting the slab, trenching and patching for its drains unless the contractor changes an answer in the Property group. (b) With 90 LF of bare outside wall to finish, the walls are framed, insulated and drywalled, then nothing paints them and no baseboard goes on them: paint and baseboard only follow the new inside walls. Both are the contractor's money on a signed job.
 Size: small (`src/engine/jobTypes.ts`, `src/engine/catalog.ts`, tests in `src/engine/qa.test.ts`). One new question, one new price-book task, two new sentences.
 
@@ -270,12 +270,13 @@ Numbers (Estimating Expert, 2026-12-16), for the shift that makes this READY:
 - New price-book task `roof_protection` ("Protect landscaping, siding and driveway", unit EA, trade general, Vietnamese "Bảo vệ cây cảnh, tường ngoài và lối xe"), labor equal to `site_protection`. New material: a heavy tarp, about 20 by 30 ft, four per job, each priced at about twice a roll of plastic sheeting. The roofing job uses it in place of `site_protection`; every other job keeps `site_protection`.
 - Nails: `roof_nails` in `roof_shingles` goes from 0.12 to 0.06 of a box per square (about 430 nails: four per shingle, plus starter, caps and waste). No other task uses that box. The 24-square job then buys 2 boxes, not 4.
 - A saved roof estimate that is re-built gets the new first line and fewer nails; its price moves by well under 1%. Say so in the shift log when it is built.
+Added 2026-12-17 (Estimating Expert, a 7-square detached garage roof run and read line by line): every roofing line and purchase is right for the job (24 bundles, one roll of underlayment, one roll of ice and water, 12 drip edge pieces, one bundle of cap), and the price per square is a normal one for a small roof. One more thing a roofer would doubt: the job buys a 30-yard dumpster, the same one a 28-square house gets. Seven squares of one layer is about one ton: a 10-yard box or one trailer load. Numbers: a new material, a 10-yard dumpster at about six tenths of the 30-yard price; `roof_dumpster` uses it when squares times layers is 10 or less, and the 30-yard one above that as today. Goes in the same change as the protection task and the nails.
 
 ## 25. RELEASED (in the listing draft, 2026-12-16; closed): The store listing promises Spanish; the app has Spanish first screens (from the Growth log, 2026-12-15)
 Decided (decisions.md, 2026-12-15): the narrower wording is the true one today. English and Vietnamese are complete; Spanish has the first screens built in and, like the other seven listed languages, is translated by Studwise after sign-in. Next step for the App Store Manager: change the listing sentence in the Studwell project drafts to say that (for example "In English and Vietnamese. Spanish and other languages are translated for you after you sign in."), before any store submission. The submission itself is the CEO's.
 Done in the draft, 2026-12-16 (Growth shift): the App Store listing draft in the Studwell project now carries the narrower sentence, and the Google Play draft takes its description from it. Left for the CEO: paste the same sentence into App Store Connect before Submit for Review (store sign-in is his). Closed by Product, 2026-12-16. What is left is not the team's: it is on the "Waiting on the CEO" line below.
 
-## 26. READY (first): Every tile floor reads "155% above your preset"; a basement with outside walls to finish reads 30% above
+## 26. READY (second): Every tile floor reads "155% above your preset"; a basement with outside walls to finish reads 30% above
 Why: 320 SF of tile on a crawlspace, old floor out, membrane, baseboard, was run and read line by line on 2026-12-16. Every line and quantity is right and the price per SF is a normal tile price. The note says "155% above your preset. Check scope or quantities." because the flooring job has one built-in price per SF, and it is a plank price. A tile setter who sees that on a correct estimate stops believing the note. The basement case was answered by Quality on 2026-12-16: about 30% above with 90 LF of outside wall, and the price is right.
 Size: small, after 19 (same function; build 19 first). `src/engine/estimator.ts`, tests in `src/engine/engine.test.ts`, two sentences.
 
@@ -289,6 +290,7 @@ Acceptance checks (each one is a test that fails first)
   - "{0}% above {1} ({2}). Tile runs well above a plank price per SF." → "Cao hơn {1} {0}% ({2}). Sàn gạch có giá mỗi SF cao hơn nhiều so với sàn ván."
   - "{0}% above {1} ({2}). Finishing the outside walls adds to the price per SF." → "Cao hơn {1} {0}% ({2}). Hoàn thiện tường ngoài làm tăng giá mỗi SF."
 - [ ] `node scripts/i18n-extract.mjs --check`, `npm test`, `npx tsc --noEmit` green; the web app rebuilt.
+After this item: 28 puts a limit on the two size sentences of item 19. The two sentences of this item get no limit in 28 (a tile floor is honestly two to three times a plank price).
 Not in this item, and the better answer later: a second built-in flooring price for tile, so a tile floor is compared with a tile price. That changes how presets are stored and shown in Pricing; it needs its own item and a look at saved presets first.
 
 Where it shows: the same price check card as item 19, same tone, one sentence changed.
@@ -303,8 +305,90 @@ Where it shows: the same price check card as item 19, same tone, one sentence ch
 
 ## 27. IDEA: A large bathroom gets a small bathroom's demolition, drywall and trench (from the Estimating Expert, 2026-12-16)
 An 85 SF primary bath (tiled shower, two vanities, drains moved, on a slab) is priced in line and nearly every line is right. Three lines do not grow with the room: "Bathroom demolition" and "Moisture-resistant drywall, bathroom" are one each whatever the floor area (the drywall line buys 8 sheets; a gutted 85 SF bath takes about 12), and the slab trench is 10 LF whether one fixture moves or three. Together it is a few percent of the job, in the contractor's disfavor. Next step: let the two per-room lines grow above about 60 SF of floor, and ask for the trench length as the basement job does ("Distance to main drain"). A saved estimate must keep its lines, so this needs a new answer or a decision first, as items 17 and 23 did.
+Added 2026-12-17 (Estimating Expert, a 20 SF powder room with no shower or tub, run and read line by line): the same two lines do not shrink either. The half bath gets the full "Bathroom demolition" and 8 sheets of moisture-resistant drywall; its walls and ceiling take about 5, and a room with no shower or tub is usually patched, not re-boarded. Everything else is right (22 SF of tile, membrane on the wood floor, three stops, wax ring, fan, one circuit, small-room paint) and the price is a believable one for a gutted half bath. When this item is specified, the per-room lines should follow the floor area in both directions, and "Shower / tub: None" should be allowed to mean patching.
 
-## 28. IDEA: "Normal for a small job" has no upper limit (from the Quality log, 2026-12-17)
-Since item 19, any price more than 20% above the preset on a small job reads "Normal for a small job", however far above it is. Steps: `compareMessage(3, 300, 'your preset', 'SF', 'small')` gives "300% above your preset ($300/SF). Normal for a small job: fixed costs are spread over less work." The same holds for a large job far below its preset. A quantity typed with one zero too many on a 40 SF bath is then told it is normal; the flag and the color stay as a warning, only the sentence reassures. For the Estimating Expert to decide: up to what distance fixed costs explain the gap (above it, the old "Check scope or quantities." / "Make sure nothing is missing." returns). Size: small, same function as items 19 and 26; one more test. Not a release blocker: item 19 is still better than the old note on honest prices.
+## 28. READY (third, after 26): "Normal for a small job" has no upper limit (from the Quality log, 2026-12-17)
+Why: since item 19, any price more than 20% above the preset on a small job reads "Normal for a small job", however far above it is (Quality's steps: a 40 SF bath priced at four times its preset per SF is told it is normal). A quantity typed with one zero too many is then reassured. The flag and the color stay a warning; only the sentence is wrong.
+Size: small (`src/engine/estimator.ts`, tests in `src/engine/engine.test.ts`). No new wording, no screen change. Same function as 19 and 26: build it after 26.
+
+Rule (Estimating Expert, 2026-12-17, decisions.md): there is no single distance. Honest small jobs run from 30% to more than 150% above the preset, depending only on how small they are (measured: a 30 SF bath about 70% above, 100 SF of plank about 80%, one 150 SF room painted about 180%, a 400 SF roof about 160%). What holds for all of them: a small job never costs more in total than a job of the starting size, and a large job never costs less. So fixed costs explain the gap only while
+- small: the price is no more than 120% of (preset per unit x the job type's starting size);
+- large: the price is no less than 80% of (preset per unit x the job type's starting size).
+The 20% is the same band the note already uses. Outside the limit the old sentences return ("Check scope or quantities." / "Make sure nothing is missing.").
+
+Acceptance checks (each one is a test that fails first)
+- [ ] A pure helper (for example `sizeExplains(jobTypeId, size, diff)`, where `diff` is the fraction above or below the preset per unit) returns true or false. Bathroom (starting size 45): 40 SF at +31% → true; 40 SF at +40% → false; 40 SF at +300% → false (Quality's case); 20 SF at +151% → true; 20 SF at +200% → false. Flooring (500): 100 SF at +80% → true; 100 SF at +550% → false; 1,500 SF at -26% → true; 900 SF at -60% → false. Bathroom 150 SF at -58% → true; 68 SF at -50% → false. False for a size that is neither small nor large, and for a job type with no starting size.
+- [ ] `comparePrice` and `applyMarkup` pass the size class to `compareMessage` only when the helper says true. Otherwise the message is the one from before item 19, word for word.
+- [ ] Every built-in job still reads as today: the size sweep the expert ran (bathroom 20 to 150 SF, flooring 60 to 3,000, kitchen 70 to 300, painting 150 to 4,000, roofing 400 to 5,000, basement 300 to 2,000, all other answers at their defaults) keeps the calm sentence wherever it has it now. Pick four of them as tests: bathroom 20 SF, flooring 60 SF, kitchen 70 SF (the closest to the limit, about 2% over the starting-size price), bathroom 150 SF.
+- [ ] One typing mistake as a test: the default bathroom at 40 SF with "Floor tile area" 400 reads "Check scope or quantities." (measured by the expert: about twice the starting-size price, well past the limit). Known and accepted: on flooring, painting and roofing a small job sits far under the limit, so only a large mistake crosses it there.
+- [ ] Against the contractor's own past jobs: as today (no size sentence at all).
+- [ ] The tile and outside-wall sentences of item 26 are not limited by this item.
+- [ ] After `applyMarkup` on a saved estimate the same rule holds (test: the mistyped bathroom keeps "Check scope or quantities." after the markup is moved).
+- [ ] `npm test`, `npx tsc --noEmit` green; `node scripts/i18n-extract.mjs --check` green with no new string; the web app rebuilt.
+
+Where it shows: the price check card of item 19, no change to the card. Past the limit it reads as it did before item 19:
+```
++--------------------------------------+
+| (!)  [price]/SF for 40 SF  (bold)    |
+| 300% above your preset ([preset]/SF).|
+| Check scope or quantities.           |
++--------------------------------------+
+```
+
+## 29. READY (first): A homeowner with a weak signal is told the signing link is dead
+Why: the page a client opens to read and sign a quote (`/sign.html`) was walked at phone size with the server out of reach, 2026-12-17 (insight 1 of that day). It says "This link isn't available. Ask your contractor to send a new one." The link is fine; the phone has no signal. The homeowner stops, the contractor sends a second link for nothing, and the signature, which is the contractor's sale, waits. The same page already tells the truth when sending a signature fails ("Could not send. Check your connection and try again.").
+Size: small (`public/sign.html` and its copy `docs/sign.html`, one new test file in `src/site/`). No server change, no app change, no web app rebuild. Owner: Web Engineer.
+
+Acceptance checks
+- [ ] Test first (`src/site/signPage.test.ts`, in the manner of `resetPage.test.ts`): `docs/sign.html` holds the three new sentences below in each of its ten languages (en, vi, es, zh, ko, tl, ru, uk, pt, hi), and `public/sign.html` is the same file.
+- [ ] When the first request gets no usable answer (the browser's request fails, or the server answers with an error status), the page shows the card below: the title, the text and a "Try again" button. It does not show "This link isn't available".
+- [ ] "Try again" repeats the same request without reloading the page. While it runs the page shows "Loading…". Success shows the document exactly as today; another failure shows the same card again.
+- [ ] Unchanged: an address with no token, and a server answer with no row for the token, read "This link isn't available. Ask your contractor to send a new one." An expired link reads "This link has expired". A signed one shows the signed document.
+- [ ] Unchanged: the two messages when sending a signature or a question fails.
+- [ ] The button is a real `<button>`, 44 points high or more, in the page's language, and the "English" switch in the bar changes all three sentences.
+- [ ] Walked on the built page at phone size, in English and in Vietnamese: server blocked → the new card; server allowed again, tap "Try again" with a made-up token → "This link isn't available". No script errors. Say in the shift log that it was walked.
+- [ ] `npm test` and `npx tsc --noEmit` green.
+
+Wording (UX Writer; the text is the second sentence each language already uses when sending fails, so only the titles and the button are new words)
+| | Title | Text | Button |
+|---|---|---|---|
+| en | Can't load this right now | Check your connection and try again. | Try again |
+| vi | Chưa tải được trang này | Anh/chị kiểm tra kết nối rồi thử lại. | Thử lại |
+| es | No se pudo cargar por ahora | Revise su conexión e inténtelo de nuevo. | Intentar de nuevo |
+| zh | 暂时无法加载 | 请检查网络后重试。 | 重试 |
+| ko | 지금은 불러올 수 없습니다 | 연결을 확인하고 다시 시도하세요. | 다시 시도 |
+| tl | Hindi ma-load sa ngayon | Tingnan ang koneksyon at subukang muli. | Subukang muli |
+| ru | Не удалось загрузить | Проверьте подключение и попробуйте снова. | Повторить |
+| uk | Не вдалося завантажити | Перевірте з’єднання та спробуйте ще раз. | Спробувати ще раз |
+| pt | Não foi possível carregar agora | Verifique sua conexão e tente novamente. | Tentar novamente |
+| hi | अभी लोड नहीं हो सका | अपना कनेक्शन जाँचें और फिर से कोशिश करें। | फिर से कोशिश करें |
+The page speaks formally to the client in Vietnamese and Spanish (anh/chị, usted), unlike the app: keep that.
+
+Screen sketch (phone; the same white card as "This link isn't available", one button added)
+```
++--------------------------------------+
+| [mark] Studwise AI          English  |
++--------------------------------------+
+|  +--------------------------------+  |
+|  |             ( ! )              |  |
+|  |  Can't load this right now     |  |   <- serif, as the title today
+|  |  Check your connection and     |  |
+|  |  try again.          (muted)   |  |
+|  |                                |  |
+|  |  [        Try again         ]  |  |   <- bank green, full width of the card
+|  +--------------------------------+  |
+|       Sent with Studwise AI          |
++--------------------------------------+
+```
+One button in the page's own green (`--accentDark`), the same shape as "Accept and sign". No new color, no new icon. The round warning mark stays as it is.
+
+## 30. IDEA: On the basement job the answer "Area being converted" changes nothing in the price (from the Estimating Expert, 2026-12-17)
+The basement job was priced at 300, 500, 700, 1,200 and 2,000 SF with every other answer left alone: the price is the same to the dollar. The walls, doors, rooms and fixtures drive every line; no line follows the floor area. So the price check card moves from "112% above" to "68% below" on the size answer alone, and since item 19 it calls both ends normal. A contractor who doubles the area expects the price to move: more lights and outlets, more protection and cleanup, more heat. Next step for the Estimating Expert: name the lines that should follow the area (and by how much) so that the default 600 SF job does not move; a saved estimate must keep its lines. Item 28 does not help here: the total never moves, so it always sits inside the limit.
+
+## 31. IDEA: A small room buys a 5-gallon bucket of paint (from the Estimating Expert, 2026-12-17)
+The small-room paint task (bathrooms under 150 SF) needs about two gallons, and the materials list rounds that up to one 5-gallon bucket, because wall paint exists in the price book only as a bucket. On a 20 SF powder room that is the largest single over-buy on the list. Next step: a one-gallon wall paint in the price book and the small-room task buying gallons; check that a contractor's own bucket price still applies to the tasks that keep the bucket.
+
+## 32. IDEA: "Choose a new password" in the user's language, with the app's password rule (from the UX Researcher, 2026-12-17)
+The page behind the reset email (`/reset.html`) is English only: a contractor who tapped "Quên mật khẩu?" in a Vietnamese app lands on an English page. It asks for "8 or more characters", while the app's own Create account and Change password ask for an uppercase letter, a lowercase letter and a number as well; what the server then accepts was not tested (no account is ours to reset), and a refusal from the server is shown in the server's own English words. Fixed 2026-12-17 (Product shift, test first): with no signal the page said "Failed to fetch"; it now says "No internet connection. Check your signal and try again." Next step: Vietnamese and Spanish on the page, chosen from the browser's language as the signing page does; the same password checks as the app before sending; one plain sentence for any refusal the page does not know.
 
 Waiting on the CEO (not for the team): paste the new language sentence into App Store Connect before Submit for Review (item 25); iPhone screen recording for Apple review; Stripe sign-in and keys; lawyer and insurance; D-U-N-S for Google Play.
