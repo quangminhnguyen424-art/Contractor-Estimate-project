@@ -2193,6 +2193,8 @@
 "{0} × {1}, {2} {3} each ({4} {5} total), same scope and finish.": "{0} × {1}, {2} {3} each ({4} {5} total), same scope and finish.",
 "{0} — {1}. Reply STOP to opt out.": "{0} — {1}. Reply STOP to opt out.",
 "{0}% above {1} ({2}). Check scope or quantities.": "Cao hơn {1} {0}% ({2}). Kiểm tra phạm vi hoặc số lượng.",
+"{0}% above {1} ({2}). Tile runs well above a plank price per SF.": "Cao hơn {1} {0}% ({2}). Sàn gạch có giá mỗi SF cao hơn nhiều so với sàn ván.",
+"{0}% above {1} ({2}). Finishing the outside walls adds to the price per SF.": "Cao hơn {1} {0}% ({2}). Hoàn thiện tường ngoài làm tăng giá mỗi SF.",
 "{0}% above {1} ({2}). Normal for a small job: fixed costs are spread over less work.": "Cao hơn {1} {0}% ({2}). Bình thường với việc nhỏ: chi phí cố định chia trên ít khối lượng hơn.",
 "{0}% below {1} ({2}). Make sure nothing is missing.": "Thấp hơn {1} {0}% ({2}). Bảo đảm không thiếu gì.",
 "{0}% below {1} ({2}). Normal for a large job: fixed costs are spread over more work.": "Thấp hơn {1} {0}% ({2}). Bình thường với việc lớn: chi phí cố định chia trên nhiều khối lượng hơn.",

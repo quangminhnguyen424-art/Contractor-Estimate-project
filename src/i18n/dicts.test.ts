@@ -85,6 +85,14 @@ describe('the built-in languages', () => {
       .toBe('Thấp hơn mức giá đã đặt 25% ($16/SF). Bình thường với việc lớn: chi phí cố định chia trên nhiều khối lượng hơn.');
   });
 
+  it('Tiếng Việt has the wording added with backlog 26 (a price above the preset for a reason)', () => {
+    const t = createTranslator(catalog, viJson as Dict);
+    expect(t.translate('155% above your preset ($16/SF). Tile runs well above a plank price per SF.'))
+      .toBe('Cao hơn mức giá đã đặt 155% ($16/SF). Sàn gạch có giá mỗi SF cao hơn nhiều so với sàn ván.');
+    expect(t.translate('30% above your preset ($150/SF). Finishing the outside walls adds to the price per SF.'))
+      .toBe('Cao hơn mức giá đã đặt 30% ($150/SF). Hoàn thiện tường ngoài làm tăng giá mỗi SF.');
+  });
+
   it('the catalog holds words for people, not code', () => {
     const junk = all.filter((s) => /<[a-z/!]|^\/|^data:|\.csv$|stroke=|^sms:/i.test(s));
     expect(junk).toEqual([]);

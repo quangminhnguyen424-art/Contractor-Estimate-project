@@ -107,17 +107,35 @@ export function sizeClass(jobTypeId: JobTypeId, size: number): SizeClass | undef
   return undefined;
 }
 
+export type PriceReason = 'tile' | 'outsideWalls';
+
+/**
+ * Why a correct estimate sits above the job type's one built-in price per unit, read from the answers:
+ * the flooring price is a plank price, so tile runs above it; the basement price has no outside walls to finish in it.
+ */
+export function priceReason(jobTypeId: JobTypeId, answers: Answers | undefined): PriceReason | undefined {
+  if (!answers) return undefined;
+  if (jobTypeId === 'flooring' && answers.floorType === 'tile') return 'tile';
+  if (jobTypeId === 'basement' && Number(answers.perimeterWallLf) > 0) return 'outsideWalls';
+  return undefined;
+}
+
 /**
  * The comparison message for a price that is `diff` (fraction) away from the reference.
- * `size` is passed only when the reference is the preset: fixed costs explain a small job above it and a large job below it.
+ * `size` and `reason` are passed only when the reference is the preset: fixed costs explain a small job above it and
+ * a large job below it; a reason from the answers explains a price above it, and wins over the size.
  */
-export function compareMessage(diff: number, ref: number, refLabel: string, unit: PriceUnit | undefined, size?: SizeClass) {
+export function compareMessage(diff: number, ref: number, refLabel: string, unit: PriceUnit | undefined, size?: SizeClass, reason?: PriceReason) {
   const pct = Math.round(Math.abs(diff) * 100);
   const per = `${rate(ref)}${perUnit(unit)}`;
   if (diff > 0.2) {
-    return { flag: 'high' as const, message: size === 'small'
-      ? `${pct}% above ${refLabel} (${per}). Normal for a small job: fixed costs are spread over less work.`
-      : `${pct}% above ${refLabel} (${per}). Check scope or quantities.` };
+    return { flag: 'high' as const, message: reason === 'tile'
+      ? `${pct}% above ${refLabel} (${per}). Tile runs well above a plank price per SF.`
+      : reason === 'outsideWalls'
+        ? `${pct}% above ${refLabel} (${per}). Finishing the outside walls adds to the price per SF.`
+        : size === 'small'
+          ? `${pct}% above ${refLabel} (${per}). Normal for a small job: fixed costs are spread over less work.`
+          : `${pct}% above ${refLabel} (${per}). Check scope or quantities.` };
   }
   if (diff < -0.2) {
     return { flag: 'low' as const, message: size === 'large'
@@ -129,7 +147,7 @@ export function compareMessage(diff: number, ref: number, refLabel: string, unit
 
 /** Compares the main price (without the contractor's priced extras) with their preset and past jobs, per unit. */
 export function comparePrice(
-  jobTypeId: JobTypeId, finish: FinishLevel, sizeSf: number, price: number, presets: Presets, pastJobs: PastJob[],
+  jobTypeId: JobTypeId, finish: FinishLevel, sizeSf: number, price: number, presets: Presets, pastJobs: PastJob[], answers?: Answers,
 ): PriceComparison {
   const jt = jobType(jobTypeId);
   const unit = jt.unit;
@@ -154,7 +172,8 @@ export function comparePrice(
   const refLabel = hist.perSf
     ? `your average from ${hist.count} past job${hist.count === 1 ? '' : 's'}`
     : 'your preset';
-  const { flag, message } = compareMessage((pricePerSf - ref) / ref, ref, refLabel, unit, hist.perSf ? undefined : sizeClass(jobTypeId, sizeSf));
+  const { flag, message } = compareMessage((pricePerSf - ref) / ref, ref, refLabel, unit,
+    hist.perSf ? undefined : sizeClass(jobTypeId, sizeSf), hist.perSf ? undefined : priceReason(jobTypeId, answers));
   return { unit, sizeSf, pricePerSf, presetPerSf, historyPerSf: hist.perSf, historyCount: hist.count, flag, message };
 }
 
@@ -202,7 +221,7 @@ export function buildEstimate(input: EstimateInput): EstimateResult {
     const cost = round2(price / (1 + markupRate));
     const markup = round2(price - cost);
     const tax = round2(price * input.salesTaxPct / 100);
-    const comparison = comparePrice(input.jobTypeId, input.finish, qty, mainPrice, input.presets, input.pastJobs);
+    const comparison = comparePrice(input.jobTypeId, input.finish, qty, mainPrice, input.presets, input.pastJobs, input.answers);
     return {
       extras, lines: [], materials: [],
       trades: [{ trade: 'general', labor: 0, materials: 0, cost, price }],
@@ -334,7 +353,7 @@ function priceWork(
   return {
     extras, lines, materials, trades, laborTotal, materialTotal, cost, markup, price, tax, total: round2(price + tax),
     checks,
-    comparison: comparePrice(input.jobTypeId, input.finish, sizeSf, tradesPrice, input.presets, input.pastJobs),
+    comparison: comparePrice(input.jobTypeId, input.finish, sizeSf, tradesPrice, input.presets, input.pastJobs, input.answers),
   };
 }
 
@@ -342,7 +361,7 @@ function priceWork(
  * Change only the markup on an existing estimate, keeping its saved costs, tax rate and quantities.
  * (Rebuilding would silently pull in today's price book and tax rate.)
  */
-export function applyMarkup<T extends EstimateResult & { mode: 'quick' | 'detailed'; salesTaxPct: number; markupPct: number; priceEdits?: Estimate['priceEdits']; jobTypeId: Estimate['jobTypeId'] }>(
+export function applyMarkup<T extends EstimateResult & { mode: 'quick' | 'detailed'; salesTaxPct: number; markupPct: number; priceEdits?: Estimate['priceEdits']; jobTypeId: Estimate['jobTypeId']; answers?: Estimate['answers'] }>(
   est: T, markupPct: number, minMarkupPct: number,
 ): T {
   if (est.mode === 'quick') return est; // Quick price comes from $/SF, not markup.
@@ -364,7 +383,8 @@ export function applyMarkup<T extends EstimateResult & { mode: 'quick' | 'detail
   if (ref && pricePerSf > 0) {
     const refLabel = est.comparison.historyPerSf ? `your average from ${est.comparison.historyCount} past job${est.comparison.historyCount === 1 ? '' : 's'}` : 'your preset';
     comparison = { ...comparison, ...compareMessage((pricePerSf - ref) / ref, ref, refLabel, est.comparison.unit,
-      est.comparison.historyPerSf ? undefined : sizeClass(est.jobTypeId, sizeSf)) };
+      est.comparison.historyPerSf ? undefined : sizeClass(est.jobTypeId, sizeSf),
+      est.comparison.historyPerSf ? undefined : priceReason(est.jobTypeId, est.answers)) };
   }
   // Section prices the contractor set by hand on the quote stay set; the rest follow the new markup.
   return reapplySectionPrices({ ...est, markupPct, trades, price, markup: round2(price - est.cost), tax, total: round2(price + tax), checks, comparison }, est.priceEdits);
