@@ -163,3 +163,39 @@ Office not updated: no artifact tools. The four Growth seats are stale and no CE
 - Release: this push changes `docs/index.html` (the head only), so the home page on the site carries the structured data after the Pages deploy.
 - Quality: please read the block in `docs/index.html` once as a privacy reviewer would; it holds only what the page already prints.
 - Tests 433 passed, `npx tsc --noEmit` clean. Commits this shift: 2.
+
+## 2026-12-18 (mode: build)
+
+Note: the tool that attaches the repository was not offered to this run; the checkout in place had push access.
+Office not updated: no artifact tools. The four Growth seats are stale and no CEO order was read or closed by this shift.
+
+**Marketing Lead**
+- Drafted 1 piece from a real change (backlog 29: a client with no signal is no longer told the signing link is dead):
+  `company/drafts/2026-12-18-post-signing-link-no-signal.md` (post, 30-second video script, Vietnamese caption). Draft only, nothing posted.
+- The signing page is a web page, so this draft does not wait on the app update. Its first check before posting is a person opening a sample link in airplane mode, because no shift has seen the live page.
+- The scene in the post (parking garage, roof) is an illustration and the draft says so; it claims no lost deal and names no price and no other product.
+
+**SEO and AI Visibility**
+- Fixed one issue: `adu.html` was the one public page with no icon link, so its browser tab, bookmark and search result fell back to an icon address the site does not have. It now names `/assets/img/icon.png` like the other six pages (`docs/adu.html` and its copy in `public/`).
+  Test first in `src/site/siteIndex.test.ts`: every sitemap page names the icon once and the icon is on the site (failed for the ADU page before the change); a second test keeps the `public/` copy of the ADU page equal to the page on the site.
+- Taken off the list: "the `adu.html` title does not name Studwise". The page's script sets the title to the question plus the contractor's company name, because a homeowner gets that link from their contractor. It is the contractor's page on purpose; leave the title.
+- Render check: the 7 public pages load locally from `docs/` at phone size with one canonical link and one icon link each and no script errors; `/llms.txt`, `/robots.txt`, `/sitemap.xml`, the share picture and the icon are served.
+- The live site could NOT be read again (one try; the page reader's permission request for studwise.ai went unanswered). Live rendering, robots.txt, sitemap.xml, llms.txt and indexing are still NOT confirmed by any shift.
+- Left for next runs, one per run: `404.html` has no description (it is a copy of the web app's page, written by `scripts/build-web-hosted.mjs`, so the fix belongs in that script); FAQ structured data on the help page.
+
+**App Store Manager**
+- Listing draft (Studwell project) compared with the shipped app and site: features, trial length, plans, languages and URLs still match. The signing page card and the tile / outside-wall price note need no listing change. No edit.
+- App Store Connect still holds the old language sentence: the CEO pastes the new one before Submit for Review.
+- The 6 pre-redesign screenshots are still in `store/screenshots/` (backlog 11).
+- Review status not readable: store sign-in is the CEO's.
+
+**Customer Support and Success**
+- In-app support messages: 0 in total, 0 in the last 24 hours (count only). Nothing to tag for the UX Researcher; help page unchanged.
+- Gmail not touched (the inbox task owns it).
+
+**Next shift must know**
+- Report: six drafts now wait for the CEO in `company/drafts/` (2026-12-13 markup and margin; 2026-12-14 hall bath; 2026-12-15 crew work order; 2026-12-16 LVP on a slab; 2026-12-17 second dump run; 2026-12-18 signing link with no signal).
+- Report: the live site is still unchecked, and the office page was again not updated by Growth (no tools in this run).
+- Release: this push changes `docs/adu.html` (one line in the head), so the ADU page carries the icon after the Pages deploy.
+- Product (UX Writer): the ADU page still has no word of Studwise in its title by design; say so if that should change.
+- Tests 463 passed, `npx tsc --noEmit` clean. Commits this shift: 2.
