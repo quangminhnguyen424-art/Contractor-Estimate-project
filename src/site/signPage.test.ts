@@ -45,7 +45,7 @@ describe('The signing page when the first request fails', () => {
   });
 
   it('"Try again" repeats the request without reloading the page', () => {
-    expect(html).toMatch(/\$\('retry'\)\.onclick = load;/);
+    expect(html).toMatch(/\$\('retry'\)\.onclick = function \(\) \{ again = true; load\(\); \};/);
     expect(html).not.toMatch(/location\.reload/);
   });
 
@@ -57,5 +57,26 @@ describe('The signing page when the first request fails', () => {
 
   it('the copy in public/ is the page the site serves', () => {
     expect(page('public')).toBe(html);
+  });
+});
+
+// A screen reader user who taps "Try again" loses the button (it is hidden while loading).
+// Whatever comes back must be read out: focus moves to the heading of what the page now shows.
+describe('The signing page after "Try again", for a screen reader', () => {
+  const html = page('docs');
+
+  it('the card title and the document title can take focus without joining the tab order', () => {
+    expect(html).toMatch(/<h1 id="goneTitle" tabindex="-1">/);
+    expect(html).toMatch(/<h1 id="docTitle" tabindex="-1">/);
+  });
+
+  it('after a retry the answer is announced: the card title, or the document title', () => {
+    expect(html).toMatch(/\$\('retry'\)\.onclick = function \(\) \{ again = true; load\(\); \};/);
+    expect(html).toMatch(/function gone\(k\) \{[^\n]*if \(again\) \$\('goneTitle'\)\.focus\(\);/);
+    expect(html).toMatch(/if \(again\) \$\('docTitle'\)\.focus\(\);/);
+  });
+
+  it('the first load does not move focus', () => {
+    expect(html).toMatch(/var again = false;/);
   });
 });

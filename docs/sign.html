@@ -108,6 +108,7 @@
   .sad { width: 72px; height: 72px; border-radius: 50%; background: var(--warnBg); color: var(--warnInk); display: flex; align-items: center; justify-content: center; }
   .sad svg { width: 36px; height: 36px; }
   #retry { margin-top: 14px; }
+  h1[tabindex="-1"]:focus { outline: none; }
   .pay { margin-top: 12px; width: 100%; max-width: 360px; text-decoration: none; }
   @keyframes pop { from { transform: scale(.3); opacity: 0 } to { transform: scale(1); opacity: 1 } }
   .spin { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--tint); border-top-color: var(--accent); animation: spin .8s linear infinite; }
@@ -131,7 +132,7 @@
 
   <section class="card center" id="gone" hidden>
     <div class="sad" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></div>
-    <h1 id="goneTitle"></h1>
+    <h1 id="goneTitle" tabindex="-1"></h1>
     <p id="goneText"></p>
     <button class="btn" id="retry" type="button" hidden><span id="retryText"></span></button>
   </section>
@@ -146,7 +147,7 @@
   <section id="doc" hidden class="fade" style="display:flex;flex-direction:column;gap:14px">
     <div class="paper">
       <div class="co" id="company"></div>
-      <h1 id="docTitle"></h1>
+      <h1 id="docTitle" tabindex="-1"></h1>
       <div class="job" id="title"></div>
       <div class="for" id="what"></div>
       <div class="total"><span id="totalLabel"></span><b id="total"></b></div>
@@ -514,7 +515,9 @@
       .catch(function () { $('askErr').textContent = t('failed'); $('askSend').disabled = false; });
   };
 
-  function gone(k) { $('goneTitle').dataset.k = k; words(); show(['gone']); }
+  // After "Try again" the button is gone, so focus goes to the heading: a screen reader reads the answer out.
+  var again = false;
+  function gone(k) { $('goneTitle').dataset.k = k; words(); show(['gone']); if (again) $('goneTitle').focus(); }
 
   // No usable answer (no signal, or the server answered with an error): the link may be fine, so the client can try again.
   function offline() { gone('offlineTitle'); }
@@ -537,12 +540,13 @@
     $('frame').srcdoc = r.html || '';
     if (r.pay_link && /^https:\/\//.test(r.pay_link)) { $('pay').href = r.pay_link; $('pay').hidden = false; }
     words();
-    if (r.status === 'signed') { show(['doc', 'done']); return; }
+    if (r.status === 'signed') { show(['doc', 'done']); if (again) $('docTitle').focus(); return; }
     if (r.expired) { gone('expiredTitle'); return; }
     show(['doc', 'signCard', 'askCard', 'foot']);
+    if (again) $('docTitle').focus();
     }).catch(function () { offline(); });
   }
-  $('retry').onclick = load;
+  $('retry').onclick = function () { again = true; load(); };
   load();
 })();
 </script>
