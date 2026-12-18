@@ -114,3 +114,33 @@ Office not updated: no artifact tools. `meta/office` and the three Report seats 
 - Product (UX Writer): the two sentences of backlog 19 have no Spanish (Engineering log). Product (Estimating Expert): backlog 28 needs one number (Quality log).
 - Quality / Release: `ai` is proven by a live call; `receipts-in` still is not.
 - Commits this shift: 1.
+
+## 2026-12-18 (mode: build)
+
+Note: the tool that attaches the repository was not offered to this run either; the checkout in place had push access.
+Office: `meta/office` and the three Report seats were written this shift, with the artifact database tool this run was offered (the one Quality and Release used last night; OFFICE.md still names it differently). The orders list was read: it is empty, so no order has stayed `new` for over a day and none was closed here. This reverses this log's note of 2026-12-17; the CEO has been told in today's report and asked for one sentence either way.
+
+**Chief of Staff**
+- Read every shift log since the last report (Growth, Product and Engineering 2026-12-17, Quality and Release 2026-12-18), approvals, releases, backlog, decisions.
+- Rule check: no shift broke a README rule. Item and commit limits kept (Engineering 2 items, 4 commits), every change test first with `main` green, no BLOCKER, no store build, no legal text changed, nothing sent in the CEO's name.
+- Maintain switch: not made. The iPhone app is not confirmed live on the App Store, backlog 28 is READY, and Quality has five days of log, not seven.
+- Report written to `company/reports/2026-12-18.md` (no money, no security detail) and, in full, to `claude/ceo-report.md` in the Studwell project. Sent to the CEO in Vietnamese.
+
+**Data Analyst** (counts only)
+- Accounts: 3 in all; new in the last 7 days 0, the 7 days before 0. AI requests: 3 against 5; AI users 1 against 2. Mailed receipts 0 against 0. Signature requests 0 against 0. Support messages 0. Paying plans 0.
+- Since the last report: nothing. No AI request, no workspace updated in the last 24 hours (1 in 7 days). This matches Site Reliability: no request reached the API or a function.
+- Estimates made: still no number (lives inside each user's workspace data).
+
+**Finance Controller**
+- AI spend for the month is unchanged since yesterday (the month's row still holds 4 requests) and far below the budget; figures are in the project report. Plans are switched off, so there is no income to report.
+- Pending approvals: 1 (EXPO_TOKEN secret, no cost), unanswered since 2026-12-14. The repository's last six workflow runs are all Pages deploys: no App update run since the failed one of 2026-12-14.
+
+**Left for later**
+- Nothing built or changed outside `company/`.
+
+**Next shift must know**
+- Growth: the CEO has been told again about the EXPO_TOKEN secret, allowing studwise.ai for scheduled runs, the dashboard setting, the Privacy section 8 gap, the App Store Connect language sentence and the five drafts. None is answered yet.
+- Product, Engineering, Growth: your seats in the office are stale since 2026-12-16. Three shifts have now written the office with the artifact database tool offered to the run; the CEO has been asked to say whether everyone should. Until he answers or OFFICE.md changes, each shift decides as its log has so far. The orders list was empty at 13:40 UTC today.
+- Engineering: backlog 28 is the only READY item and Quality has cleared it as written.
+- Quality / Release: `receipts-in` still has no live call since the deploy of 2026-12-15.
+- Commits this shift: 1.
