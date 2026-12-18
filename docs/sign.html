@@ -107,6 +107,7 @@
   .tick svg { width: 44px; height: 44px; }
   .sad { width: 72px; height: 72px; border-radius: 50%; background: var(--warnBg); color: var(--warnInk); display: flex; align-items: center; justify-content: center; }
   .sad svg { width: 36px; height: 36px; }
+  #retry { margin-top: 14px; }
   .pay { margin-top: 12px; width: 100%; max-width: 360px; text-decoration: none; }
   @keyframes pop { from { transform: scale(.3); opacity: 0 } to { transform: scale(1); opacity: 1 } }
   .spin { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--tint); border-top-color: var(--accent); animation: spin .8s linear infinite; }
@@ -132,6 +133,7 @@
     <div class="sad" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></div>
     <h1 id="goneTitle"></h1>
     <p id="goneText"></p>
+    <button class="btn" id="retry" type="button" hidden><span id="retryText"></span></button>
   </section>
 
   <section class="card center" id="done" hidden>
@@ -200,6 +202,7 @@
   // {0} = company, {1} = amount, {2} = client name.
   var W = {
     en: { loading: 'Loading…', goneTitle: "This link isn't available", goneText: 'Ask your contractor to send a new one.', expiredTitle: 'This link has expired',
+      offlineTitle: "Can't load this right now", offlineText: 'Check your connection and try again.', retry: 'Try again',
       quote: 'Accept this quote', change: 'Approve this change order', forQ: 'Quote for {2}', forC: 'Change order for {2}', you: 'you', total: 'Total with tax',
       bodyQ: 'By signing, I accept the quote from {0} for {1} including sales tax, with its scope, exclusions, payment schedule and terms.',
       bodyC: 'By signing, I approve this change order from {0} for {1} including sales tax. The rest of the agreement stays the same.',
@@ -213,6 +216,7 @@
       doneTitle: 'Signed. Thank you!', doneText: '{0} has been notified and will send you a copy.', signedOn: 'Signed on {3}', pay: 'Pay online',
       call: 'Call', text: 'Text', email: 'Email', powered: 'Sent with', english: 'English' },
     vi: { loading: 'Đang tải…', goneTitle: 'Link này không còn dùng được', goneText: 'Anh/chị liên hệ nhà thầu để nhận link mới.', expiredTitle: 'Link này đã hết hạn',
+      offlineTitle: 'Chưa tải được trang này', offlineText: 'Anh/chị kiểm tra kết nối rồi thử lại.', retry: 'Thử lại',
       quote: 'Chấp nhận báo giá', change: 'Duyệt phiếu thay đổi', forQ: 'Báo giá cho {2}', forC: 'Phiếu thay đổi cho {2}', you: 'quý khách', total: 'Tổng (gồm thuế)',
       bodyQ: 'Bằng việc ký tên, tôi đồng ý báo giá của {0} với tổng {1} (gồm thuế), cùng phạm vi công việc, các mục không bao gồm, lịch thanh toán và điều khoản.',
       bodyC: 'Bằng việc ký tên, tôi duyệt phiếu thay đổi của {0} với số tiền {1} (gồm thuế). Các phần khác của thỏa thuận giữ nguyên.',
@@ -226,6 +230,7 @@
       doneTitle: 'Đã ký. Cảm ơn quý khách!', doneText: '{0} đã nhận được thông báo và sẽ gửi bản sao cho quý khách.', signedOn: 'Đã ký ngày {3}', pay: 'Thanh toán online',
       call: 'Gọi', text: 'Nhắn tin', email: 'Email', powered: 'Gửi qua', english: 'Tiếng Việt' },
     es: { loading: 'Cargando…', goneTitle: 'Este enlace no está disponible', goneText: 'Pídale a su contratista que le envíe uno nuevo.', expiredTitle: 'Este enlace ha vencido',
+      offlineTitle: 'No se pudo cargar por ahora', offlineText: 'Revise su conexión e inténtelo de nuevo.', retry: 'Intentar de nuevo',
       quote: 'Aceptar este presupuesto', change: 'Aprobar esta orden de cambio', forQ: 'Presupuesto para {2}', forC: 'Orden de cambio para {2}', you: 'usted', total: 'Total con impuestos',
       bodyQ: 'Al firmar, acepto el presupuesto de {0} por {1} con impuestos incluidos, con su alcance, exclusiones, calendario de pagos y condiciones.',
       bodyC: 'Al firmar, apruebo esta orden de cambio de {0} por {1} con impuestos incluidos. El resto del acuerdo no cambia.',
@@ -239,6 +244,7 @@
       doneTitle: '¡Firmado. Gracias!', doneText: '{0} ya fue notificado y le enviará una copia.', signedOn: 'Firmado el {3}', pay: 'Pagar en línea',
       call: 'Llamar', text: 'Mensaje', email: 'Correo', powered: 'Enviado con', english: 'Español' },
     zh: { loading: '加载中…', goneTitle: '此链接不可用', goneText: '请联系您的承包商重新发送。', expiredTitle: '此链接已过期',
+      offlineTitle: '暂时无法加载', offlineText: '请检查网络后重试。', retry: '重试',
       quote: '接受此报价', change: '批准此变更单', forQ: '{2} 的报价', forC: '{2} 的变更单', you: '您', total: '含税总额',
       bodyQ: '签名即表示我接受 {0} 的报价，含销售税共 {1}，包括其工作范围、不包含项目、付款计划和条款。',
       bodyC: '签名即表示我批准 {0} 的此变更单，含销售税共 {1}。协议的其余部分保持不变。',
@@ -252,6 +258,7 @@
       doneTitle: '已签名。谢谢！', doneText: '{0} 已收到通知，并会给您发送一份副本。', signedOn: '签于 {3}', pay: '在线付款',
       call: '致电', text: '短信', email: '邮件', powered: '发送自', english: '中文' },
     ko: { loading: '불러오는 중…', goneTitle: '이 링크를 사용할 수 없습니다', goneText: '시공업체에 새 링크를 요청하세요.', expiredTitle: '이 링크는 만료되었습니다',
+      offlineTitle: '지금은 불러올 수 없습니다', offlineText: '연결을 확인하고 다시 시도하세요.', retry: '다시 시도',
       quote: '견적 승인', change: '변경 주문 승인', forQ: '{2}님 견적', forC: '{2}님 변경 주문', you: '고객', total: '세금 포함 합계',
       bodyQ: '서명함으로써 저는 {0}의 견적(세금 포함 {1})을 작업 범위, 제외 항목, 지불 일정 및 조건과 함께 승인합니다.',
       bodyC: '서명함으로써 저는 {0}의 변경 주문(세금 포함 {1})을 승인합니다. 계약의 나머지 내용은 그대로 유지됩니다.',
@@ -265,6 +272,7 @@
       doneTitle: '서명 완료. 감사합니다!', doneText: '{0}에 알림이 전송되었으며 사본을 보내드릴 예정입니다.', signedOn: '{3} 서명됨', pay: '온라인 결제',
       call: '전화', text: '문자', email: '이메일', powered: '보낸 앱', english: '한국어' },
     tl: { loading: 'Naglo-load…', goneTitle: 'Hindi available ang link na ito', goneText: 'Hilingin sa inyong contractor na magpadala ng bago.', expiredTitle: 'Nag-expire na ang link na ito',
+      offlineTitle: 'Hindi ma-load sa ngayon', offlineText: 'Tingnan ang koneksyon at subukang muli.', retry: 'Subukang muli',
       quote: 'Tanggapin ang quote na ito', change: 'Aprubahan ang change order na ito', forQ: 'Quote para kay {2}', forC: 'Change order para kay {2}', you: 'inyo', total: 'Kabuuan kasama ang buwis',
       bodyQ: 'Sa pagpirma, tinatanggap ko ang quote mula sa {0} na {1} kasama ang sales tax, pati ang saklaw, mga hindi kasama, iskedyul ng bayad at mga tuntunin nito.',
       bodyC: 'Sa pagpirma, inaaprubahan ko ang change order na ito mula sa {0} na {1} kasama ang sales tax. Hindi magbabago ang iba pang bahagi ng kasunduan.',
@@ -278,6 +286,7 @@
       doneTitle: 'Napirmahan na. Salamat!', doneText: 'Naabisuhan na ang {0} at padadalhan kayo ng kopya.', signedOn: 'Pinirmahan noong {3}', pay: 'Magbayad online',
       call: 'Tumawag', text: 'Mag-text', email: 'Email', powered: 'Ipinadala gamit ang', english: 'Tagalog' },
     ru: { loading: 'Загрузка…', goneTitle: 'Эта ссылка недоступна', goneText: 'Попросите подрядчика прислать новую.', expiredTitle: 'Срок действия ссылки истёк',
+      offlineTitle: 'Не удалось загрузить', offlineText: 'Проверьте подключение и попробуйте снова.', retry: 'Повторить',
       quote: 'Принять смету', change: 'Утвердить изменение заказа', forQ: 'Смета для: {2}', forC: 'Изменение заказа для: {2}', you: 'вас', total: 'Итого с налогом',
       bodyQ: 'Подписывая, я принимаю смету от {0} на сумму {1}, включая налог с продаж, вместе с объёмом работ, исключениями, графиком платежей и условиями.',
       bodyC: 'Подписывая, я утверждаю это изменение заказа от {0} на сумму {1}, включая налог с продаж. Остальные условия договора не меняются.',
@@ -291,6 +300,7 @@
       doneTitle: 'Подписано. Спасибо!', doneText: '{0} получил уведомление и пришлёт вам копию.', signedOn: 'Подписано {3}', pay: 'Оплатить онлайн',
       call: 'Позвонить', text: 'СМС', email: 'Почта', powered: 'Отправлено через', english: 'Русский' },
     uk: { loading: 'Завантаження…', goneTitle: 'Це посилання недоступне', goneText: 'Попросіть підрядника надіслати нове.', expiredTitle: 'Термін дії посилання минув',
+      offlineTitle: 'Не вдалося завантажити', offlineText: 'Перевірте з’єднання та спробуйте ще раз.', retry: 'Спробувати ще раз',
       quote: 'Прийняти кошторис', change: 'Затвердити зміну замовлення', forQ: 'Кошторис для: {2}', forC: 'Зміна замовлення для: {2}', you: 'вас', total: 'Разом із податком',
       bodyQ: 'Підписуючи, я приймаю кошторис від {0} на суму {1}, включно з податком з продажу, разом з обсягом робіт, винятками, графіком платежів та умовами.',
       bodyC: 'Підписуючи, я затверджую цю зміну замовлення від {0} на суму {1}, включно з податком з продажу. Решта умов договору не змінюється.',
@@ -304,6 +314,7 @@
       doneTitle: 'Підписано. Дякуємо!', doneText: '{0} отримав сповіщення та надішле вам копію.', signedOn: 'Підписано {3}', pay: 'Оплатити онлайн',
       call: 'Подзвонити', text: 'SMS', email: 'Пошта', powered: 'Надіслано через', english: 'Українська' },
     pt: { loading: 'Carregando…', goneTitle: 'Este link não está disponível', goneText: 'Peça ao seu empreiteiro para enviar um novo.', expiredTitle: 'Este link expirou',
+      offlineTitle: 'Não foi possível carregar agora', offlineText: 'Verifique sua conexão e tente novamente.', retry: 'Tentar novamente',
       quote: 'Aceitar este orçamento', change: 'Aprovar esta ordem de alteração', forQ: 'Orçamento para {2}', forC: 'Ordem de alteração para {2}', you: 'você', total: 'Total com impostos',
       bodyQ: 'Ao assinar, aceito o orçamento de {0} no valor de {1} com impostos incluídos, com seu escopo, exclusões, cronograma de pagamentos e condições.',
       bodyC: 'Ao assinar, aprovo esta ordem de alteração de {0} no valor de {1} com impostos incluídos. O restante do acordo continua igual.',
@@ -317,6 +328,7 @@
       doneTitle: 'Assinado. Obrigado!', doneText: '{0} foi avisado e enviará uma cópia para você.', signedOn: 'Assinado em {3}', pay: 'Pagar online',
       call: 'Ligar', text: 'Mensagem', email: 'E-mail', powered: 'Enviado com', english: 'Português' },
     hi: { loading: 'लोड हो रहा है…', goneTitle: 'यह लिंक उपलब्ध नहीं है', goneText: 'अपने ठेकेदार से नया लिंक भेजने को कहें।', expiredTitle: 'इस लिंक की समय-सीमा समाप्त हो गई है',
+      offlineTitle: 'अभी लोड नहीं हो सका', offlineText: 'अपना कनेक्शन जाँचें और फिर से कोशिश करें।', retry: 'फिर से कोशिश करें',
       quote: 'यह कोटेशन स्वीकार करें', change: 'यह बदलाव आदेश स्वीकृत करें', forQ: '{2} के लिए कोटेशन', forC: '{2} के लिए बदलाव आदेश', you: 'आप', total: 'टैक्स सहित कुल',
       bodyQ: 'हस्ताक्षर करके, मैं {0} का {1} (बिक्री कर सहित) का कोटेशन, उसके कार्य-क्षेत्र, शामिल न की गई चीज़ों, भुगतान अनुसूची और शर्तों सहित स्वीकार करता/करती हूँ।',
       bodyC: 'हस्ताक्षर करके, मैं {0} का {1} (बिक्री कर सहित) का यह बदलाव आदेश स्वीकृत करता/करती हूँ। समझौते का बाकी हिस्सा वही रहेगा।',
@@ -360,9 +372,12 @@
   function words() {
     document.documentElement.lang = lang;
     var change = r && r.kind === 'change';
-    set('loadingText', 'loading'); set('goneText', 'goneText');
+    set('loadingText', 'loading');
     if (!$('goneTitle').dataset.k) $('goneTitle').dataset.k = 'goneTitle';
-    set('goneTitle', $('goneTitle').dataset.k);
+    // One card for three endings: the link is gone, it has expired, or the request never got an answer.
+    var off = $('goneTitle').dataset.k === 'offlineTitle';
+    set('goneTitle', $('goneTitle').dataset.k); set('goneText', off ? 'offlineText' : 'goneText');
+    $('retry').hidden = !off; set('retryText', 'retry');
     $('barSub').textContent = r ? t(change ? 'forC' : 'forQ') : '';
     set('docTitle', change ? 'change' : 'quote');
     set('what', change ? 'forC' : 'forQ');
@@ -501,9 +516,14 @@
 
   function gone(k) { $('goneTitle').dataset.k = k; words(); show(['gone']); }
 
+  // No usable answer (no signal, or the server answered with an error): the link may be fine, so the client can try again.
+  function offline() { gone('offlineTitle'); }
+
   words();
   if (!cfg.url || !token) { gone('goneTitle'); return; }
-  rpc('get_sign_request', { p_token: token }).then(function (rows) {
+  function load() {
+    show(['loading']);
+    rpc('get_sign_request', { p_token: token }).then(function (rows) {
     r = rows && rows[0];
     if (!r) { gone('goneTitle'); return; }
     // The page speaks the document's language: the contractor chose it for this client.
@@ -520,7 +540,10 @@
     if (r.status === 'signed') { show(['doc', 'done']); return; }
     if (r.expired) { gone('expiredTitle'); return; }
     show(['doc', 'signCard', 'askCard', 'foot']);
-  }).catch(function () { gone('goneTitle'); });
+    }).catch(function () { offline(); });
+  }
+  $('retry').onclick = load;
+  load();
 })();
 </script>
 </body>
