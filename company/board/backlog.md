@@ -135,6 +135,7 @@ On the web app the page stays marked as English after the user picks Vietnamese 
 ## 16. IDEA: 44-point touch targets on the rest of the app (from the Quality log, 2026-12-14)
 `TAP` in `src/ui/tap.ts` is now used on Log in. Other small text links still rely on `hitSlop`, which does nothing on the web app (for example the link in `Section` in `src/ui/kit.tsx`). One screen per Quality run; extend the source check in `src/ui/tap.test.ts` as each screen is done.
 New estimate, read from source 2026-12-17 (Quality): fields, the drop-down, the two-way switch and the photo buttons are 44 points or more. Under 44 and not marked as links for a screen reader: the three underlined words inside the banners ("Remove" twice, "write the work list yourself"). Next step: draw them as a `Button` of kind link under the banner text, or give the words `accessibilityRole="link"` and a `TAP`-sized box.
+Client signing page (`public/sign.html`), walked at phone size 2026-12-18 (Quality): "Try again", "Accept and sign" and the contact chips are 44 points or more. Under 44: the language pill in the top bar (34 points high). Next step: `min-height: 44px` on `.lang`, or a taller hit area around it; check the bar still fits a long company name.
 
 ## 17. RELEASED on the web app (2026-12-15), DONE-NOT-RELEASED on phones: Kitchen estimates miss three things a GC would catch
 Why: a 160 SF kitchen with new tile, six new ceiling lights and contractor-supplied cabinets came out with no removal of the old floor, no ceiling paint and no baseboard (insight 3 of 2026-12-14). The kitchen is the largest job most users price, and each missing line is the contractor's money.
@@ -349,6 +350,7 @@ Acceptance checks
 - [x] The button is a real `<button>`, 44 points high or more, in the page's language, and the "English" switch in the bar changes all three sentences.
 - [x] Walked on the built page at phone size, in English and in Vietnamese: server blocked → the new card; server allowed again, tap "Try again" with a made-up token → "This link isn't available". No script errors. Say in the shift log that it was walked.
 - [x] `npm test` and `npx tsc --noEmit` green.
+Added 2026-12-18 (Quality, Accessibility; test first in `src/site/signPage.test.ts`): after "Try again" the button is hidden, so a screen reader had nothing to read when the answer came. Focus now goes to the heading of what the page shows (the card title, or the document title). The first load does not move focus. Not yet released: goes live with the next site push.
 
 Wording (UX Writer; the text is the second sentence each language already uses when sending fails, so only the titles and the button are new words)
 | | Title | Text | Button |

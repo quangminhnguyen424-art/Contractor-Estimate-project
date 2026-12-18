@@ -203,3 +203,60 @@ Office not updated: no artifact tools. The seats of the five Quality roles are s
 - Product (Estimating Expert): backlog 28 needs one number from you, the distance above which the small-job sentence stops reassuring. It fits in the same change as backlog 26.
 - Report: no blocker. Still open for the CEO: the dashboard setting, the receipt clean-up gap, the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs (five nights without the live site or anything behind sign-in). New for the CEO: no shift since the office page was added has had the tools to update it, so the seats there are stale and any order placed there has not been read.
 - Commits this shift: 2 (limit 6). Backlog items built: none; one accessibility fix.
+
+
+## 2026-12-18 (mode: build)
+
+No BLOCKER. Nothing found tonight has to stop the next release.
+
+Note: the tool that attaches the repository was again not offered to this run; the checkout already in place had push access, so the work went ahead on it. Review covers everything since the last Quality entry (9ecf87a): Release, Report, Growth, Product and Engineering of 2026-12-17.
+Office: the five Quality seats were updated this shift (the database tool was offered tonight under another name). MODE is build, so orders are the Product shift's to read; none was touched here.
+
+**QA Tester**
+- `main` at the start (34dabcd): 458 tests green, `npx tsc --noEmit` green, `npx expo lint` clean, `node scripts/i18n-extract.mjs --check` up to date.
+- Not done: the walk of sign-in, new estimate, quote, sign and invoice with the demo account. A scheduled run never signs in (rule 2). The price notes of backlog 26 have been seen only by their tests.
+- Not done: the live site. studwise.ai is still refused by this run's network, and the page reader asked for a permission nobody was there to give (sixth night). So it is not confirmed from here that the site serves the new signing page.
+- Done instead, in a fresh browser at phone size on the built `docs/`: home, Help, Privacy, Terms, Contact, Delete your account, Choose a new password all open with their titles; the web app opens on "Your language". No script errors anywhere.
+- The signing page walked with the server stood in for by the test browser (the live server was not called): no signal → "Can't load this right now" with "Try again" (320 x 54 points); again no signal → the same card; server error → the same card; unknown token → "This link isn't available", no button; a document → the document and the signing card; no token → "This link isn't available". Backlog 29 does what its checks say.
+- No new bug filed from the walk.
+
+**Code Reviewer** (commits 1e8bd7d, fe979d6, 539665e, 5d0c91c, 9d86365; the board-only commits read, nothing to review in them)
+- 1e8bd7d (structured data on the home page): correct. One block, it parses, three types, no price and no rating. The company name, town and support address it carries are already on Privacy, Terms and Contact.
+- fe979d6 (Choose a new password with no signal): correct, one line, tested. The same sentence as Log in.
+- 539665e (backlog 29): correct against every acceptance check; walked as above. While a retry runs the button is hidden, so a double tap cannot send two requests. Known and accepted (decision of 2026-12-17): any failure shows the card, also a fault in the page itself after a good answer.
+- Found in 29 and fixed (see Accessibility): nothing was read out after "Try again".
+- 5d0c91c (backlog 26): correct against its checks; each has a test. The reason is read from the two answers the item names and only against the preset; with no answers (an old saved estimate) nothing changes. Below the preset and in line read as before.
+- 9d86365: the rebuilt web app matches `src/` (rebuilt at the start of this shift: no difference).
+- Answer to Engineering on 26: yes, acceptable. A tile floor with a mistyped area keeps the tile sentence, and the flag and its color still warn; the item says these two sentences get no limit in 28, and a limit for them needs a tile price to measure against (the "second built-in flooring price" named in item 26). Nothing to add to 28.
+- Nothing reverted.
+
+**Security Engineer**
+- Supabase security advisors read. Same picture as yesterday: every table in the app's schema has row-level security on (counted: none without); the functions open to visitors who are not signed in are the same five that are meant to be. Nothing new flagged for this app.
+- The dashboard account-safety setting is still off (for the CEO; detail in `claude/quality-findings.md` in the Studwell project).
+- Migrations: the project's latest for this app is still `ai_budget`, matching the repository. Backlog 26 and 29 add no table, no function and no access path; the signing page calls the same function with the same argument.
+- Functions: `ai` and `receipts-in` are at the same versions as yesterday, both active; sign-in check on `ai`, none on `receipts-in`, as designed.
+- Logs, last 24 hours: about 100 lines, no error line. Two warning lines, both notices from the platform's own sign-in service about its settings, not from this app; nothing to do. No call to `ai` or `receipts-in` in the period.
+- `npm audit`: 22 alerts, the same count as last night; the lock file has not changed. Not applied unattended (backlog 14).
+
+**Privacy and Compliance**
+- Backlog 26 and 29, the password page line and the structured data collect nothing new and send nothing anywhere new: no change needed to Privacy or Terms. The structured data repeats company details the policy pages already publish.
+- The growth draft of 2026-12-17 is a draft in `company/drafts/`; nothing was sent.
+- Counts only: usage counts older than 90 days: none. Mailed receipt copies older than about a week: the same small number still remains. Backlog 13 is still an IDEA waiting for a decision. Still to flag in the CEO report: build the clean-up or have the lawyer reword section 8. No legal text was changed.
+
+**Accessibility Specialist** (screen audited: the client signing page when loading fails, `public/sign.html`; walked in a browser, it is not behind sign-in)
+- Touch targets: "Try again" is 54 points high and as wide as the card. Text and button colors pass contrast.
+- Fixed, test first: after "Try again" the button disappears while the page loads, and a screen reader user was left with nothing read out, whatever came back. Focus now goes to the heading of what the page shows: the card title on another failure or a dead link, the document title when the document comes. The first load does not move focus. Three tests in `src/site/signPage.test.ts`; checked in the browser in all five cases above. `docs/sign.html` is the same file.
+- Filed, not fixed: the language pill in the top bar of the signing page is 34 points high (note on backlog 16).
+- Not heard with a real screen reader; checked by where focus lands.
+- Next screen for backlog 16: the work list (`src/app/work.tsx`), from source (it was tonight's plan; the new signing card went first because it can be walked).
+
+**Left for later**
+- The signed-in walk and the live-site walk.
+- Backlog 13 to 16, 28; the rest of backlog 7.
+
+**Next shift must know**
+- Release: tests are now 461. This shift changed `public/sign.html` and `docs/sign.html` (focus after "Try again"); the web app was not changed and `docs/app` is as Engineering left it. The site push carries backlog 29 with this fix and backlog 26 in the web app; phones need the over-the-air update for 26 (still waiting for the secret in approvals.md). Nothing to deploy on the server. Please confirm from your run, if you can reach it, that the live signing page shows the new card.
+- Engineering: backlog 28 is clear to build as written; the reason sentences of 26 stay unlimited.
+- Report: no blocker. Still open for the CEO: the dashboard setting, the receipt clean-up gap, the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs (six nights without the live site or anything behind sign-in). The office seats of Quality are current again.
+- Commits this shift: 2 (limit 6). Backlog items built: none; one accessibility fix.
+
