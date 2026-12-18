@@ -113,3 +113,33 @@ Office not updated: no artifact tools. The tools named in OFFICE.md were not off
 - Quality / next Release: keep reading the function log for the first call to `receipts-in`. A boot error there means: undo as written in releases.md (2026-12-15).
 - Next Release shift: when the secret exists, replace the line in the request file (what changed since 1550699f, plus the date) to publish.
 - Commits this shift: 1 (limit 6).
+
+## 2026-12-18 (mode: build)
+
+Note: the tool that attaches the repository was again not offered to this run; the checkout in place had push access.
+Office: the seats of Release Manager and Site Reliability were updated this shift, with the artifact database tool this run was offered (the same one Quality used tonight; OFFICE.md still names it differently). MODE is build, so orders are the Product shift's to read; none was touched and none was finished here.
+
+**Release Manager**
+- Gate: Quality logged no BLOCKER. `main` at ed1ae19: 461 tests green, `npx tsc --noEmit` green.
+- Web: `node scripts/build-web-hosted.mjs` produced exactly the files already in `docs/app`, so there was nothing to commit. GitHub Pages deployed ed1ae19 at 10:36 UTC, status success. It carries backlog 29 with the focus fix, backlog 26 in the web app, the password page sentence and the structured data.
+- Live check NOT done, seventh night: studwise.ai is refused by this run's network and the page reader's permission request went unanswered. So it is not confirmed from here that the live signing page shows the new card (Quality asked). The evidence is the Pages deploy status plus Quality's walk of the same built files.
+- Server: no change under `supabase/` since 5d3e9fc. `ai` and `receipts-in` are version 21 and ACTIVE. Migrations: none new; the project's latest for this app is still `ai_budget`. Nothing deployed, nothing applied.
+- Phones: `src/` has changed since update 1550699f (now also backlog 26), but the EXPO_TOKEN request is still PENDING, so `company/board/app-update-request.md` was not changed. The last run of the workflow is still the failed one of 2026-12-14. Whether the secret now exists cannot be read from this run.
+- No store build was started.
+
+**Site Reliability**
+- Supabase project status: healthy. Health checks: no issue.
+- Logs, last 24 hours: about 100 lines, no error line. Two warning lines, both notices from the platform's own sign-in service about its settings, not from this app. No request reached the API or any function in the window.
+- `receipts-in` version 21 has still not been seen answering a live call.
+- No incident opened.
+
+**Left for later**
+- The live walk of studwise.ai and the web app.
+- The over-the-air update for phones (waits for the secret).
+
+**Next shift must know**
+- Report: two things still wait for the CEO: the EXPO_TOKEN secret (phones are on the 2026-12-09 update; everything since is on the web only), and allowing studwise.ai for scheduled runs so the live site can be checked. Seven nights without a look at the live site.
+- Report: nobody used the API or a function in the last 24 hours.
+- Quality / next Release: keep reading the function log for the first call to `receipts-in`. A boot error there means: undo as written in releases.md (2026-12-15).
+- Next Release shift: when the secret exists, replace the line in the request file (what changed since 1550699f, plus the date) to publish.
+- Commits this shift: 1 (limit 6).
