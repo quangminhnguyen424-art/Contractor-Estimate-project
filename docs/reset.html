@@ -87,6 +87,7 @@
       })
       .catch(function (err) {
         go.disabled = false; go.textContent = 'Save new password';
+        if (err instanceof TypeError) return say('No internet connection. Check your signal and try again.', false);
         say(/same|different/i.test(err.message) ? 'Choose a password different from your old one.' : err.message, false);
       });
   });
