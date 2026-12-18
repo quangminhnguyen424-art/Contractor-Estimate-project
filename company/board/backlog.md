@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product shift, 2026-12-17, user value over effort):** READY: 29 (a homeowner with a weak signal is told the signing link is dead), then 26 (every tile floor reads "155% above"), then 28 (the calm small-job sentence gets a limit; same function as 26, build it after 26). Then 24 (numbers complete, next to be made READY), 18, 4, 7 with 15, 6, 32, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
+**Order to build (Product shift, 2026-12-17, user value over effort):** READY: 28 (the calm small-job sentence gets a limit; 26 is built, so it can go ahead). Built by Engineering on 2026-12-17, not yet released: 29 (signing page with no signal) and 26 (tile floor and outside-wall price note). Then 24 (numbers complete, next to be made READY), 18, 4, 7 with 15, 6, 32, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -276,20 +276,21 @@ Added 2026-12-17 (Estimating Expert, a 7-square detached garage roof run and rea
 Decided (decisions.md, 2026-12-15): the narrower wording is the true one today. English and Vietnamese are complete; Spanish has the first screens built in and, like the other seven listed languages, is translated by Studwise after sign-in. Next step for the App Store Manager: change the listing sentence in the Studwell project drafts to say that (for example "In English and Vietnamese. Spanish and other languages are translated for you after you sign in."), before any store submission. The submission itself is the CEO's.
 Done in the draft, 2026-12-16 (Growth shift): the App Store listing draft in the Studwell project now carries the narrower sentence, and the Google Play draft takes its description from it. Left for the CEO: paste the same sentence into App Store Connect before Submit for Review (store sign-in is his). Closed by Product, 2026-12-16. What is left is not the team's: it is on the "Waiting on the CEO" line below.
 
-## 26. READY (second): Every tile floor reads "155% above your preset"; a basement with outside walls to finish reads 30% above
+## 26. DONE-NOT-RELEASED (built 2026-12-17, Engineering; on `main` and in `docs/app`): Every tile floor reads "155% above your preset"; a basement with outside walls to finish reads 30% above
 Why: 320 SF of tile on a crawlspace, old floor out, membrane, baseboard, was run and read line by line on 2026-12-16. Every line and quantity is right and the price per SF is a normal tile price. The note says "155% above your preset. Check scope or quantities." because the flooring job has one built-in price per SF, and it is a plank price. A tile setter who sees that on a correct estimate stops believing the note. The basement case was answered by Quality on 2026-12-16: about 30% above with 90 LF of outside wall, and the price is right.
 Size: small, after 19 (same function; build 19 first). `src/engine/estimator.ts`, tests in `src/engine/engine.test.ts`, two sentences.
 
 Acceptance checks (each one is a test that fails first)
-- [ ] A pure helper (for example `priceReason(jobTypeId, answers)`) gives `'tile'` for the flooring job with "New flooring" on Tile, `'outsideWalls'` for the basement job with more than 0 LF of "Unfinished exterior walls to finish", and nothing otherwise (flooring with LVP, basement with 0 LF, every other job type, missing answers).
-- [ ] More than 20% above the preset and `'tile'`: "{pct}% above {reference} ({rate}). Tile runs well above a plank price per SF." And `'outsideWalls'`: "{pct}% above {reference} ({rate}). Finishing the outside walls adds to the price per SF." The flag stays `high`.
-- [ ] A reason from the answers wins over the size class of item 19: 320 SF of tile is a small flooring job, and it reads the tile sentence.
-- [ ] In line, or below: as today (or as item 19 says). Against the contractor's own past jobs: as today.
-- [ ] `buildEstimate` passes the answers; `applyMarkup` keeps the sentence on a saved estimate (it has the answers too). Test: the 320 SF tile floor at mid finish reads the tile sentence before and after a markup change.
-- [ ] Catalog and Vietnamese, as patterns:
+- [x] A pure helper (for example `priceReason(jobTypeId, answers)`) gives `'tile'` for the flooring job with "New flooring" on Tile, `'outsideWalls'` for the basement job with more than 0 LF of "Unfinished exterior walls to finish", and nothing otherwise (flooring with LVP, basement with 0 LF, every other job type, missing answers).
+- [x] More than 20% above the preset and `'tile'`: "{pct}% above {reference} ({rate}). Tile runs well above a plank price per SF." And `'outsideWalls'`: "{pct}% above {reference} ({rate}). Finishing the outside walls adds to the price per SF." The flag stays `high`.
+- [x] A reason from the answers wins over the size class of item 19: 320 SF of tile is a small flooring job, and it reads the tile sentence.
+- [x] In line, or below: as today (or as item 19 says). Against the contractor's own past jobs: as today.
+- [x] `buildEstimate` passes the answers; `applyMarkup` keeps the sentence on a saved estimate (it has the answers too). Test: the 320 SF tile floor at mid finish reads the tile sentence before and after a markup change.
+- [x] Catalog and Vietnamese, as patterns:
   - "{0}% above {1} ({2}). Tile runs well above a plank price per SF." → "Cao hơn {1} {0}% ({2}). Sàn gạch có giá mỗi SF cao hơn nhiều so với sàn ván."
   - "{0}% above {1} ({2}). Finishing the outside walls adds to the price per SF." → "Cao hơn {1} {0}% ({2}). Hoàn thiện tường ngoài làm tăng giá mỗi SF."
-- [ ] `node scripts/i18n-extract.mjs --check`, `npm test`, `npx tsc --noEmit` green; the web app rebuilt.
+- [x] `node scripts/i18n-extract.mjs --check`, `npm test`, `npx tsc --noEmit` green; the web app rebuilt.
+Built 2026-12-17: `priceReason(jobTypeId, answers)`; with every other answer at its default the 320 SF tile floor reads 162% above (the 155% of the first run had other answers), 1,500 SF of tile 118%, the basement with 90 LF 30%. A basement with 20 LF of outside wall is in line and reads as before.
 After this item: 28 puts a limit on the two size sentences of item 19. The two sentences of this item get no limit in 28 (a tile floor is honestly two to three times a plank price).
 Not in this item, and the better answer later: a second built-in flooring price for tile, so a tile floor is compared with a tile price. That changes how presets are stored and shown in Pricing; it needs its own item and a look at saved presets first.
 
@@ -307,7 +308,7 @@ Where it shows: the same price check card as item 19, same tone, one sentence ch
 An 85 SF primary bath (tiled shower, two vanities, drains moved, on a slab) is priced in line and nearly every line is right. Three lines do not grow with the room: "Bathroom demolition" and "Moisture-resistant drywall, bathroom" are one each whatever the floor area (the drywall line buys 8 sheets; a gutted 85 SF bath takes about 12), and the slab trench is 10 LF whether one fixture moves or three. Together it is a few percent of the job, in the contractor's disfavor. Next step: let the two per-room lines grow above about 60 SF of floor, and ask for the trench length as the basement job does ("Distance to main drain"). A saved estimate must keep its lines, so this needs a new answer or a decision first, as items 17 and 23 did.
 Added 2026-12-17 (Estimating Expert, a 20 SF powder room with no shower or tub, run and read line by line): the same two lines do not shrink either. The half bath gets the full "Bathroom demolition" and 8 sheets of moisture-resistant drywall; its walls and ceiling take about 5, and a room with no shower or tub is usually patched, not re-boarded. Everything else is right (22 SF of tile, membrane on the wood floor, three stops, wax ring, fan, one circuit, small-room paint) and the price is a believable one for a gutted half bath. When this item is specified, the per-room lines should follow the floor area in both directions, and "Shower / tub: None" should be allowed to mean patching.
 
-## 28. READY (third, after 26): "Normal for a small job" has no upper limit (from the Quality log, 2026-12-17)
+## 28. READY (first; 26 is built): "Normal for a small job" has no upper limit (from the Quality log, 2026-12-17)
 Why: since item 19, any price more than 20% above the preset on a small job reads "Normal for a small job", however far above it is (Quality's steps: a 40 SF bath priced at four times its preset per SF is told it is normal). A quantity typed with one zero too many is then reassured. The flag and the color stay a warning; only the sentence is wrong.
 Size: small (`src/engine/estimator.ts`, tests in `src/engine/engine.test.ts`). No new wording, no screen change. Same function as 19 and 26: build it after 26.
 
@@ -335,19 +336,19 @@ Where it shows: the price check card of item 19, no change to the card. Past the
 +--------------------------------------+
 ```
 
-## 29. READY (first): A homeowner with a weak signal is told the signing link is dead
+## 29. DONE-NOT-RELEASED (built 2026-12-17, Engineering; on `main` in `docs/sign.html`): A homeowner with a weak signal is told the signing link is dead
 Why: the page a client opens to read and sign a quote (`/sign.html`) was walked at phone size with the server out of reach, 2026-12-17 (insight 1 of that day). It says "This link isn't available. Ask your contractor to send a new one." The link is fine; the phone has no signal. The homeowner stops, the contractor sends a second link for nothing, and the signature, which is the contractor's sale, waits. The same page already tells the truth when sending a signature fails ("Could not send. Check your connection and try again.").
 Size: small (`public/sign.html` and its copy `docs/sign.html`, one new test file in `src/site/`). No server change, no app change, no web app rebuild. Owner: Web Engineer.
 
 Acceptance checks
-- [ ] Test first (`src/site/signPage.test.ts`, in the manner of `resetPage.test.ts`): `docs/sign.html` holds the three new sentences below in each of its ten languages (en, vi, es, zh, ko, tl, ru, uk, pt, hi), and `public/sign.html` is the same file.
-- [ ] When the first request gets no usable answer (the browser's request fails, or the server answers with an error status), the page shows the card below: the title, the text and a "Try again" button. It does not show "This link isn't available".
-- [ ] "Try again" repeats the same request without reloading the page. While it runs the page shows "Loading…". Success shows the document exactly as today; another failure shows the same card again.
-- [ ] Unchanged: an address with no token, and a server answer with no row for the token, read "This link isn't available. Ask your contractor to send a new one." An expired link reads "This link has expired". A signed one shows the signed document.
-- [ ] Unchanged: the two messages when sending a signature or a question fails.
-- [ ] The button is a real `<button>`, 44 points high or more, in the page's language, and the "English" switch in the bar changes all three sentences.
-- [ ] Walked on the built page at phone size, in English and in Vietnamese: server blocked → the new card; server allowed again, tap "Try again" with a made-up token → "This link isn't available". No script errors. Say in the shift log that it was walked.
-- [ ] `npm test` and `npx tsc --noEmit` green.
+- [x] Test first (`src/site/signPage.test.ts`, in the manner of `resetPage.test.ts`): `docs/sign.html` holds the three new sentences below in each of its ten languages (en, vi, es, zh, ko, tl, ru, uk, pt, hi), and `public/sign.html` is the same file.
+- [x] When the first request gets no usable answer (the browser's request fails, or the server answers with an error status), the page shows the card below: the title, the text and a "Try again" button. It does not show "This link isn't available".
+- [x] "Try again" repeats the same request without reloading the page. While it runs the page shows "Loading…". Success shows the document exactly as today; another failure shows the same card again.
+- [x] Unchanged: an address with no token, and a server answer with no row for the token, read "This link isn't available. Ask your contractor to send a new one." An expired link reads "This link has expired". A signed one shows the signed document.
+- [x] Unchanged: the two messages when sending a signature or a question fails.
+- [x] The button is a real `<button>`, 44 points high or more, in the page's language, and the "English" switch in the bar changes all three sentences.
+- [x] Walked on the built page at phone size, in English and in Vietnamese: server blocked → the new card; server allowed again, tap "Try again" with a made-up token → "This link isn't available". No script errors. Say in the shift log that it was walked.
+- [x] `npm test` and `npx tsc --noEmit` green.
 
 Wording (UX Writer; the text is the second sentence each language already uses when sending fails, so only the titles and the button are new words)
 | | Title | Text | Button |

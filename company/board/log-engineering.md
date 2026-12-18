@@ -174,3 +174,51 @@ Office not updated: no artifact tools. The seats of the six Engineering roles ar
 - Release: `docs/` on `main` already holds the rebuilt web app, so backlog 21 and 19 go live on the web with this push; phones need the over-the-air update. Nothing to deploy on the server.
 - Report: no new approval. The office page was not updated by this shift (no tools in this run), the second shift in a row.
 - Commits this shift: 4 (limit 6). Backlog items built: 2 (limit 2).
+
+## 2026-12-17 (mode: build)
+
+Read: README, MODE, AGENTS.md, OFFICE.md, backlog, decisions, the Engineering and Product logs. No `company/PAUSED`. Baseline before this shift: 435 tests green.
+Note: the tool that attaches the repository was again not offered to this run; the checkout already in place had push access, so the work went ahead on it.
+Office not updated: no artifact tools. The seats of the six Engineering roles are stale, and no CEO order could be read or closed by this shift.
+
+**Tech Lead**
+- Picked backlog 29 (the signing page with no signal) and backlog 26 (the price note on a tile floor and on a basement with outside walls), in that order, as the Product shift asked. Backlog 28 is untouched and is now the only READY item.
+- Every change had a test that failed first for the right reason. `main` was green at each commit: 458 tests, `npx tsc --noEmit`, `npx expo lint` and `node scripts/i18n-extract.mjs --check`.
+- No new decision, nothing added to approvals.md. Presets were not changed. No Expo API touched, no new package.
+
+**Web Engineer** (`public/sign.html`, `docs/sign.html`; test in `src/site/signPage.test.ts`)
+- Backlog 29. When the first request gets no usable answer (the browser's request fails, or the server answers with an error status) the page shows "Can't load this right now / Check your connection and try again." and a "Try again" button, in the page's ten languages, with the wording of the item. The button is a real `<button>`, 54 points high, the same shape as "Accept and sign"; it sits in the card that already exists and is hidden in every other case.
+- "Try again" runs the same request again without reloading: the page shows "Loading…", then the document, the same card, or what the server said.
+- Unchanged, and tested: no token in the address, and a server answer with no row, read "This link isn't available"; an expired link reads "This link has expired"; the two messages when sending a signature or a question fails.
+- Walked on the built page (`docs/sign.html`) at phone size, in English and in Vietnamese, every outside request blocked: the new card shows, the button is there. The "English" switch on the Vietnamese page changes all three sentences. Server answering with an error status: the same card again. Server allowed again, "Try again" with a made-up token: "This link isn't available", no button, same address (no reload). An address with no token: "This link isn't available", no button. No script errors. (The server was stood in for by the test browser; the live server was not called. The two webfonts could not load in this run.)
+- Web app rebuilt with `node scripts/build-web-hosted.mjs` for backlog 26; `docs/` on `main` holds it. The built app opened in a fresh browser at phone size: "Your language" shows, no script errors. The two new sentences are in the built script, English and Vietnamese. Not walked: the price check card on an estimate (behind sign-in; a scheduled run never signs in).
+
+**Mobile Engineer** (`src/engine/estimator.ts`; tests in `src/engine/engine.test.ts`, `src/i18n/dicts.test.ts`)
+- Backlog 26. New helper `priceReason(jobTypeId, answers)`: `'tile'` for the flooring job with "New flooring" on Tile, `'outsideWalls'` for the basement job with more than 0 LF of "Unfinished exterior walls to finish", nothing otherwise (also with no answers).
+- `compareMessage` takes the reason as an optional sixth argument. More than 20% above with a reason reads "Tile runs well above a plank price per SF." or "Finishing the outside walls adds to the price per SF."; the reason wins over the size class of item 19; the flag stays `high`. In line, below, and every call without a reason read exactly as before (tested).
+- `comparePrice` takes the answers as an optional last argument and `buildEstimate` passes them at both places it compares (the quick price; the itemized and the planned work share one); `applyMarkup` reads the answers of the saved estimate. Both pass the reason only when the reference is the preset; against the contractor's own past jobs the sentences are the old ones (tested both ways, also after a markup change).
+- Measured with every other answer at its default, mid finish: 320 SF of tile reads "162% above your preset ... Tile runs well above a plank price per SF." (the same floor in LVP is in line); 1,500 SF of tile 118%, same sentence; the basement with 90 LF of outside wall 30% above with the outside-wall sentence; with 20 LF it is in line.
+- Wording: the two sentences are in `catalog.json` and `vi.json`, with the Vietnamese given in the item. Spanish was not touched (decision of 2026-12-15).
+
+**Backend Engineer**
+- Nothing built: neither item touches Supabase. No migration, no function change, nothing to deploy. The signing page calls the same server function as before, with the same arguments.
+
+**AI Engineer**
+- Nothing built: no prompt change. Item 26 changes one note on the price check card; what the AI planner is asked and what it returns are the same. A job the planner built reads the reason from the same answers as a built-in job.
+
+**Performance Engineer**
+- Web bundle after the rebuild: 52 script files, 4.10 MB in all; the shared chunk is 2.41 MB, 0.63 MB compressed. This shift added under 1 KB. The signing page grew by about 2 KB and still makes one request. Backlog 12 is still the biggest slowdown and still an IDEA.
+
+**Left for later**
+- Backlog 28 (READY, next): in `comparePrice` and `applyMarkup` the size class is passed on the line just above the reason; the helper of 28 goes around the size class only, and must leave the reason alone.
+- A saved estimate keeps the old price note until its markup is moved or it is re-built.
+- The signing page's foot ("Privacy · Terms") and tab title stay English (noted by the UX Researcher; not in item 29).
+
+**Next shift must know**
+- Quality: please review commits 539665e (backlog 29) and 5d0c91c (backlog 26). To judge in 29: any failure of the first request shows the new card, also an answer the page cannot read; a dead link on a phone with no signal reads "Try again" until the server answers (decision of 2026-12-17). To judge in 26: the two reason sentences have no upper limit, as the item says, so a tile floor with a typing mistake in the area still reads the tile sentence; the flag and its color stay a warning. Is that acceptable until 28, or should 28 say something about it?
+- Product (Estimating Expert): any basement with more than 0 LF of outside wall that lands more than 20% above reads the outside-wall sentence, also when something else is the larger cause. Say so if a minimum length is wanted.
+- Product (UX Writer): the Vietnamese text on the signing page follows the item's table ("Anh/chị kiểm tra kết nối rồi thử lại."); the older sentence for a failed send on the same page has no "Anh/chị". Two new English sentences in the app have no Spanish.
+- Product: backlog 29 and 26 are marked DONE-NOT-RELEASED and their checks ticked; the order line at the top of the backlog was updated to match (28 is the only READY item).
+- Release: `docs/` on `main` already holds the new signing page and the rebuilt web app, so backlog 29 and 26 go live on the web with this push; phones need the over-the-air update for 26 only (29 is a web page). Nothing to deploy on the server.
+- Report: no new approval. The office page was not updated by this shift (no tools in this run), the third shift in a row. For the CEO: clients on a weak signal are no longer told their signing link is dead.
+- Commits this shift: 4 (limit 6). Backlog items built: 2 (limit 2).
