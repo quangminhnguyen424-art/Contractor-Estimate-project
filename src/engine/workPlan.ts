@@ -96,7 +96,7 @@ Quantities
 
 Also reply with
 - "size": the job's main quantity in the job type's unit, as given or as stated in the notes.
-- "notes": up to 10 short, concrete things a GC would flag from the notes or photos: visible damage (water stains, rot, mold), code issues (no GFCI near water, missing egress, ungrounded outlets), access problems, things to confirm with the owner, likely hidden conditions, and any size you worked out. Empty list if nothing.
+- "notes": up to 10 things, each one sentence, 30 words at most. Short, concrete things a GC would flag from the notes or photos: visible damage (water stains, rot, mold), code issues (no GFCI near water, missing egress, ungrounded outlets), access problems, things to confirm with the owner, likely hidden conditions, and any size you worked out. Empty list if nothing.
 - "answers": answers to the contractor's own questions for this type of work, when any are listed and the notes or photos support an answer ({questionId: value}).
 Site notes — the contractor's own notes from the site visit, attached as photos of a notepad or as a PDF, labeled (Site notes 1, Site notes 2 …):
 - Read every page first, handwriting and sketches included. They are the contractor's words: a size, count, material, brand or client wish written there counts as given, exactly like typed notes. The contractor's numbers always win.

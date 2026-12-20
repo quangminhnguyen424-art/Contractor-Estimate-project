@@ -95,3 +95,9 @@ describe('pickJobType', () => {
     expect(prompt).toContain('site notes');
   });
 });
+
+describe('answer length', () => {
+  it('keeps each note to one short sentence, so a long job still fits in one answer', () => {
+    expect(planSystem(false)).toMatch(/one sentence, 30 words at most/);
+  });
+});
