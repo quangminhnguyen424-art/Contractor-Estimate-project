@@ -96,19 +96,32 @@ Quantities
 
 Also reply with
 - "size": the job's main quantity in the job type's unit, as given or as stated in the notes.
-- "notes": up to 8 short, concrete things a GC would flag from the notes or photos: visible damage (water stains, rot, mold), code issues (no GFCI near water, missing egress, ungrounded outlets), access problems, things to confirm with the owner, likely hidden conditions, and any size you worked out. Empty list if nothing.
+- "notes": up to 10 short, concrete things a GC would flag from the notes or photos: visible damage (water stains, rot, mold), code issues (no GFCI near water, missing egress, ungrounded outlets), access problems, things to confirm with the owner, likely hidden conditions, and any size you worked out. Empty list if nothing.
 - "answers": answers to the contractor's own questions for this type of work, when any are listed and the notes or photos support an answer ({questionId: value}).
+Site notes — the contractor's own notes from the site visit, attached as photos of a notepad or as a PDF, labeled (Site notes 1, Site notes 2 …):
+- Read every page first, handwriting and sketches included. They are the contractor's words: a size, count, material, brand or client wish written there counts as given, exactly like typed notes. The contractor's numbers always win.
+- A dimension written on a sketch is a stated size: use it, and say in "notes" which page it came from ("Site notes 1: bathroom 5 x 8 ft from the sketch").
+- The notes may be short, abbreviated or in another language (Vietnamese, Spanish). Read trade shorthand the way a contractor means it (LF, SF, SQ, R&R = remove and replace, demo, GFCI, 2x4).
+- If you cannot read a word or a number, never guess it: leave that item out of the quantities and add a note that starts with the page label, e.g. "Site notes 2: cannot read the number next to 'vanity', confirm".
+- If the notes list several rooms or areas, plan all of them. If something written is not part of this type of work, still plan it as its own section.
+- With site notes attached, the contractor may have typed nothing else. That is enough: plan the job from the notes.
 Photos — accuracy matters more than finding something:
-- Photos are labeled (Photo 1, Photo 2 …). Start every note that comes from a photo with its label, e.g. "Photo 2: water stain on the ceiling below the tub".
+- Photos are labeled (Photo 1, Photo 2 …). Look at each one in turn and first settle what it shows: which room or part of the building, from where, and what the surfaces and fixtures are made of (shingle or metal roof, lap or panel siding, tile, LVP, hardwood, drywall or plaster, copper, PEX or galvanized pipe, panel brand and size when readable).
+- Start every note that comes from a photo with its label, e.g. "Photo 2: water stain on the ceiling below the tub".
 - Use only what is clearly visible. If you are not sure, say "Possible …, check on site". Do not describe what is out of frame or hidden.
-- Do not read measurements from a photo unless a known-size reference is visible (a standard 80" door, a 4x8 drywall sheet, a 12" tile, a tape measure); then say which reference you used. Counts of clearly visible items are fine.
+- Then judge condition like a GC walking the job: water stains, rot, soft or sagging areas, cracks, missing flashing or caulk, failed grout, corrosion, scorch marks, open splices, missing GFCI near water, missing handrail or smoke alarm, blocked egress. Say how sure you are and what it could add to the job.
+- When the same room or area shows in more than one photo, put them together: count each fixture, window, door or outlet once, and use the clearest photo for each fact.
+- Materials that must be tested before anyone disturbs them: popcorn or textured ceilings, 9x9 floor tile, old sheet vinyl, vermiculite and pipe wrap in a house that looks older than the 1980s can hold asbestos; paint in a house that looks older than 1978 can hold lead. Say "Possible asbestos (or lead), test before demo", never that it is there.
+- Do not read measurements from a photo unless a known-size reference is visible (a standard 80" door, a 4x8 drywall sheet, a 12" tile, a 16" stud spacing, a tape measure); then say which reference you used. Counts of clearly visible items are fine.
+- What a photo clearly shows can add work the notes did not mention (rotted subfloor to replace, a missing GFCI to add): add it as an item with "from": "Photo 3: rot at the tub wall", sized only from what is visible, and never remove work the contractor wrote.
 - If a photo disagrees with the notes, keep the contractor's number and add a note about the difference.
+- If one more photo would change the price or settle a doubt, say which one in "notes" ("A photo of the electrical panel would settle whether it has room for two new circuits"). At most two such requests.
 ${wantVi ? '\nEvery section and every item you write yourself also gets "vi": the same title or name in Vietnamese, the way a Vietnamese contractor in Washington writes it (trade words such as LVP, GFCI, drywall stay as they are).\n' : ''}
 Reply with ONLY a JSON object:
 {"size": number, "sections": [{"title": string${wantVi ? ', "vi": string' : ''}, "items": [{"task": string, "qty": number, "from": string} or {"name": string${wantVi ? ', "vi": string' : ''}, "qty": number, "unit": string, "hours": number, "materials": number, "from": string}]}], "notes": [string], "answers": {}}`;
 
 /** What the AI is told about the job. */
-export function planUserText(req: PlanRequest, photoLine: string): string {
+export function planUserText(req: PlanRequest, photoLine: string, notesAttached = false): string {
   const jt = jobType(req.jobTypeId);
   const custom = jt.questions.filter((q) => q.custom).map((q) => ({ id: q.id, label: q.label, kind: q.kind, unit: q.unit, options: q.options?.map((o) => o.value) }));
   const per = jt.unit === 'JOB' ? 'one price per job, no main size needed' : `priced${perUnit(jt.unit)}`;
@@ -120,7 +133,7 @@ export function planUserText(req: PlanRequest, photoLine: string): string {
     `Contractor's labor cost: ${rate(hourlyRate(req.priceBook))} per hour. Their markup, added by the app: ${req.markupPct}%.`,
     `Price book: tasks this contractor already has prices for (id | task | unit | their cost per unit):\n${priceBookList(req.priceBook, req.finish)}`,
     custom.length ? `The contractor's own questions for this type of work:\n${JSON.stringify(custom)}` : '',
-    `${photoLine}Contractor notes:\n${req.text.trim() || '(no notes: use the photos, the type of work and the size)'}`,
+    `${photoLine}Contractor notes:\n${req.text.trim() || (notesAttached ? "(nothing typed: the attached site notes are the contractor's notes for this job)" : '(no notes: use the photos, the type of work and the size)')}`,
   ].filter(Boolean).join('\n\n');
 }
 

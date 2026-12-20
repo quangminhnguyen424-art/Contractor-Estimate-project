@@ -3114,5 +3114,21 @@
 "To collect, 1 overdue": "Cần thu, 1 quá hạn",
 "Unpaid on jobs your clients agreed to": "Chưa thu trên các job khách đã đồng ý",
 "To collect, {0} overdue": "Cần thu, {0} quá hạn",
-"{0}% margin on what your clients pay": "Biên lợi nhuận {0}% trên số tiền khách trả"
+"{0}% margin on what your clients pay": "Biên lợi nhuận {0}% trên số tiền khách trả",
+"Allow camera access in Settings to photograph your notes.": "Cho phép dùng camera trong Cài đặt để chụp ghi chú của bạn.",
+"Choose photos of your notes": "Chọn ảnh chụp ghi chú",
+"PDF": "PDF",
+"Photograph the page again in good light, or type what it says.": "Chụp lại trang đó ở chỗ đủ sáng, hoặc gõ lại nội dung.",
+"Photograph your site notes": "Chụp ghi chú khảo sát",
+"Site notes": "Ghi chú khảo sát",
+"Site notes can be up to 6 MB per file. Send fewer pages, or photograph them.": "Mỗi file ghi chú tối đa 6 MB. Gửi ít trang hơn, hoặc chụp ảnh từng trang.",
+"Studwise could not tell the type of work from your site notes. Choose it under “Type of work”.": "Studwise chưa đoán được loại công việc từ ghi chú. Hãy chọn ở mục “Loại công việc”.",
+"Studwise reads your handwriting and sketches and builds the quote": "Studwise đọc chữ viết tay và hình vẽ của bạn rồi tự lập báo giá",
+"That file is too big": "File quá lớn",
+"Upload site notes (photo or PDF)": "Tải ghi chú khảo sát lên (ảnh hoặc PDF)",
+"Working from what you wrote on site": "Dựa trên ghi chú bạn viết tại công trình",
+"Reading your site notes ({0})": "Đang đọc ghi chú khảo sát ({0})",
+"Site notes {0}": "Ghi chú khảo sát {0}",
+"{0} page of site notes could not be read": "{0} trang ghi chú không đọc được",
+"{0} pages of site notes could not be read": "{0} trang ghi chú không đọc được"
 }

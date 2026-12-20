@@ -1,3 +1,4 @@
+import { attachmentBlocks, attachmentLine, hasSiteNotes } from './attachments';
 import { isJobTypeId, JOB_TYPES, jobType } from './jobTypes';
 import type { Answers, AnswerValue, FinishLevel, JobTypeId } from './types';
 import { cleanPlan, planSystem, planUserText, type PlanRequest, type PlanResult } from './workPlan';
@@ -10,7 +11,8 @@ import { cleanPlan, planSystem, planUserText, type PlanRequest, type PlanResult 
  * - claudeAI: calls our backend (server/), which holds a shared key — for when the app has other users.
  */
 export interface ImageInput {
-  mediaType: 'image/jpeg' | 'image/png';
+  /** A PDF is only ever a page of the contractor's site notes. */
+  mediaType: 'image/jpeg' | 'image/png' | 'application/pdf';
   base64: string;
   /** Which of the contractor's photos this is ("Photo 3"), so Claude's findings point at the right picture. */
   label?: string;
@@ -300,7 +302,7 @@ export function claudeAI(baseUrl: string): EstimatorAI {
       return post<{ text: string }>('/chat', { turns, system }).then((r) => r.text).catch(() => demoAI.chat(turns, system));
     },
     async complete(prompt, images, maxTokens = 1500) {
-      const imgs = (images ?? []).slice(0, 8).map((img, i) => ({ label: img.label ?? `Photo ${i + 1}`, mediaType: img.mediaType, base64: img.base64 }));
+      const imgs = (images ?? []).slice(0, MAX_ATTACHED).map((img, i) => ({ label: img.label ?? `Photo ${i + 1}`, mediaType: img.mediaType, base64: img.base64 }));
       return post<{ text: string }>('/complete', { prompt, images: imgs, maxTokens })
         .then((r) => r.text)
         .catch(() => { throw new Error('Could not reach the AI server. Try again.'); });
@@ -440,11 +442,9 @@ Job types (id = name, price unit): ${JOB_TYPES.filter((j) => j.id !== 'small').m
 sizeSf is the job's main quantity in that type's unit (square feet, linear feet, or number of items; 1 for JOB) if stated.
 Reply with ONLY a JSON object: {"jobTypeId": one of the ids above or null, "sizeSf": number or null, "price": number or null, "finish": "basic"|"mid"|"high" or null, "title": short job name}`;
 
-/** "Attached in order: Photo 1, Photo 3." — photos that couldn't be read are skipped, so labels keep their numbers. */
-function photoLine(imgs: ImageInput[]): string {
-  if (!imgs.length) return '';
-  return `${imgs.length} site photo(s) attached, in this order: ${imgs.map((m, i) => m.label ?? `Photo ${i + 1}`).join(', ')}.\n\n`;
-}
+/** Up to 8 site photos and 6 pages of site notes go with one request. */
+const MAX_ATTACHED = 14;
+const photoLine = attachmentLine;
 
 /** The contractor context added to Claude's instructions. */
 function contextText(ctx?: AiContext): string {
@@ -579,31 +579,22 @@ export function directClaudeAI(apiKey: ClaudeAuth): EstimatorAI {
       return callClaudeTurns(apiKey, system, turns.map((t) => ({ role: t.role, content: t.content })), 2000, true);
     },
     async complete(prompt, images, maxTokens = 1500) {
-      const content: unknown[] = (images ?? []).slice(0, 8).flatMap((img, i) => [
-        { type: 'text', text: `${img.label ?? `Photo ${i + 1}`}:` },
-        { type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.base64 } },
-      ]);
+      const content: unknown[] = attachmentBlocks((images ?? []).slice(0, MAX_ATTACHED));
       content.push({ type: 'text', text: prompt });
       return callClaude(apiKey, 'You help a construction contractor. Follow the reply format exactly.', content, maxTokens);
     },
     async planJob(req, images, ctx) {
-      const imgs = (images ?? []).slice(0, 8);
-      const content: unknown[] = imgs.flatMap((img, i) => [
-        { type: 'text', text: `${img.label ?? `Photo ${i + 1}`}:` },
-        { type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.base64 } },
-      ]);
-      content.push({ type: 'text', text: planUserText(req, photoLine(imgs)) });
+      const imgs = (images ?? []).slice(0, MAX_ATTACHED);
+      const content: unknown[] = attachmentBlocks(imgs);
+      content.push({ type: 'text', text: planUserText(req, photoLine(imgs), hasSiteNotes(imgs)) });
       const reply = await callClaude(apiKey, planSystem(req.wantVi) + planContextText(ctx), content, 4000, PLAN_TIMEOUT_MS);
       return planFromReply(reply, req);
     },
     async parseScope(text, jobTypeId, images, ctx) {
       const jt = jobTypeId ?? guessJobType(text);
-      const imgs = (images ?? []).slice(0, 8);
+      const imgs = (images ?? []).slice(0, MAX_ATTACHED);
       // Each photo is preceded by its label so findings can name the right picture.
-      const content: unknown[] = imgs.flatMap((img, i) => [
-        { type: 'text', text: `${img.label ?? `Photo ${i + 1}`}:` },
-        { type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.base64 } },
-      ]);
+      const content: unknown[] = attachmentBlocks(imgs);
       content.push({
         type: 'text',
         text: `Job type: ${jt ?? 'unknown — pick the best jobTypeId'}\nQuestions:\n${JSON.stringify(questionsFor(jt))}\n\n${photoLine(imgs)}Contractor notes:\n${text || '(no notes, use the photos)'}`,
@@ -696,7 +687,7 @@ export function hostClaudeAI(getSample: () => Promise<SampleFn | null>): Estimat
   return {
     name: 'Studwise (built in)',
     async complete(prompt, images) {
-      return ask(prompt, images?.slice(0, 8));
+      return ask(prompt, images?.slice(0, MAX_ATTACHED));
     },
     async chat(turns, system) {
       const sample = await getSample();
@@ -710,13 +701,13 @@ export function hostClaudeAI(getSample: () => Promise<SampleFn | null>): Estimat
       }
     },
     async planJob(req, images, ctx) {
-      const imgs = (images ?? []).slice(0, 8);
-      const prompt = `${planSystem(req.wantVi)}${planContextText(ctx)}\n\n${planUserText(req, photoLine(imgs))}`;
+      const imgs = (images ?? []).slice(0, MAX_ATTACHED);
+      const prompt = `${planSystem(req.wantVi)}${planContextText(ctx)}\n\n${planUserText(req, photoLine(imgs), hasSiteNotes(imgs))}`;
       return planFromReply(await ask(prompt, imgs, PLAN_TIMEOUT_MS), req);
     },
     async parseScope(text, jobTypeId, images, ctx) {
       const jt = jobTypeId ?? guessJobType(text);
-      const imgs = (images ?? []).slice(0, 8);
+      const imgs = (images ?? []).slice(0, MAX_ATTACHED);
       const prompt = `${SCOPE_SYSTEM}${contextText(ctx)}\n\nJob type: ${jt ?? 'unknown — pick the best jobTypeId'}\nQuestions:\n${JSON.stringify(questionsFor(jt))}\n\n${photoLine(imgs)}Contractor notes:\n${text || '(no notes, use the photos)'}`;
       try {
         return cleanScopeResult(parseReply(await ask(prompt, imgs)), jt);
@@ -747,9 +738,10 @@ export function getAI(opts: { apiKey?: string; host?: () => Promise<SampleFn | n
  * Asks the AI which type of work a description is, when the keyword reader could not tell (any language, or an
  * unusual way of saying it). Returns one of the given ids, or null when the AI is off or names none of them.
  */
-export async function pickJobType(ai: EstimatorAI, text: string, types: { id: JobTypeId; name: string }[]): Promise<JobTypeId | null> {
+export async function pickJobType(ai: EstimatorAI, text: string, types: { id: JobTypeId; name: string }[], notes: ImageInput[] = []): Promise<JobTypeId | null> {
   const list = types.slice(0, 80).map((t) => `${t.id}: ${t.name}`).join('\n');
-  const reply = await ai.complete(`A contractor described a job. Which one type of work below fits it best?\nReply with ONLY the id before the colon, or "none" if nothing fits.\n\nTypes:\n${list}\n\nDescription:\n${text.slice(0, 1500)}`, undefined, 40);
+  const what = notes.length ? `${attachmentLine(notes)}Read the contractor's site notes above. ` : '';
+  const reply = await ai.complete(`${what}A contractor described a job. Which one type of work below fits it best?\nReply with ONLY the id before the colon, or "none" if nothing fits.\n\nTypes:\n${list}\n\nDescription:\n${text.trim().slice(0, 1500) || '(nothing typed: go by the site notes)'}`, notes.length ? notes : undefined, 40);
   const said = reply.trim().toLowerCase();
   // Longest id first, so "bath-remodel" is not mistaken for "bath".
   return [...types].sort((a, b) => b.id.length - a.id.length).find((t) => said.includes(t.id.toLowerCase()))?.id ?? null;

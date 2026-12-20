@@ -108,5 +108,21 @@
 "Planned profit": "Ganancia prevista",
 "Signed": "Firmado",
 "No internet connection. Check your signal and try again.": "Sin conexión a internet. Revisa tu señal e inténtalo de nuevo.",
-"Confirm your email first: open the email from Studwise and tap the link, then log in. If it is not there, check spam or create the account again to get a new email.": "Primero confirma tu correo: abre el correo de Studwise y toca el enlace, luego inicia sesión. Si no lo ves, revisa el correo no deseado o crea la cuenta otra vez para recibir un correo nuevo."
+"Confirm your email first: open the email from Studwise and tap the link, then log in. If it is not there, check spam or create the account again to get a new email.": "Primero confirma tu correo: abre el correo de Studwise y toca el enlace, luego inicia sesión. Si no lo ves, revisa el correo no deseado o crea la cuenta otra vez para recibir un correo nuevo.",
+"Allow camera access in Settings to photograph your notes.": "Permite el acceso a la cámara en Ajustes para fotografiar tus notas.",
+"Choose photos of your notes": "Elegir fotos de tus notas",
+"PDF": "PDF",
+"Photograph the page again in good light, or type what it says.": "Fotografía la página otra vez con buena luz, o escribe lo que dice.",
+"Photograph your site notes": "Fotografiar tus notas de la visita",
+"Site notes": "Notas de la visita",
+"Site notes can be up to 6 MB per file. Send fewer pages, or photograph them.": "Las notas pueden pesar hasta 6 MB por archivo. Envía menos páginas, o fotografíalas.",
+"Studwise could not tell the type of work from your site notes. Choose it under “Type of work”.": "Studwise no pudo saber el tipo de trabajo por tus notas. Elígelo en “Tipo de trabajo”.",
+"Studwise reads your handwriting and sketches and builds the quote": "Studwise lee tu letra y tus croquis y arma la cotización",
+"That file is too big": "Ese archivo es demasiado grande",
+"Upload site notes (photo or PDF)": "Subir notas de la visita (foto o PDF)",
+"Working from what you wrote on site": "Trabajando con lo que anotaste en la obra",
+"Reading your site notes ({0})": "Leyendo tus notas de la visita ({0})",
+"Site notes {0}": "Notas de la visita {0}",
+"{0} page of site notes could not be read": "No se pudo leer {0} página de notas",
+"{0} pages of site notes could not be read": "No se pudieron leer {0} páginas de notas"
 }

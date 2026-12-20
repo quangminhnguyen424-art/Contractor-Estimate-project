@@ -28,7 +28,9 @@ import { QuickPrice } from '@/ui/QuickPrice';
 import { notify, notifySettings } from '@/ui/notify';
 import { aiFor, inClaudeApp } from '@/ui/host';
 import { useCloud } from '@/cloud/CloudProvider';
-import { toAiImages } from '@/ui/photos';
+import { noteLabel } from '@/engine/attachments';
+import { toAiImages, toAiNotePages } from '@/ui/photos';
+import { pickNoteFile, type SiteNote } from '@/ui/siteNotes';
 import { resolvePhotoUri, savePhoto } from '@/ui/photoStore';
 import { spokenRow } from '@/ui/spoken';
 
@@ -55,6 +57,8 @@ export default function NewEstimate() {
   const [address, setAddress] = useState('');
   const [description, setDescription] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
+  // Pages of the contractor's own notes from the site visit (photos of a notepad, or a PDF): the AI reads them as the job description.
+  const [notes, setNotes] = useState<SiteNote[]>([]);
   const [busy, setBusy] = useState(false);
   const [working, setWorking] = useState<WorkJob | null>(null);
   const [kind, setKind] = useState<'describe' | 'quick'>('describe');
@@ -81,7 +85,7 @@ export default function NewEstimate() {
   const [handedOff, setHandedOff] = useState(false);
   const skipRef = useRef<(() => void) | null>(null);
   const clearForm = () => {
-    setJobTypeId(null); setTitle(''); setClientName(''); setAddress(''); setDescription(''); setPhotos([]); setSize(0); setMeasured(''); setFailed(null);
+    setJobTypeId(null); setTitle(''); setClientName(''); setAddress(''); setDescription(''); setPhotos([]); setNotes([]); setSize(0); setMeasured(''); setFailed(null);
     setPendingPlan(null); setForProject(null); router.setParams({ project: undefined, lead: undefined, client: undefined, address: undefined, note: undefined });
   };
   if (handedOff && !draft) { setHandedOff(false); clearForm(); }
@@ -104,6 +108,39 @@ export default function NewEstimate() {
     value: id, label: jobType(id).name,
     sub: suggestions.find((x) => x.jobTypeId === id)?.why ?? (id === 'small' ? 'Pick single items from your price book' : mine.includes(id) ? 'Your work' : undefined),
   }));
+
+  const MAX_NOTES = 6;
+  const addNotes = async (camera: boolean) => {
+    try {
+      if (camera) {
+        const perm = await ImagePicker.requestCameraPermissionsAsync();
+        if (!perm.granted) return notifySettings('Camera access needed', 'Allow camera access in Settings to photograph your notes.');
+      }
+      // Web can also take a PDF; phones pick a photo of the page.
+      if (!camera && Platform.OS === 'web') {
+        const picked = await pickNoteFile();
+        if (picked.tooBig) notify('That file is too big', 'Site notes can be up to 6 MB per file. Send fewer pages, or photograph them.');
+        if (picked.notes.length) setNotes((n) => [...n, ...picked.notes].slice(0, MAX_NOTES));
+        return;
+      }
+      const res = camera
+        ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 })
+        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, quality: 0.9 });
+      if (res.canceled) return;
+      const kept = await Promise.all(res.assets.map((a) => (Platform.OS === 'web' ? a.uri : savePhoto(a.uri, a.width).then((x) => x.uri).catch(() => a.uri))));
+      setNotes((n) => [...n, ...kept.map((uri): SiteNote => ({ kind: 'image', uri }))].slice(0, MAX_NOTES));
+    } catch {
+      notify('Photos unavailable', 'Could not open photos on this device.');
+    }
+  };
+
+  /** The notes as the AI gets them: each page labeled "Site notes N". */
+  const notesForAi = async (): Promise<{ items: ImageInput[]; failed: number }> => {
+    const pages = notes.filter((n) => n.kind === 'image');
+    const r = await toAiNotePages(pages.map((n) => resolvePhotoUri(n.uri)), noteLabel).catch(() => ({ images: [] as ImageInput[], failed: pages.length }));
+    const pdfs = notes.flatMap((n) => (n.kind === 'pdf' ? [n] : [])).map((n, i): ImageInput => ({ mediaType: 'application/pdf', base64: n.base64, label: noteLabel(r.images.length + i + 1) }));
+    return { items: [...r.images, ...pdfs], failed: r.failed };
+  };
 
   const addPhotos = async (camera: boolean) => {
     try {
@@ -132,7 +169,7 @@ export default function NewEstimate() {
       jobTypeId: type,
       mode: 'detailed',
       title: title.trim() || `${clientName.trim() ? `${clientName.trim()} — ` : ''}${jt.name}`,
-      clientName, address, description, scopeNote: '', photos,
+      clientName, address, description, scopeNote: '', photos: [...photos, ...notes.filter((n) => n.kind === 'image').map((n) => n.uri)],
       finish: profile?.work?.finish ?? 'mid',
       answers: { ...own, ...(plan?.answers as Record<string, number | string | boolean> | undefined), ...(mainSize > 0 ? { sizeSf: mainSize } : {}) },
       customItems: [],
@@ -154,7 +191,7 @@ export default function NewEstimate() {
     const sizeNow = size > 0 ? size : jt.unit === 'SF' ? scanSf : 0;
     // AI off (no account, or sharing not allowed): the contractor writes the list.
     if (!claudeOn) return openWork(type, null, sizeNow);
-    if (type !== 'small' && jt.unit !== 'JOB' && !(sizeNow > 0) && !/\d/.test(description)) {
+    if (type !== 'small' && jt.unit !== 'JOB' && !(sizeNow > 0) && !/\d/.test(description) && notes.length === 0) {
       return notify('Add the size of the job', 'Studwise works out the work for each job, but it never guesses a measurement. Type the size, or say it in your description.');
     }
     setBusy(true);
@@ -165,7 +202,8 @@ export default function NewEstimate() {
     setWorking({
       title: 'Planning this job',
       steps: [
-        description.trim() ? 'Reading your notes' : 'Starting from the type of work and size',
+        ...(notes.length ? [`Reading your site notes (${notes.length})`] : []),
+        description.trim() ? 'Reading your notes' : notes.length ? 'Working from what you wrote on site' : 'Starting from the type of work and size',
         ...(sent ? [`Looking at ${sent} photo${sent > 1 ? 's' : ''}`] : []),
         ...(pendingPlan?.length ? [`3D scan: ${pendingPlan.length} room${pendingPlan.length > 1 ? 's' : ''}, ${Math.round(planTotals(pendingPlan).floorSf)} SF floor`] : []),
         'Working out what this job needs',
@@ -183,6 +221,12 @@ export default function NewEstimate() {
       const r = await toAiImages(photos.map(resolvePhotoUri), 8).catch(() => ({ images: [], failed: photos.length }));
       images = r.images;
       skipped = r.failed + Math.max(0, photos.length - 8);
+    }
+    let unreadNotes = 0;
+    if (notes.length > 0) {
+      const n = await notesForAi();
+      images = [...n.items, ...images];
+      unreadNotes = n.failed;
     }
     // Claude gets the contractor's own words about how they work, and what they really charge for this work.
     const h = historyPerSf(type, 'mid', pastJobs);
@@ -223,6 +267,7 @@ export default function NewEstimate() {
       return;
     }
     if (skipped > 0) notify(`${skipped} photo${skipped > 1 ? 's were' : ' was'} not sent to Studwise`, photos.length > 8 ? 'Studwise looks at up to 8 photos per estimate, and some photos could not be read.' : 'Some photos could not be read (for example HEIC files on a computer). Try JPG or PNG.');
+    if (unreadNotes > 0) notify(`${unreadNotes} page${unreadNotes > 1 ? 's' : ''} of site notes could not be read`, 'Photograph the page again in good light, or type what it says.');
     openWork(type, result, sizeNow);
   };
 
@@ -239,14 +284,15 @@ export default function NewEstimate() {
   const send = async () => {
     let type = effectiveType;
     // The keyword reader knows English trade words. Anything else (another language, an unusual job) the AI picks.
-    if (!type && claudeOn && description.trim().length > 3) {
+    if (!type && claudeOn && (description.trim().length > 3 || notes.length > 0)) {
       setBusy(true);
       const offered = JOB_TYPES.filter((j) => !indoorOnly || isIndoorType(j.id)).map((j) => ({ id: j.id, name: j.name }));
-      type = await pickJobType(aiFor(apiKey, aiAllowed), description, offered).catch(() => null);
+      const noteItems = notes.length ? (await notesForAi()).items : [];
+      type = await pickJobType(aiFor(apiKey, aiAllowed), description, offered, noteItems).catch(() => null);
       setBusy(false);
       if (type) setJobTypeId(type);
     }
-    if (!type) { notify('Pick the type of work', 'Choose it under “Type of work”, or describe the job so Studwise can pick it.'); return; }
+    if (!type) { notify('Pick the type of work', notes.length ? 'Studwise could not tell the type of work from your site notes. Choose it under “Type of work”.' : 'Choose it under “Type of work”, or describe the job so Studwise can pick it.'); return; }
     await next(type);
   };
 
@@ -262,6 +308,21 @@ export default function NewEstimate() {
   return (
     <Screen footer={
       <View style={{ gap: 8 }}>
+        {notes.length > 0 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
+            <Text style={{ color: C.muted, fontSize: 13, fontWeight: '700' }}>{t('Site notes')}</Text>
+            {notes.map((n, i) => (
+              <Pressable key={`${n.uri}-${i}`} accessibilityRole="button" accessibilityLabel={spokenRow(t('Remove'), t(`Site notes ${i + 1}`))} onPress={() => setNotes((p) => p.filter((_, k) => k !== i))}>
+                {n.kind === 'image'
+                  ? <Image source={{ uri: resolvePhotoUri(n.uri) }} style={{ width: 52, height: 52, borderRadius: 10, borderWidth: 2, borderColor: C.accent }} />
+                  : <View style={{ width: 52, height: 52, borderRadius: 10, borderWidth: 2, borderColor: C.accent, backgroundColor: C.cardHi, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="document-text" size={24} color={C.ink} /><Text style={{ color: C.muted, fontSize: 10, fontWeight: '700' }}>PDF</Text></View>}
+                <View style={{ position: 'absolute', top: 2, right: 2, width: 18, height: 18, borderRadius: 9, backgroundColor: 'rgba(11,19,36,0.7)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name="close" size={12} color="#FFFFFF" />
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        ) : null}
         {photos.length > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
             {photos.map((uri, i) => (
@@ -277,6 +338,8 @@ export default function NewEstimate() {
         <Composer value={description} onChange={setDescription} onSend={send} sending={busy} sendLabel="Continue" inputLabel="Describe the job" allowEmpty
           placeholder={effectiveType ? `Describe the job: ${jobType(effectiveType).name}…` : 'Describe the job…'}
           actions={[
+            { icon: 'document-text', label: 'Photograph your site notes', sub: 'Studwise reads your handwriting and sketches and builds the quote', onPress: () => addNotes(true) },
+            { icon: 'cloud-upload', label: Platform.OS === 'web' ? 'Upload site notes (photo or PDF)' : 'Choose photos of your notes', onPress: () => addNotes(false) },
             { icon: 'camera', label: 'Take photos', sub: 'Studwise looks for sizes, conditions and code issues', onPress: () => addPhotos(true) },
             { icon: 'images', label: 'Choose photos', onPress: () => addPhotos(false) },
             { icon: 'scan', label: 'Scan rooms in 3D', sub: 'Measures walls, doors and windows', onPress: () => router.push('/scan') },
