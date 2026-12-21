@@ -260,3 +260,41 @@ Office: the five Quality seats were updated this shift (the database tool was of
 - Report: no blocker. Still open for the CEO: the dashboard setting, the receipt clean-up gap, the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs (six nights without the live site or anything behind sign-in). The office seats of Quality are current again.
 - Commits this shift: 2 (limit 6). Backlog items built: none; one accessibility fix.
 
+
+## 2026-12-21 (mode: build)
+Run notes: the repository was already cloned in the workspace; the add-repo tool was not offered to this run, so the clone was used as it was (on `main`, pulled). No `company/PAUSED`. The live site and anything behind sign-in were not reachable (this run's network does not allow studwise.ai; no sign-in was made): the walk of sign-in, new estimate, quote, sign and invoice is **not done**, seventh night.
+
+**QA Tester**
+- `main`: `npm test` 499 passed (48 files), `npx tsc --noEmit` clean, `npx expo lint` clean, `node scripts/i18n-extract.mjs --check` green. The web app rebuilt from `src/` at the start of the shift matched `docs/app` (no difference), before tonight's change.
+- Live walk: not done (see above).
+
+**Code Reviewer** (commits since the last review: 6808023, 99659fc, b13091c, abaf0e6; the rest are board or log commits)
+- 6808023 (site notes to quote): correct on a read. Notes go first, labeled "Site notes N"; a PDF goes as a document block; the size rule is skipped only when notes are attached. The server function passes the message through unchanged, so a PDF block is accepted. Not blocking, to size later: the server body limit (about 14 MB) is below what six 6 MB PDFs would send, and the answer then says "try fewer photos", which does not name notes. Neutral title for the board: "Large site-notes PDFs: wording of the too-big answer".
+- 99659fc: one-line prompt wording change, tested. Correct.
+- b13091c (backlog 28): `sizeExplains` is a pure function with tests for both sides of each limit; the old sentences return past the limit. Correct.
+- abaf0e6 (backlog 24): new tarp, protection task and 10-yard dumpster exist in English and Vietnamese; nails halved on shingles only; roof test file covers each check. Correct.
+- Nothing reverted.
+
+**Security Engineer**
+- Supabase security advisors read. Same picture as before for this app: no table without row-level security (0 of 20 in the public schema); the five functions open to visitors in the public schema are the same five that are meant to be. The advisor also lists the separate `ringo` schema and its functions; they are not in this repository's migrations and were not touched. The dashboard account-safety setting is still off (for the CEO).
+- Migrations: latest is still `cadence_config`, matching the repository; none added since. Edge functions: `ai` (v21) and `receipts-in` (v21) are unchanged from the repository's last change; no new function.
+- Logs, last 24 hours: one error-class line, from the database's own log, nothing from `ai` or `receipts-in`. Not followed further (no sign of a fault in the app).
+- `npm audit`: 22 alerts (1 low, 15 moderate, 2 high, 4 critical), the same count as before; the lock file did not change. Not applied unattended (backlog 14).
+
+**Privacy and Compliance**
+- Site notes (6808023): the contractor's own notes or photos go to the AI only when the contractor attaches them, through the same account-checked function as photos today; nothing is stored beyond the estimate. Whether the Privacy page names "notes and PDFs" next to photos is a wording question for the report: flagged for the CEO, no legal text changed.
+- Counts only: no new table, no change to retention. Backlog 13 still waits for a decision.
+
+**Accessibility Specialist** (screen audited: the work list, `src/app/work.tsx`, from source)
+- Fixed, test first: the section name button was under 44 points high; it now uses `TAP`. One test added in `src/ui/tap.test.ts`; web app rebuilt.
+- Filed on backlog 16: each work row has the spoken label "Change <name>" only, so quantity and cost are not read; the fix is small.
+- Not heard with a real screen reader.
+
+**Left for later**: the signed-in walk and the live-site walk; backlog 13 to 16; the rest of backlog 7.
+
+**Next shift must know**
+- No BLOCKER. Release: tests are now 499; this shift changed `src/app/work.tsx`, `src/ui/tap.test.ts` and rebuilt `docs/app`; nothing for the server. The site push carries it; phones get it with the next over-the-air update.
+- Engineering: backlog 16 has a new small step (spoken label of a work row).
+- Report: for the CEO, flag "Privacy page wording for site notes" and the still-open items (dashboard setting, receipt clean-up gap, EXPO_TOKEN secret, allowing studwise.ai for scheduled runs).
+- Office not updated: no artifact tools in this run.
+- Commits this shift: 1 (limit 6).

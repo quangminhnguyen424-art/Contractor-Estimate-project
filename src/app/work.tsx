@@ -15,6 +15,7 @@ import { AiNote } from '@/ui/AiNote';
 import { AiWorking, atLeast, workTime, type WorkJob } from '@/ui/AiWorking';
 import { clientLang } from '@/ui/ClientLanguage';
 import { Button, C, Card, Chip, Field, H2, Label, Muted, NumberField, Screen, Segmented, mono } from '@/ui/kit';
+import { TAP } from '@/ui/tap';
 import { Text } from '@/ui/text';
 import { writeScope } from '@/ui/writeScope';
 
@@ -153,7 +154,7 @@ export default function Work() {
         return (
           <Card key={sec.key} style={{ gap: 0, paddingVertical: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}>
-              <Pressable accessibilityRole="button" accessibilityLabel={`Rename ${nameOf(sec)}`} style={{ flex: 1 }}
+              <Pressable accessibilityRole="button" accessibilityLabel={`Rename ${nameOf(sec)}`} style={{ flex: 1, ...TAP }}
                 onPress={() => setEditSection(editSection === sec.key ? null : sec.key)}>
                 <Text raw style={{ color: C.ink, fontSize: 17, fontWeight: '700' }}>{nameOf(sec)}</Text>
               </Pressable>

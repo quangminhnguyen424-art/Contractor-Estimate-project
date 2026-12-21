@@ -16,4 +16,10 @@ describe('touch targets', () => {
     expect(pressables.length).toBeGreaterThanOrEqual(3);
     for (const p of pressables) expect(p, p.slice(0, 80)).toContain('TAP');
   });
+  it('the section name on the work list is a 44 point button (read from source)', () => {
+    const src = readFileSync(join(__dirname, '..', 'app', 'work.tsx'), 'utf8');
+    const rename = src.match(/<Pressable[^>]*accessibilityLabel=\{`Rename [^>]*>/);
+    expect(rename, 'section name button not found').not.toBeNull();
+    expect(rename![0]).toContain('TAP');
+  });
 });
