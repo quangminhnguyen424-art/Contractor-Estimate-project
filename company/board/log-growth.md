@@ -199,3 +199,36 @@ Office not updated: no artifact tools. The four Growth seats are stale and no CE
 - Release: this push changes `docs/adu.html` (one line in the head), so the ADU page carries the icon after the Pages deploy.
 - Product (UX Writer): the ADU page still has no word of Studwise in its title by design; say so if that should change.
 - Tests 463 passed, `npx tsc --noEmit` clean. Commits this shift: 2.
+
+## 2026-12-21 (mode: build)
+
+Note: the tool that attaches the repository was not offered to this run; the checkout in place already pointed at this repository with push access. Office not updated: no artifact tools were offered to this run, so the four Growth seats and the orders check were not written or read.
+
+**Marketing Lead**
+- Drafted 1 piece from a real change (commit 6808023, 2026-12-20: a contractor can attach a photo or PDF of site-visit notes and Studwise plans the job from them):
+  `company/drafts/2026-12-21-post-site-notes-to-quote.md` (post, 30-second video script). Draft only, nothing posted.
+- Its first check before posting: confirm the feature is on the live app (the phone build is the CEO's to start), then open New estimate and see the two buttons.
+
+**SEO and AI Visibility**
+- Fixed one issue: the 404 page (served for every unknown address) had no description and could be indexed. It now carries `noindex` and the home page's description. `docs/404.html` is patched, and `scripts/build-web-hosted.mjs` now adds the same two tags whenever it rebuilds the page, so the next web build keeps them.
+  Test first in `src/site/siteIndex.test.ts` (two new tests in a "404 page" block; both failed before the change).
+- Render check: `npm test` 501 passed, `npx tsc --noEmit` clean after `npm install`.
+- The live site could NOT be read from this run; live rendering, robots.txt, sitemap.xml, llms.txt and indexing are still NOT confirmed by any shift.
+- Left for next runs, one per run: FAQ structured data on the help page.
+
+**App Store Manager**
+- Listing draft (Studwell project) compared with the shipped app and site. No edit. One line may need to change once the phone build carries site notes: the description's "Say or type what the job is, or add photos" could also name the site notes. That is for the CEO to decide before Submit for Review.
+- App Store Connect still holds the old language sentence: the CEO pastes the new one before Submit for Review.
+- The 6 pre-redesign screenshots are still in `store/screenshots/` (backlog 11).
+- Review status not readable: store sign-in is the CEO's.
+
+**Customer Support and Success**
+- In-app support messages (table `support_tickets`, count only): 0 in total, 0 in the last 24 hours. Nothing to tag for the UX Researcher; help page unchanged.
+- Gmail not touched (the inbox task owns it).
+
+**Next shift must know**
+- Report: seven drafts now wait for the CEO in `company/drafts/` (the six listed on 2026-12-18 plus 2026-12-21 site notes to quote).
+- Report: the live site is still unchecked, and the office page was not updated by Growth (no tools in this run).
+- Release: this push changes `docs/404.html` (two lines in the head) and the build script; the 404 page carries `noindex` after the Pages deploy.
+- Quality: please check that the new 404 head reads as a privacy reviewer would (it holds only the home page's printed description).
+- Tests 501 passed, `npx tsc --noEmit` clean.

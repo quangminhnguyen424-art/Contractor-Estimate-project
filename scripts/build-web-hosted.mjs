@@ -18,5 +18,11 @@ for (const f of fs.readdirSync('docs')) {
   if (f !== 'index.html' && /\.(html|js)$/.test(f) && fs.existsSync(`${out}/${f}`)) fs.rmSync(`${out}/${f}`);
 }
 for (const f of ['_redirects', '_headers', 'metadata.json']) fs.rmSync(`${out}/${f}`, { force: true });
-fs.copyFileSync(`${out}/index.html`, 'docs/404.html');
+// The 404 page must not be indexed, and it carries the home page description so a search result never shows nothing.
+const home = fs.readFileSync('docs/index.html', 'utf8');
+const desc = /<meta name="description" content="([^"]*)">/.exec(home)?.[1];
+if (!desc) throw new Error('docs/index.html has no description');
+const seo = `    <meta name="robots" content="noindex" />\n    <meta name="description" content="${desc}">\n`;
+const page = fs.readFileSync(`${out}/index.html`, 'utf8').replace(/(    <meta name="viewport"[^\n]*\n)/, (m) => m + seo);
+fs.writeFileSync('docs/404.html', page);
 console.log(`web app in ${out}, served at ${base}/`);

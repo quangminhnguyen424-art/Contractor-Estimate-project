@@ -184,3 +184,20 @@ describe('structured data on the home page', () => {
     expect(blocks.join('')).not.toMatch(/\$|"(offers|price|priceCurrency|aggregateRating|review)"/);
   });
 });
+
+// The 404 page is the web app's start page, served for every unknown address. It must not be indexed,
+// and it needs the same one-sentence description as the home page so search results do not show nothing.
+describe('404 page', () => {
+  const page404 = read('404.html');
+  const home = read('index.html');
+  const homeDesc = /<meta name="description" content="([^"]*)">/.exec(home)?.[1];
+
+  it('is marked noindex', () => {
+    expect(page404).toMatch(/<meta name="robots" content="noindex/);
+  });
+
+  it('has the same description as the home page', () => {
+    expect(homeDesc).toBeTruthy();
+    expect(/<meta name="description" content="([^"]*)">/.exec(page404)?.[1]).toBe(homeDesc);
+  });
+});
