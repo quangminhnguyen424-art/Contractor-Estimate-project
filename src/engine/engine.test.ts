@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { demoAI } from './ai';
 import { ASSEMBLIES, MATERIAL_BY_ID } from './catalog';
-import { applyMarkup, buildEstimate, compareMessage, comparePrice, historyPerSf, priceReason, sizeClass, type EstimateInput } from './estimator';
+import { applyMarkup, buildEstimate, compareMessage, comparePrice, historyPerSf, priceReason, sizeClass, sizeExplains, type EstimateInput } from './estimator';
 import { defaultAnswers, JOB_TYPES } from './jobTypes';
 import type { PastJob } from './types';
 
@@ -143,6 +143,64 @@ describe('a small or a large job with the right price (backlog 19)', () => {
   });
 });
 
+describe('the small-job sentence has a limit (backlog 28)', () => {
+  const SMALL = 'Normal for a small job: fixed costs are spread over less work.';
+  const LARGE = 'Normal for a large job: fixed costs are spread over more work.';
+  it('sizeExplains: a small job is explained up to 120% of the starting-size price, a large one down to 80%', () => {
+    expect(sizeExplains('bathroom', 40, 0.31)).toBe(true);
+    expect(sizeExplains('bathroom', 40, 0.4)).toBe(false);
+    expect(sizeExplains('bathroom', 40, 3)).toBe(false); // Quality's case: four times the preset
+    expect(sizeExplains('bathroom', 20, 1.51)).toBe(true);
+    expect(sizeExplains('bathroom', 20, 2)).toBe(false);
+    expect(sizeExplains('flooring', 100, 0.8)).toBe(true);
+    expect(sizeExplains('flooring', 100, 5.5)).toBe(false);
+    expect(sizeExplains('flooring', 1500, -0.26)).toBe(true);
+    expect(sizeExplains('flooring', 900, -0.6)).toBe(false);
+    expect(sizeExplains('bathroom', 150, -0.58)).toBe(true);
+    expect(sizeExplains('bathroom', 68, -0.5)).toBe(false);
+  });
+  it('sizeExplains is false for a size that is neither small nor large, and for a type with no starting size', () => {
+    expect(sizeExplains('bathroom', 50, 0.3)).toBe(false);
+    expect(sizeExplains('bathroom', 50, -0.3)).toBe(false);
+    expect(sizeExplains('small', 1, 0.3)).toBe(false);
+    expect(sizeExplains('ct_fence' as never, 10, 0.3)).toBe(false);
+    expect(sizeExplains('bathroom', 0, 0.3)).toBe(false);
+  });
+  const at = (jobTypeId: Parameters<typeof comparePrice>[0], size: number, perSfFactor: number) => {
+    const preset = comparePrice(jobTypeId, 'mid', size, 1, {}, []).presetPerSf as number;
+    return comparePrice(jobTypeId, 'mid', size, size * preset * perSfFactor, {}, []);
+  };
+  it('comparePrice: past the limit the message is the one from before backlog 19', () => {
+    expect(at('bathroom', 40, 4).message).toContain('Check scope or quantities.');
+    expect(at('bathroom', 40, 4).flag).toBe('high');
+    expect(at('bathroom', 40, 1.31).message).toContain(SMALL);
+    expect(at('flooring', 900, 0.4).message).toContain('Make sure nothing is missing.');
+    expect(at('flooring', 900, 0.4).flag).toBe('low');
+    expect(at('flooring', 1500, 0.74).message).toContain(LARGE);
+  });
+  it('every built-in job keeps the calm sentence where it has it now (the closest cases)', () => {
+    for (const [id, size] of [['bathroom', 20], ['flooring', 60], ['kitchen', 70], ['bathroom', 150]] as const) {
+      const r = buildEstimate(base({ jobTypeId: id, answers: { ...defaultAnswers(id), sizeSf: size } }));
+      const flag = r.comparison.flag;
+      if (flag === 'high') expect(r.comparison.message, `${id} ${size}`).toContain(SMALL);
+      if (flag === 'low') expect(r.comparison.message, `${id} ${size}`).toContain(LARGE);
+      if (flag !== 'ok') expect(r.comparison.message, `${id} ${size}`).not.toContain('Check scope');
+    }
+  });
+  it('a typing mistake: the default bathroom at 40 SF with 400 SF of floor tile reads "Check scope or quantities."', () => {
+    const answers = { ...defaultAnswers('bathroom'), sizeSf: 40, floorTileSf: 400 };
+    const mistaken = buildEstimate(base({ jobTypeId: 'bathroom', answers }));
+    expect(mistaken.comparison.flag).toBe('high');
+    expect(mistaken.comparison.message).toContain('Check scope or quantities.');
+    const after = applyMarkup({ ...mistaken, mode: 'detailed' as const, salesTaxPct: 10.4, markupPct: 20, jobTypeId: 'bathroom' as const, answers }, 25, 15);
+    expect(after.comparison.message).toContain('Check scope or quantities.');
+  });
+  it('the reasons of backlog 26 are not limited by the size rule', () => {
+    const tile = { ...defaultAnswers('flooring'), sizeSf: 320, floorType: 'tile' };
+    expect(comparePrice('flooring', 'mid', 320, 320 * 40, {}, [], tile).message).toContain('Tile runs well above');
+  });
+});
+
 describe('a price above the preset for a reason the answers give (backlog 26)', () => {
   const TILE = 'Tile runs well above a plank price per SF.';
   const WALLS = 'Finishing the outside walls adds to the price per SF.';
@@ -179,8 +237,9 @@ describe('a price above the preset for a reason the answers give (backlog 26)', 
   });
   it('comparePrice names the reason against the preset only, never against past jobs', () => {
     expect(comparePrice('flooring', 'mid', 320, 320 * 40, {}, [], tileFloor).message).toBe(`150% above your preset ($16/SF). ${TILE}`);
-    expect(comparePrice('flooring', 'mid', 320, 320 * 40, {}, []).message).toBe(`150% above your preset ($16/SF). ${SMALL}`);
-    expect(comparePrice('flooring', 'mid', 320, 320 * 40, {}, [], { ...tileFloor, floorType: 'lvp' }).message).toBe(`150% above your preset ($16/SF). ${SMALL}`);
+    // 75% above on 320 SF is 560 SF of preset price, inside the size limit of backlog 28, so the small-job sentence holds.
+    expect(comparePrice('flooring', 'mid', 320, 320 * 28, {}, []).message).toBe(`75% above your preset ($16/SF). ${SMALL}`);
+    expect(comparePrice('flooring', 'mid', 320, 320 * 28, {}, [], { ...tileFloor, floorType: 'lvp' }).message).toBe(`75% above your preset ($16/SF). ${SMALL}`);
     const jobs: PastJob[] = [{ id: '1', jobTypeId: 'flooring', title: 'A', sizeSf: 320, finish: 'mid', price: 320 * 16, date: '2025-01-01' }];
     expect(comparePrice('flooring', 'mid', 320, 320 * 40, {}, jobs, tileFloor).message).toBe('150% above your average from 1 past job ($16/SF). Check scope or quantities.');
   });

@@ -107,6 +107,24 @@ export function sizeClass(jobTypeId: JobTypeId, size: number): SizeClass | undef
   return undefined;
 }
 
+/**
+ * Whether fixed costs explain a price `diff` (fraction above the preset per unit, negative below) at this size.
+ * A small job never costs more in total than 120% of a job of the starting size, a large job never less than 80%.
+ * False for a size that is neither small nor large, and for a type with no starting size.
+ */
+export function sizeExplains(jobTypeId: JobTypeId, size: number, diff: number): boolean {
+  const cls = sizeClass(jobTypeId, size);
+  if (!cls) return false;
+  const start = jobType(jobTypeId).questions.find((q) => q.id === 'sizeSf')?.default as number;
+  const totalInStarts = (1 + diff) * size / start; // the price as a multiple of the starting-size price at the preset
+  return cls === 'small' ? totalInStarts <= 1.2 + 1e-9 : totalInStarts >= 0.8 - 1e-9;
+}
+
+/** The size class to pass to `compareMessage`: only when the size rule explains the gap. */
+function explainedSizeClass(jobTypeId: JobTypeId, size: number, diff: number): SizeClass | undefined {
+  return sizeExplains(jobTypeId, size, diff) ? sizeClass(jobTypeId, size) : undefined;
+}
+
 export type PriceReason = 'tile' | 'outsideWalls';
 
 /**
@@ -172,8 +190,9 @@ export function comparePrice(
   const refLabel = hist.perSf
     ? `your average from ${hist.count} past job${hist.count === 1 ? '' : 's'}`
     : 'your preset';
-  const { flag, message } = compareMessage((pricePerSf - ref) / ref, ref, refLabel, unit,
-    hist.perSf ? undefined : sizeClass(jobTypeId, sizeSf), hist.perSf ? undefined : priceReason(jobTypeId, answers));
+  const diff = (pricePerSf - ref) / ref;
+  const { flag, message } = compareMessage(diff, ref, refLabel, unit,
+    hist.perSf ? undefined : explainedSizeClass(jobTypeId, sizeSf, diff), hist.perSf ? undefined : priceReason(jobTypeId, answers));
   return { unit, sizeSf, pricePerSf, presetPerSf, historyPerSf: hist.perSf, historyCount: hist.count, flag, message };
 }
 
@@ -382,8 +401,9 @@ export function applyMarkup<T extends EstimateResult & { mode: 'quick' | 'detail
   let comparison = { ...est.comparison, pricePerSf };
   if (ref && pricePerSf > 0) {
     const refLabel = est.comparison.historyPerSf ? `your average from ${est.comparison.historyCount} past job${est.comparison.historyCount === 1 ? '' : 's'}` : 'your preset';
-    comparison = { ...comparison, ...compareMessage((pricePerSf - ref) / ref, ref, refLabel, est.comparison.unit,
-      est.comparison.historyPerSf ? undefined : sizeClass(est.jobTypeId, sizeSf),
+    const diff = (pricePerSf - ref) / ref;
+    comparison = { ...comparison, ...compareMessage(diff, ref, refLabel, est.comparison.unit,
+      est.comparison.historyPerSf ? undefined : explainedSizeClass(est.jobTypeId, sizeSf, diff),
       est.comparison.historyPerSf ? undefined : priceReason(est.jobTypeId, est.answers)) };
   }
   // Section prices the contractor set by hand on the quote stay set; the rest follow the new markup.
