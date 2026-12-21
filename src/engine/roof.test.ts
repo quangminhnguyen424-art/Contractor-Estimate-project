@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ASSEMBLIES, ASSEMBLY_BY_ID, MATERIAL_BY_ID } from './catalog';
 import { buildEstimate, type EstimateInput } from './estimator';
 import { defaultAnswers } from './jobTypes';
 import { measureRoof, pitchFromDeg, roofAnswers, type SolarInsights } from './roof';
@@ -68,5 +69,66 @@ describe('roof from satellite', () => {
     // $ per square should land in a normal Seattle-area range for a tear-off and re-roof.
     expect(r.total / (2153 / 100)).toBeGreaterThan(550);
     expect(r.total / (2153 / 100)).toBeLessThan(1400);
+  });
+});
+
+describe('roof protection, nails and the small dumpster (backlog 24)', () => {
+  const roof = (over: Record<string, string | number | boolean> = {}, jobTypeId: EstimateInput['jobTypeId'] = 'roofing') => buildEstimate({
+    jobTypeId, mode: 'detailed', finish: 'mid', answers: { ...defaultAnswers(jobTypeId), ...over }, customItems: [], markupPct: 20, minMarkupPct: 15,
+    salesTaxPct: 10.4, priceBook: { labor: {}, materials: {} }, presets: {}, pastJobs: [],
+  });
+  const ids = (r: ReturnType<typeof roof>) => r.lines.map((l) => l.assemblyId);
+
+  it('the roofing quote starts with the roof protection line and has no floor and wall protection', () => {
+    const r = roof({ sizeSf: 2400 });
+    expect(r.lines[0].assemblyId).toBe('roof_protection');
+    expect(r.lines[0].name).toBe('Protect landscaping, siding and driveway');
+    expect(ids(r)).not.toContain('site_protection');
+  });
+  it('every other job type keeps site_protection and never gets the roof one', () => {
+    for (const id of ['flooring', 'kitchen', 'bathroom', 'painting', 'basement'] as const) {
+      expect(ids(roof({}, id)), id).toContain('site_protection');
+      expect(ids(roof({}, id)), id).not.toContain('roof_protection');
+    }
+  });
+  it('roof_protection is in the price book: EA, general, Vietnamese name, labor equal to site_protection, four heavy tarps', () => {
+    const a = ASSEMBLY_BY_ID.roof_protection;
+    expect(a.unit).toBe('EA');
+    expect(a.trade).toBe('general');
+    expect(a.vi).toBe('Bảo vệ cây cảnh, tường ngoài và lối xe');
+    expect(a.labor).toBe(ASSEMBLY_BY_ID.site_protection.labor);
+    expect(a.materials).toEqual([{ materialId: 'tarp_heavy', perUnit: 4 }]);
+    expect(MATERIAL_BY_ID.tarp_heavy.name).toContain('20 x 30');
+    expect(MATERIAL_BY_ID.tarp_heavy.price).toBe(2 * MATERIAL_BY_ID.plastic_sheeting.price);
+  });
+  it('a contractor\'s own price for the protection task still wins', () => {
+    const r = buildEstimate({ ...({} as EstimateInput), jobTypeId: 'roofing', mode: 'detailed', finish: 'mid', answers: { ...defaultAnswers('roofing'), sizeSf: 2400 },
+      customItems: [], markupPct: 20, minMarkupPct: 15, salesTaxPct: 10.4, priceBook: { labor: { roof_protection: 999 }, materials: {} }, presets: {}, pastJobs: [] });
+    expect(r.lines.find((l) => l.assemblyId === 'roof_protection')!.labor).toBe(999);
+  });
+  it('the shingle task buys 0.06 of a box of nails per square: 2 boxes for 24 squares, and only that task uses the box', () => {
+    expect(ASSEMBLY_BY_ID.roof_shingles.materials.find((x) => x.materialId === 'roof_nails')!.perUnit).toBe(0.06);
+    expect(ASSEMBLIES.filter((a) => a.id !== 'roof_shingles' && a.materials.some((x) => x.materialId === 'roof_nails'))).toEqual([]);
+    const r = roof({ sizeSf: 2400 });
+    expect(r.materials.find((x) => x.materialId === 'roof_nails')!.qty).toBe(2);
+  });
+  it('the 10-yard dumpster is used up to 10 squares times layers, the 30-yard above; the 7-square garage roof gets the small one', () => {
+    expect(ASSEMBLY_BY_ID.roof_dumpster_10.materials).toEqual([{ materialId: 'dumpster_10', perUnit: 1 }]);
+    expect(MATERIAL_BY_ID.dumpster_10.price).toBeCloseTo(0.6 * MATERIAL_BY_ID.dumpster_30.price, 0);
+    const garage = ids(roof({ sizeSf: 700, layers: 1 }));
+    expect(garage).toContain('roof_dumpster_10');
+    expect(garage).not.toContain('roof_dumpster');
+    expect(ids(roof({ sizeSf: 1000, layers: 1 }))).toContain('roof_dumpster_10'); // exactly 10
+    expect(ids(roof({ sizeSf: 500, layers: 2 }))).toContain('roof_dumpster_10'); // 5 x 2 = 10
+    expect(ids(roof({ sizeSf: 600, layers: 2 }))).toContain('roof_dumpster'); // 6 x 2 = 12
+    const big = ids(roof({ sizeSf: 1100, layers: 1 }));
+    expect(big).toContain('roof_dumpster');
+    expect(big).not.toContain('roof_dumpster_10');
+    expect(ids(roof({ sizeSf: 2400, layers: 1 }))).toContain('roof_dumpster');
+  });
+  it('a roof with no tear-off buys no dumpster at all', () => {
+    const none = ids(roof({ sizeSf: 700, layers: 0 }));
+    expect(none).not.toContain('roof_dumpster');
+    expect(none).not.toContain('roof_dumpster_10');
   });
 });

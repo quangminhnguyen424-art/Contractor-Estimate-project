@@ -117,6 +117,7 @@ export const MATERIALS: Material[] = [
   { id: 'floor_protection', name: 'Floor protection (Ram Board)', unit: 'roll', price: 65, category: 'Site & disposal' },
   { id: 'plastic_sheeting', name: 'Plastic sheeting', unit: 'roll', price: 25, category: 'Site & disposal' },
   { id: 'painters_tape', name: "Painter's tape", unit: 'roll', price: 7.5, category: 'Site & disposal' },
+  { id: 'tarp_heavy', name: 'Heavy tarp, 20 x 30 ft', unit: 'ea', price: 50, category: 'Site & disposal' },
 
   // Roofing (per bundle, roll or piece; a "square" is 100 SF of roof)
   { id: 'shingle_bundle', name: 'Architectural shingles, bundle (1/3 square)', unit: 'bundle', price: 44, category: 'Roofing', finishSensitive: true },
@@ -137,6 +138,7 @@ export const MATERIALS: Material[] = [
   { id: 'metal_panels_sq', name: 'Standing seam metal panels and trim, per square', unit: 'SQ', price: 460, category: 'Roofing', finishSensitive: true },
   { id: 'hightemp_underlay', name: 'High-temp underlayment, roll (2 squares)', unit: 'roll', price: 145, category: 'Roofing' },
   { id: 'dumpster_30', name: '30-yard dumpster, delivered and hauled', unit: 'ea', price: 690, category: 'Site & disposal' },
+  { id: 'dumpster_10', name: '10-yard dumpster, delivered and hauled', unit: 'ea', price: 414, category: 'Site & disposal' },
 ];
 
 const m = (materialId: string, perUnit: number) => ({ materialId, perUnit });
@@ -271,14 +273,17 @@ export const ASSEMBLIES: Assembly[] = [
   // General
   { id: 'site_protection', name: 'Floor and wall protection, dust control', vi: 'Bảo vệ sàn, tường và chống bụi', trade: 'general', unit: 'EA', labor: 400,
     materials: [m('floor_protection', 2), m('plastic_sheeting', 1), m('painters_tape', 4)] },
+  { id: 'roof_protection', name: 'Protect landscaping, siding and driveway', vi: 'Bảo vệ cây cảnh, tường ngoài và lối xe', trade: 'general', unit: 'EA', labor: 400,
+    materials: [m('tarp_heavy', 4)] },
   { id: 'cleanup_final', name: 'Final cleanup', vi: 'Dọn dẹp hoàn công', trade: 'general', unit: 'EA', labor: 450, materials: [] },
 
   // Roofing (SQ = one square, 100 SF of roof)
   { id: 'roof_tearoff', name: 'Tear off existing roofing, per layer', vi: 'Gỡ mái cũ, mỗi lớp', trade: 'roofing', unit: 'SQ', labor: 44, materials: [] },
   { id: 'roof_dumpster', name: 'Dumpster and haul-away', vi: 'Thùng rác và chở đi', trade: 'roofing', unit: 'EA', labor: 0, materials: [m('dumpster_30', 1)] },
+  { id: 'roof_dumpster_10', name: 'Dumpster and haul-away, 10-yard', vi: 'Thùng rác 10 yard và chở đi', trade: 'roofing', unit: 'EA', labor: 0, materials: [m('dumpster_10', 1)] },
   { id: 'roof_sheathing', name: 'Replace damaged roof sheathing', vi: 'Thay ván mái bị hư', trade: 'roofing', unit: 'sheet', labor: 34, materials: [m('osb_716', 1)] },
   { id: 'roof_shingles', name: 'Architectural shingles over synthetic underlayment', vi: 'Ngói asphalt kiến trúc trên lớp lót tổng hợp', trade: 'roofing', unit: 'SQ', labor: 78,
-    materials: [m('shingle_bundle', 3), m('synthetic_underlay', 0.1), m('roof_nails', 0.12)] },
+    materials: [m('shingle_bundle', 3), m('synthetic_underlay', 0.1), m('roof_nails', 0.06)] },
   { id: 'roof_metal', name: 'Standing seam metal roof over high-temp underlayment', vi: 'Mái kim loại standing seam trên lớp lót chịu nhiệt', trade: 'roofing', unit: 'SQ', labor: 380,
     materials: [m('metal_panels_sq', 1), m('hightemp_underlay', 0.5)] },
   { id: 'roof_ice_water', name: 'Ice & water shield at eaves and valleys', vi: 'Màng chống thấm ở mép mái và khe mái', trade: 'roofing', unit: 'LF', labor: 0.6, materials: [m('ice_water', 1 / 60)] },

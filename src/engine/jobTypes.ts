@@ -472,10 +472,11 @@ const roofing: JobType = {
     const pitch = num(a, 'pitch');
     const eaves = num(a, 'eavesLf');
     const rakes = num(a, 'rakesLf');
-    add(s, 'site_protection', 1);
+    add(s, 'roof_protection', 1);
     if (layers > 0) {
       add(s, 'roof_tearoff', sq * layers);
-      add(s, 'roof_dumpster', Math.max(1, Math.ceil((sq * layers) / 28)));
+      if (sq * layers <= 10 + 1e-9) add(s, 'roof_dumpster_10', 1); // one ton or so: a 10-yard box, not a 30-yard one
+      else add(s, 'roof_dumpster', Math.max(1, Math.ceil((sq * layers) / 28)));
     }
     add(s, 'roof_sheathing', num(a, 'sheathing'));
     if (material === 'metal') add(s, 'roof_metal', order);
