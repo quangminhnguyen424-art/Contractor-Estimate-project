@@ -220,3 +220,34 @@ No `company/PAUSED`. The repository was already attached to this run (the add_re
 - Release: this push changes `docs/reset.html`, so the site carries the new sentence after the Pages deploy. Nothing for the server, nothing new for phones.
 - Report: no new approval. The office page was again not updated (no tools in this run). New for the CEO, if he wants it in the report: clients on a weak signal are being told their signing link is dead (fix is first in the queue for tonight).
 - Tests 435 passed (was 433), `npx tsc --noEmit` clean, `npx expo lint` clean, `i18n-extract --check` green. Commits this shift: 2 (limit 6). Backlog items built: none; one copy fix on the reset page.
+
+## 2026-12-20 (Product and Design shift)
+
+**Product Manager**
+- Re-ranked. Top 3 READY, each with checks: 28 (first, unchanged), 24 (roof protection, nails, 10-yard dumpster; numbers from the Estimating Expert were complete, checks written now), 18 part (b) (the "learning" pill is hidden on the front door and on Log in before sign-in).
+- Not made READY: the CEO's 2026-12-20 IDEAs (PDF site notes on phones, client name and address from site notes) stay IDEAs. Their READY item (judge site-notes reading on 5 real handwritten pages) needs the five pages from the CEO; none are in the repository, so nothing was judged.
+- CEO orders: the office could not be read in this run (no artifact tools), so no order was taken or closed. See "Office" below.
+
+**UX Researcher**
+- No new walk: the live site and the signed-in screens cannot be reached from a scheduled run. No support messages or store reviews could be read from here. No new insight added (insights.md unchanged); the ranking still rests on earlier walks and the expert review.
+
+**UI Designer**
+- No screen changed in this run. Items 24 and 18 (b) keep the look: 24 adds lines only, no screen change; 18 (b) hides an existing pill, no new colour or icon. The price card sketch of item 28 stands.
+
+**UX Writer and Localization**
+- Copy touched since the last run: the site-notes wording (6808023) and the plan notes (99659fc). Not checked here: `node scripts/i18n-extract.mjs --check` needs `node_modules`, which is not installed in this run. Engineering should run it when it builds 28 or 18 (b).
+
+**Estimating Expert**
+- No jobs run: the estimator needs `node_modules`, not installed in this run. The 24 numbers stand from the 2026-12-16 and 2026-12-17 runs. After 24 is built, run the 7-square garage roof again and confirm it gets the 10-yard dumpster and two nail boxes for 24 squares.
+
+**Office**
+- Office not updated: no artifact tools in this run (the office db tools were not offered). No CEO order was read, accepted, or closed. The next Product shift that has the tools should read `orders` with status `new`.
+
+**Left for later**
+- Repository attach: `add_repo` and `register_repo_root` were not available in this run. The repository was already cloned and on `origin`; the run used `main` after `git pull`.
+- Items 28 and 18 (b) are not built here; Engineering builds them.
+
+**Next shift must know**
+- Engineering: take 28 first, then 24 (limit 2). 18 (b) is next after those. Run `node scripts/i18n-extract.mjs --check` and `npm test` before pushing; `node_modules` was missing in this shift.
+- Quality: nothing new to review from Product this run.
+- Report: the office was not updated and the CEO's orders were not read (no artifact tools in this run). Please check the office tools next time.

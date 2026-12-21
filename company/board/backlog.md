@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product shift, 2026-12-17, user value over effort):** READY: 28 (the calm small-job sentence gets a limit; 26 is built, so it can go ahead). Built by Engineering on 2026-12-17, not yet released: 29 (signing page with no signal) and 26 (tile floor and outside-wall price note). Then 24 (numbers complete, next to be made READY), 18, 4, 7 with 15, 6, 32, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
+**Order to build (Product shift, 2026-12-20, user value over effort):** READY: 28 (the calm small-job sentence gets a limit; 26 is built, so it can go ahead), then 24 (roof protection, nails and a 10-yard dumpster; numbers complete, checks written 2026-12-20), then 18 part (b) (no "learning" pill on the front door before sign-in). Built by Engineering on 2026-12-17, not yet released: 29 (signing page with no signal) and 26 (tile floor and outside-wall price note). Then 4, 7 with 15, 6, 32, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -170,11 +170,18 @@ Screen sketch (phone, New estimate, Kitchen remodel, group Scope; the rows marke
 ```
 Same rows, same controls as the questions around them: no new component, no new color. When "New flooring" is Keep, the two floor rows may stay visible (they add nothing); hiding them is a nice-to-have, not a check.
 
-## 18. IDEA: The first screen in Spanish, and the "learning" note on top of the brand
+## 18. READY for part (b) (Product shift, 2026-12-20): The first screen in Spanish, and the "learning" note on top of the brand
 Seen on the built web app at phone size (insight 1 of 2026-12-14). Two parts.
 (a) Fixed this shift, test first: the green front door (headline, sub-line and the sample job card) was English on a Spanish first run. The five sentences are now in `src/i18n/es.json`. The web app must be rebuilt for it to show.
 (b) Open: while the app waits to translate, the dark pill "Studwise is learning Español… 0%" sits on top of the Studwise mark at the top of Log in, and it shows before the visitor has an account, when the language screen has just said translation starts after sign-in. Next step: do not show the pill on the front door (before sign-in); test first on a pure helper that decides when the note shows (language chosen, work to do, signed in).
 (c) Fixed 2026-12-16 (Product shift, test first): two of the answers Log in can give before anyone is signed in had no Spanish, so a Spanish-speaking contractor with no signal read "No internet connection..." in English, and so did one whose email was not confirmed yet. Both are now in `src/i18n/es.json`, with a guard in `src/i18n/dicts.test.ts` that lists all five answers.
+
+Acceptance checks for part (b) (each one is a test that fails first)
+- [ ] A pure helper (for example `showLearningPill(language, workToDo, signedIn)`) returns false before sign-in, whatever the language, and true only after sign-in when translation work is waiting.
+- [ ] The front door and Log in before sign-in show no "Studwise is learning…" pill; the Studwise mark sits clear of it.
+- [ ] After sign-in with work waiting, the pill still shows in the language's own sentence (no new wording).
+- [ ] Walked at phone size in Spanish, fresh browser, after the fix; if the live site cannot be reached from the run, the walk is on the built `docs/app` and the shift log says so.
+- [ ] `npm test`, `npx tsc --noEmit` green; `node scripts/i18n-extract.mjs --check` green with no new string; the web app rebuilt.
 
 ## 19. RELEASED on the web app (2026-12-17), DONE-NOT-RELEASED on phones: A small or a large job with the right price should not read like a mistake
 Why: a 40 SF bath reads "21% above your preset. Check scope or quantities." and 900 SF of LVP reads "25% below your preset. Make sure nothing is missing." Both prices are right: fixed costs (protection, cleanup, a dump run, a set-up) are spread over less or more work (Code Reviewer and Estimating Expert, 2026-12-14 and 2026-12-15). A note that cries wolf on honest prices teaches the contractor to ignore it on the day something really is missing.
@@ -265,12 +272,22 @@ Screen sketch (phone, New estimate, Basement / ADU conversion; the row marked + 
 ```
 Same rows and controls as the questions around them: no new component, no new color. The new row may stay visible when the length above it is 0 (it adds nothing); hiding it is a nice-to-have, not a check.
 
-## 24. IDEA: The roof job protects floors and walls, and buys twice the nails (from the Estimating Expert, 2026-12-15)
+## 24. READY (Product shift, 2026-12-20): The roof job protects floors and walls, and buys twice the nails (from the Estimating Expert, 2026-12-15)
 A 24-square tear-off on a two-story 8/12 roof is priced sensibly line by line (insight 2 of 2026-12-15), but two things would make a roofer doubt the rest. The first line of the client's quote reads "Floor and wall protection, dust control" and the materials list buys floor board, painter's tape and plastic sheeting: a roof job protects plants, siding, windows and the driveway with tarps and plywood. And the list buys about 860 coil nails per square; four nails a shingle is about 320, six in high wind about 480, plus starters and caps. Next step: a roof protection task ("Protect landscaping, siding and driveway", tarps) used by the roofing job in place of `site_protection`, and the nail quantity per square cut to about half. The Estimating Expert writes the numbers before it is READY.
 Numbers (Estimating Expert, 2026-12-16), for the shift that makes this READY:
 - New price-book task `roof_protection` ("Protect landscaping, siding and driveway", unit EA, trade general, Vietnamese "Bảo vệ cây cảnh, tường ngoài và lối xe"), labor equal to `site_protection`. New material: a heavy tarp, about 20 by 30 ft, four per job, each priced at about twice a roll of plastic sheeting. The roofing job uses it in place of `site_protection`; every other job keeps `site_protection`.
 - Nails: `roof_nails` in `roof_shingles` goes from 0.12 to 0.06 of a box per square (about 430 nails: four per shingle, plus starter, caps and waste). No other task uses that box. The 24-square job then buys 2 boxes, not 4.
 - A saved roof estimate that is re-built gets the new first line and fewer nails; its price moves by well under 1%. Say so in the shift log when it is built.
+
+Acceptance checks (each one is a test that fails first)
+- [ ] A roofing job's first quote line is "Protect landscaping, siding and driveway" (`roof_protection`), and the roofing job has no `site_protection` line. Flooring, kitchen, bathroom, painting and basement jobs keep `site_protection`, unchanged.
+- [ ] `roof_protection` is in the price book: unit EA, trade general, Vietnamese "Bảo vệ cây cảnh, tường ngoài và lối xe", labor equal to `site_protection`; a heavy tarp (about 20 by 30 ft) is four per job at about twice one roll of plastic sheeting. A contractor's own price for the task still wins.
+- [ ] `roof_nails` in `roof_shingles` is 0.06 of a box per square. A 24-square job buys 2 boxes, not 4. No task other than `roof_shingles` uses that box.
+- [ ] `roof_dumpster` (10-yard, about six tenths of the 30-yard price) is used when squares times layers is 10 or less; above that, the 30-yard one as today. The 7-square one-layer garage roof gets the 10-yard one.
+- [ ] A saved roof estimate re-built gets the new first line and fewer nails; its price moves by well under 1% (the shift log says the number).
+- [ ] "Money adds up on client documents" and "catalog integrity" pass for every job type; `node scripts/i18n-extract.mjs --check` green with the new Vietnamese strings.
+- [ ] `npm test`, `npx tsc --noEmit` green; the web app rebuilt.
+
 Added 2026-12-17 (Estimating Expert, a 7-square detached garage roof run and read line by line): every roofing line and purchase is right for the job (24 bundles, one roll of underlayment, one roll of ice and water, 12 drip edge pieces, one bundle of cap), and the price per square is a normal one for a small roof. One more thing a roofer would doubt: the job buys a 30-yard dumpster, the same one a 28-square house gets. Seven squares of one layer is about one ton: a 10-yard box or one trailer load. Numbers: a new material, a 10-yard dumpster at about six tenths of the 30-yard price; `roof_dumpster` uses it when squares times layers is 10 or less, and the 30-yard one above that as today. Goes in the same change as the protection task and the nails.
 
 ## 25. RELEASED (in the listing draft, 2026-12-16; closed): The store listing promises Spanish; the app has Spanish first screens (from the Growth log, 2026-12-15)
