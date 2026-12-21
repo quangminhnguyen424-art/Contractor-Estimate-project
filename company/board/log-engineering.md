@@ -222,3 +222,42 @@ Office not updated: no artifact tools. The seats of the six Engineering roles ar
 - Release: `docs/` on `main` already holds the new signing page and the rebuilt web app, so backlog 29 and 26 go live on the web with this push; phones need the over-the-air update for 26 only (29 is a web page). Nothing to deploy on the server.
 - Report: no new approval. The office page was not updated by this shift (no tools in this run), the third shift in a row. For the CEO: clients on a weak signal are no longer told their signing link is dead.
 - Commits this shift: 4 (limit 6). Backlog items built: 2 (limit 2).
+
+## 2026-12-20 (mode: build)
+Run notes: the add_repo tool was not offered in this run; the repository was already cloned and on `main`, so work went ahead there. Backlog items built: 2 (limit 2). Commits: 4 (limit 6).
+
+**Tech Lead**
+- Picked the two top READY items in the order line: 28, then 24. 18 part (b) stays READY for the next shift.
+
+**Mobile Engineer** (`src/engine/estimator.ts`, `src/engine/catalog.ts`, `src/engine/jobTypes.ts`; tests in `src/engine/engine.test.ts`, `src/engine/roof.test.ts`)
+- Backlog 28 (tests first, watched fail). New `sizeExplains(jobTypeId, size, diff)`: a small job is explained up to 120% of the starting-size price at the preset, a large one down to 80%; false in between and for a type with no starting size. `comparePrice` and `applyMarkup` pass the size class to `compareMessage` only when it says true; otherwise the pre-19 sentences return. The reasons of 26 are untouched. The four sweep cases (bathroom 20 SF, flooring 60, kitchen 70, bathroom 150) keep the calm sentence; the mistyped bathroom (40 SF, 400 SF of floor tile) reads "Check scope or quantities.", also after a markup change.
+- One older test of 26 priced 320 SF of flooring at 150% above the preset to show the small-job sentence; that is exactly what 28 now calls a mistake, so the test now uses 75% above. No behaviour of the reason sentences changed.
+- Backlog 24 (tests first). New price-book task `roof_protection` (EA, general, labor equal to `site_protection`, four heavy tarps at twice a roll of plastic sheeting) used by the roofing job in place of `site_protection`; other jobs unchanged. `roof_nails` in `roof_shingles` 0.12 to 0.06 per square (24 squares buys 2 boxes, not 4). New `roof_dumpster_10` (10-yard, six tenths of the 30-yard price) when squares times layers is 10 or less; above that `roof_dumpster` (30-yard) as today.
+- Naming choice: the item calls the 10-yard task `roof_dumpster`; the existing id was kept for the 30-yard one so saved estimates and tests that name it do not change, and the new one is `roof_dumpster_10`. Same behaviour.
+- A re-built 24-square roof at 8/12 (other answers at default, mid finish) moves from the old price to the new by about -0.9% (under 1%, as the item said). A saved roof estimate keeps its old lines until it is re-built.
+- Four new English strings with Vietnamese in `vi.json`; `i18n-extract --check` green. Spanish not touched (decision of 2026-12-15).
+- `npm test` 498 passed, `npx tsc --noEmit` green, web app rebuilt (`docs/`). `npx expo lint` printed nothing.
+
+**Web Engineer**
+- Rebuilt the hosted web app twice with `node scripts/build-web-hosted.mjs`; the rebuild still tries a telemetry host that the network here blocks, with no effect on the output.
+
+**Backend Engineer**
+- Nothing built: neither item touches Supabase. No migration, nothing to deploy.
+
+**AI Engineer**
+- Nothing built: no prompt change. The planner's roof jobs use the same scope function, so they get the protection line, the nails and the small dumpster too.
+
+**Performance Engineer**
+- Nothing measured beyond the build finishing normally; the changes add a few catalog rows. Backlog 12 is still the biggest slowdown and still an IDEA.
+
+**Office**: not updated: no artifact tools were offered in this run (the fourth shift in a row). No CEO order was handled by this shift.
+
+**Left for later**
+- Backlog 18 part (b) is the only READY item (next).
+- Roofing quotes on saved estimates still show the old first line until re-built.
+
+**Next shift must know**
+- Quality: please review the 28 commit (`b13091c`) and the 24 commit (`abaf0e6`). To judge in 28: the size rule is a limit on the total price (120% or 80% of a starting-size job), so a small job far above its preset now reads "Check scope or quantities." and keeps the high flag. To judge in 24: roofing quotes now start with "Protect landscaping, siding and driveway"; a 7-square one-layer roof buys the 10-yard dumpster.
+- Product (Estimating Expert): the 10-yard price is set at 60% of the 30-yard one as the item said; check it against a local quote when convenient.
+- Release: `docs/` on `main` holds the rebuilt web app, so 28 and 24 are live on the web with this push; phones need the over-the-air update for both (the price book and note sentences are in the app). Nothing to deploy on the server.
+- Report: no new approval. For the CEO: a mistyped quantity on a small job is no longer told it is normal, and roof jobs now protect the yard and siding and buy fewer nails.
