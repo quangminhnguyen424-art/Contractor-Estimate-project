@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Engineering, 2026-12-21, user value over effort):** READY: 18 part (b) (no "learning" pill on the front door before sign-in); 32 (reset-password page in the user's language, with the app's password rule); 4 (AI stop message in the user's language, inside the composer). Built by Engineering, not yet released: 28 and 24 (2026-12-20), 29 (signing page with no signal) and 26 (tile floor and outside-wall price note) (2026-12-17). Then 7 with 15, 6, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
+**Order to build (Engineering, 2026-12-21, user value over effort):** READY: 4 (AI stop message in the user's language, inside the composer). Built by Engineering, not yet released: 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 (signing page with no signal) and 26 (tile floor and outside-wall price note) (2026-12-17). Then 7 with 15, 6, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -182,18 +182,18 @@ Screen sketch (phone, New estimate, Kitchen remodel, group Scope; the rows marke
 ```
 Same rows, same controls as the questions around them: no new component, no new color. When "New flooring" is Keep, the two floor rows may stay visible (they add nothing); hiding them is a nice-to-have, not a check.
 
-## 18. READY for part (b) (Product shift, 2026-12-20): The first screen in Spanish, and the "learning" note on top of the brand
+## 18. DONE-NOT-RELEASED for part (b) (built 2026-12-21, Engineering; on `main` and in `docs/app`): The first screen in Spanish, and the "learning" note on top of the brand
 Seen on the built web app at phone size (insight 1 of 2026-12-14). Two parts.
 (a) Fixed this shift, test first: the green front door (headline, sub-line and the sample job card) was English on a Spanish first run. The five sentences are now in `src/i18n/es.json`. The web app must be rebuilt for it to show.
 (b) Open: while the app waits to translate, the dark pill "Studwise is learning Español… 0%" sits on top of the Studwise mark at the top of Log in, and it shows before the visitor has an account, when the language screen has just said translation starts after sign-in. Next step: do not show the pill on the front door (before sign-in); test first on a pure helper that decides when the note shows (language chosen, work to do, signed in).
 (c) Fixed 2026-12-16 (Product shift, test first): two of the answers Log in can give before anyone is signed in had no Spanish, so a Spanish-speaking contractor with no signal read "No internet connection..." in English, and so did one whose email was not confirmed yet. Both are now in `src/i18n/es.json`, with a guard in `src/i18n/dicts.test.ts` that lists all five answers.
 
 Acceptance checks for part (b) (each one is a test that fails first)
-- [ ] A pure helper (for example `showLearningPill(language, workToDo, signedIn)`) returns false before sign-in, whatever the language, and true only after sign-in when translation work is waiting.
-- [ ] The front door and Log in before sign-in show no "Studwise is learning…" pill; the Studwise mark sits clear of it.
-- [ ] After sign-in with work waiting, the pill still shows in the language's own sentence (no new wording).
-- [ ] Walked at phone size in Spanish, fresh browser, after the fix; if the live site cannot be reached from the run, the walk is on the built `docs/app` and the shift log says so.
-- [ ] `npm test`, `npx tsc --noEmit` green; `node scripts/i18n-extract.mjs --check` green with no new string; the web app rebuilt.
+- [x] A pure helper (for example `showLearningPill(language, workToDo, signedIn)`) returns false before sign-in, whatever the language, and true only after sign-in when translation work is waiting.
+- [x] The front door and Log in before sign-in show no "Studwise is learning…" pill; the Studwise mark sits clear of it.
+- [x] After sign-in with work waiting, the pill still shows in the language's own sentence (no new wording).
+- [x] Walked at phone size in Spanish, fresh browser, after the fix (built `docs/app`; the language screen shows no pill; the signed-in side is covered by the helper's test, no account is ours to sign in).
+- [x] `npm test`, `npx tsc --noEmit` green; `node scripts/i18n-extract.mjs --check` green with no new string; the web app rebuilt.
 
 ## 19. RELEASED on the web app (2026-12-17), DONE-NOT-RELEASED on phones: A small or a large job with the right price should not read like a mistake
 Why: a 40 SF bath reads "21% above your preset. Check scope or quantities." and 900 SF of LVP reads "25% below your preset. Make sure nothing is missing." Both prices are right: fixed costs (protection, cleanup, a dump run, a set-up) are spread over less or more work (Code Reviewer and Estimating Expert, 2026-12-14 and 2026-12-15). A note that cries wolf on honest prices teaches the contractor to ignore it on the day something really is missing.
@@ -420,14 +420,14 @@ The basement job was priced at 300, 500, 700, 1,200 and 2,000 SF with every othe
 ## 31. IDEA: A small room buys a 5-gallon bucket of paint (from the Estimating Expert, 2026-12-17)
 The small-room paint task (bathrooms under 150 SF) needs about two gallons, and the materials list rounds that up to one 5-gallon bucket, because wall paint exists in the price book only as a bucket. On a 20 SF powder room that is the largest single over-buy on the list. Next step: a one-gallon wall paint in the price book and the small-room task buying gallons; check that a contractor's own bucket price still applies to the tasks that keep the bucket.
 
-## 32. READY (Product shift, 2026-12-21): "Choose a new password" in the user's language, with the app's password rule (from the UX Researcher, 2026-12-17)
+## 32. DONE-NOT-RELEASED (built 2026-12-21, Engineering; on `main`, in `docs/reset.html` and `public/reset.html`): "Choose a new password" in the user's language, with the app's password rule (from the UX Researcher, 2026-12-17)
 The page behind the reset email (`/reset.html`) is English only: a contractor who tapped "Quên mật khẩu?" in a Vietnamese app lands on an English page. It asks for "8 or more characters", while the app's own Create account and Change password ask for an uppercase letter, a lowercase letter and a number as well; what the server then accepts was not tested (no account is ours to reset), and a refusal from the server is shown in the server's own English words. Fixed 2026-12-17 (Product shift, test first): with no signal the page said "Failed to fetch"; it now says "No internet connection. Check your signal and try again." Acceptance checks (each one fails first)
-- [ ] Test first: a pure helper picks the page's language from the browser's language the way `docs/sign.html` does, with cases for Vietnamese, Spanish, English and an unknown language (English).
-- [ ] The page's password check is the app's rule (8 or more characters, an uppercase letter, a lowercase letter, a number), tested with the same sample passwords the app's own validator is tested with. A password that fails it is refused on the page before anything is sent.
-- [ ] A refusal the page does not know shows one plain sentence in the page's language, never the server's English words. The no-signal sentence from 2026-12-17 stays.
-- [ ] The page is the same in `docs/reset.html` and `public/reset.html`, changed together.
-- [ ] Walked at phone size, fresh browser, in English, Vietnamese and Spanish, with no link and with a made-up link; if the live site cannot be reached from the run, the walk is on `docs/reset.html` and the shift log says so. No real account is reset.
-- [ ] `npm test`, `npx tsc --noEmit` green.
+- [x] Test first: a pure helper picks the page's language from the browser's language the way `docs/sign.html` does, with cases for Vietnamese, Spanish, English and an unknown language (English).
+- [x] The page's password check is the app's rule (8 or more characters, an uppercase letter, a lowercase letter, a number), tested with the same sample passwords the app's own validator is tested with. A password that fails it is refused on the page before anything is sent.
+- [x] A refusal the page does not know shows one plain sentence in the page's language, never the server's English words. The no-signal sentence from 2026-12-17 stays.
+- [x] The page is the same in `docs/reset.html` and `public/reset.html`, changed together.
+- [x] Walked at phone size, fresh browser, in English, Vietnamese and Spanish, with no link and with a made-up link; if the live site cannot be reached from the run, the walk is on `docs/reset.html` and the shift log says so. No real account is reset.
+- [x] `npm test`, `npx tsc --noEmit` green.
 
 Waiting on the CEO (not for the team): paste the new language sentence into App Store Connect before Submit for Review (item 25); iPhone screen recording for Apple review; Stripe sign-in and keys; lawyer and insurance; D-U-N-S for Google Play.
 

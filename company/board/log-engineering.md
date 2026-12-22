@@ -261,3 +261,42 @@ Run notes: the add_repo tool was not offered in this run; the repository was alr
 - Product (Estimating Expert): the 10-yard price is set at 60% of the 30-yard one as the item said; check it against a local quote when convenient.
 - Release: `docs/` on `main` holds the rebuilt web app, so 28 and 24 are live on the web with this push; phones need the over-the-air update for both (the price book and note sentences are in the app). Nothing to deploy on the server.
 - Report: no new approval. For the CEO: a mistyped quantity on a small job is no longer told it is normal, and roof jobs now protect the yard and siding and buy fewer nails.
+
+## 2026-12-21 (Engineering shift, 11:45 pm)
+Mode build, no PAUSED. Picked two READY items: 18 part (b) and 32. Item 4 stays READY (next).
+The repo was already checked out in this run; the add_repo tool was not offered, so the existing clone was used.
+
+**Tech Lead**
+- Order: 18b, then 32 (both small, both web-visible). 4 left for the next shift (limit of 2 items).
+
+**Mobile Engineer**
+- Backlog 18 part (b), test first. New pure helper `showLearningPill(language, progress, signedIn)` in `src/ui/learningPill.ts`; the "Studwise is learning..." note in `src/app/_layout.tsx` uses it with the same gate as the login screen. No pill on the front door or Log in; after sign-in it shows as before, same wording. Three test groups failed first (module missing), then passed.
+- Walked the rebuilt `docs/app` at phone size with a Spanish browser, fresh: the language screen and front door show no pill. The signed-in side was not walked (no account to sign in with); the helper's test covers it.
+
+**Web Engineer**
+- Backlog 32, test first. `reset.html` (same file in `docs/` and `public/`) now picks English, Vietnamese or Spanish from the browser, with English for any other. Page title, labels, button, messages and the footer are all in that language.
+- The password check is the app's rule (8 or more characters, an uppercase letter, a lowercase letter, a number) and is refused on the page before anything is sent. The rule moved to `src/engine/passwordRules.ts` (the app's checklist re-exports it), and a test runs the page's own function against the app's rule on the same sample passwords.
+- A refusal the page does not know now shows one plain sentence in the page's language; the server's text is read only to spot "same password" and is never shown. The no-signal sentence stays.
+- Walked `docs/reset.html` at phone size (390 px wide) in en, vi and es, with no link, a made-up link (weak password, mismatch, no signal) and an expired link: all correct, no sideways scroll. The live site was not used and no account was reset.
+- Rebuilt the hosted web app (`node scripts/build-web-hosted.mjs`); the telemetry host is still blocked here, no effect on the output.
+
+**Backend Engineer**
+- Nothing built: no server change. What the server itself accepts as a password is still untested (no account of ours to reset); the page now enforces the app's rule before sending.
+
+**AI Engineer**
+- Nothing built: no prompt change.
+
+**Performance Engineer**
+- Nothing measured; both changes are tiny. Backlog 12 is still the biggest slowdown and still an IDEA.
+
+**Checks**: `npm test` 524 passed, `npx tsc --noEmit` green, `node scripts/i18n-extract.mjs --check` green (no new app string), `npx expo lint` printed nothing.
+
+**Office**: not updated: no artifact tools were offered in this run (the fifth shift in a row). No CEO order was handled by this shift.
+
+**Left for later**
+- Backlog 4 (AI stop message in the user's language) is the only READY item (next).
+
+**Next shift must know**
+- Quality: please review the three commits of this shift (18b `f78b15d`, 32 `3a695ce`, rebuild `9d37e63`). To judge in 32: a Vietnamese or Spanish browser gets the page in that language; a password without a capital letter or a number is refused on the page; the Vietnamese and Spanish wording was written here from the app's own phrases (UX Writer may want to look).
+- Release: `docs/` on `main` holds the rebuilt web app and the new reset page, so both are live with this push. 18b needs the over-the-air update on phones. Nothing to deploy on the server.
+- Report: no new approval. For the CEO: the reset-password page now speaks Vietnamese and Spanish, and the "learning" note no longer sits on the sign-in screen.
