@@ -201,3 +201,31 @@ describe('404 page', () => {
     expect(/<meta name="description" content="([^"]*)">/.exec(page404)?.[1]).toBe(homeDesc);
   });
 });
+
+// The help center's questions are marked up as FAQ structured data, one entry per question on the page,
+// so search engines can read the same questions and answers a contractor sees.
+describe('help page structured data', () => {
+  const help = read('help.html');
+  const block = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+  const faq = [...help.matchAll(block)]
+    .map((m) => JSON.parse(m[1]))
+    .find((j) => j['@type'] === 'FAQPage');
+
+  it('has a FAQPage block', () => {
+    expect(faq).toBeTruthy();
+  });
+
+  it('lists every question on the page once', () => {
+    const questions = (help.match(/<details id=/g) ?? []).length;
+    expect(faq.mainEntity).toHaveLength(questions);
+  });
+
+  it('answers match the visible answers', () => {
+    for (const item of faq.mainEntity) {
+      expect(item['@type']).toBe('Question');
+      expect(item.acceptedAnswer['@type']).toBe('Answer');
+      const visible = help.replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      expect(visible).toContain(item.acceptedAnswer.text.slice(0, 60));
+    }
+  });
+});

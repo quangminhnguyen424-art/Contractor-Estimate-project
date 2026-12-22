@@ -232,3 +232,37 @@ Note: the tool that attaches the repository was not offered to this run; the che
 - Release: this push changes `docs/404.html` (two lines in the head) and the build script; the 404 page carries `noindex` after the Pages deploy.
 - Quality: please check that the new 404 head reads as a privacy reviewer would (it holds only the home page's printed description).
 - Tests 501 passed, `npx tsc --noEmit` clean.
+
+## 2026-12-22 (mode: build)
+
+Note: the tool that attaches the repository (add_repo) was not offered to this run; the checkout in place already pointed at this repository and was on main, up to date. Working directory was detached at main; switched to main and pulled. Office seats written with the artifact tools (db_write, four seats); no CEO orders were waiting.
+
+**Marketing Lead**
+- Drafted 1 piece from a real change (commit abaf0e6, 2026-12-20, backlog 24: roof jobs protect landscaping and siding, small roofs get a 10-yard dumpster):
+  `company/drafts/2026-12-22-post-roof-job-plan.md` (post, 25-second video script). Draft only, nothing posted. No prices in the draft.
+- Its first check before posting: a roofing estimate shows the roof protection line and a small roof shows the 10-yard dumpster on the live app.
+
+**SEO and AI Visibility**
+- Added FAQ structured data (schema.org FAQPage) to the help page, one entry for each of the 19 questions on it, with the answers as they appear on the page.
+  Test first in `src/site/siteIndex.test.ts` ("help page structured data": three tests; all failed before the change, then passed).
+- Render check: `npm test` 528 passed (50 files), `npx tsc --noEmit` clean after `npm install`.
+- The live site could NOT be read from this run; live rendering, robots.txt, sitemap.xml, llms.txt and indexing are still NOT confirmed by any shift.
+- Left for next runs, one per run: Organization and SoftwareApplication structured data on the home page is reported as planned in the seat; check it is not already there before starting.
+
+**App Store Manager**
+- Listing draft (Studwell project) compared with the shipped app and site. No edit.
+- The description's line about site notes is still for the CEO to decide before Submit for Review.
+- App Store Connect still needs the new language sentence pasted by the CEO.
+- The 6 pre-redesign screenshots are still in `store/screenshots/` (backlog 11).
+- Review status not readable: store sign-in is the CEO's.
+
+**Customer Support and Success**
+- In-app support messages (table `support_tickets`, count only): 0 in total, 0 in the last 24 hours. Nothing to tag for the UX Researcher; help page content unchanged apart from the structured data above.
+- Gmail not touched (the inbox task owns it).
+
+**Next shift must know**
+- Report: eight drafts now wait for the CEO in `company/drafts/` (the six from 2026-12-13 to 2026-12-18, the site-notes draft of 2026-12-21, and the roof draft of 2026-12-22).
+- Report: the live site is still unchecked by any shift, and the CEO's office page had no new orders.
+- Release: this push changes `docs/help.html` (one JSON-LD block in the head) and `docs/404.html` is unchanged this run. The help page carries the FAQ data after the Pages deploy.
+- Quality: check that the FAQ answers in the help page's structured data still match the visible text after any help-page edit (the test checks the first 60 characters of each answer).
+- Tests 528 passed, `npx tsc --noEmit` clean.
