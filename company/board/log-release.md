@@ -164,3 +164,24 @@ Run notes: the repository was already cloned in the workspace (the add-repo tool
 - Report: still waiting on the CEO: the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Eight nights without a look at the live site.
 - Office not updated: no artifact tools in this run.
 - Commits this shift: 1 (limit 6).
+
+## 2026-12-22 (mode: build)
+Run notes: the repository was already cloned in the workspace (the add-repo tool was not offered); `main` pulled, `npm install` run. No `company/PAUSED`.
+
+**Release Manager**
+- Gate: Quality logged no BLOCKER. `main` at b192625: 525 tests green, `npx tsc --noEmit` clean.
+- Web: `node scripts/build-web-hosted.mjs` produced exactly the files already in `docs/app`; nothing to commit. Carries the learning-pill gate, the reset page words and password rule, and the screen-reader answer.
+- Live check NOT done, ninth night: studwise.ai is refused by this run's network (HTTP 403 from the proxy).
+- Server: no change under `supabase/` and no new migration. Nothing deployed.
+- Phones: `src/` changed since update 1550699f, but the EXPO_TOKEN request is still PENDING, so `app-update-request.md` was not changed. Last visible workflow run is still the failure of 2026-12-14.
+- No store build was started.
+
+**Site Reliability**
+- Supabase project ACTIVE_HEALTHY. Edge functions `ai` and `receipts-in` still version 21, ACTIVE. Security advisors read: same findings as the last Quality shift, nothing new. No incident opened.
+
+**Left for later**: the live walk of studwise.ai; the over-the-air update for phones (waits for the secret).
+
+**Next shift must know**
+- Report: still waiting on the CEO: the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Nine nights without a look at the live site.
+- Office: seats for Release Manager and Site Reliability updated. No CEO orders open.
+- Commits this shift: 1 (limit 6).
