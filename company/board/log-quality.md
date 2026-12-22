@@ -298,3 +298,36 @@ Run notes: the repository was already cloned in the workspace; the add-repo tool
 - Report: for the CEO, flag "Privacy page wording for site notes" and the still-open items (dashboard setting, receipt clean-up gap, EXPO_TOKEN secret, allowing studwise.ai for scheduled runs).
 - Office not updated: no artifact tools in this run.
 - Commits this shift: 1 (limit 6).
+
+
+## 2026-12-22 (mode: build)
+Run notes: the repository was already cloned in the workspace (add-repo tool not offered), pulled `main`. No `company/PAUSED`. The live site and anything behind sign-in were not reachable (no sign-in made): the walk of sign-in, new estimate, quote, sign and invoice is **not done**, eighth night.
+
+**QA Tester**
+- `main`: `npm test` 524 passed (50 files) before the change, 525 after; `npx tsc --noEmit` clean; `npx expo lint` clean.
+- Live walk: not done (see above).
+
+**Code Reviewer** (commits since the last review: f78b15d, 3a695ce; the rest are board, log or rebuild commits)
+- f78b15d (learning note off before sign-in): pure gate function with tests; same gate as the root stack. Correct.
+- 3a695ce (reset page words and password rule): the rule is one shared list, a test keeps the page equal to the app; a failed request is answered in the page's own words; the server's words never reach the screen. Correct.
+- 20c5feb/9d37e63: log and rebuild only. Nothing reverted.
+
+**Security Engineer**
+- Supabase security advisors read: no table without row-level security; the public-schema functions open to visitors are the same five meant to be. Seven server-only tables have row-level security and no policy by design. The separate `ringo` schema is not in this repository and was not touched. Dashboard account-safety setting still off (for the CEO).
+- No migration or function change since the last shift.
+- `npm audit`: 34 alerts now (1 low, 14 moderate, 15 high, 4 critical) against 22 logged before; the lock file did not change, so the count follows the advisory database. Not applied unattended (backlog 14).
+
+**Privacy and Compliance**
+- No new data use in the two commits. Reset page sends only the new password to the sign-in service, as before. Privacy page wording for site notes is still flagged for the CEO.
+
+**Accessibility Specialist** (screen audited: the reset-password page, from source)
+- Fixed, test first: the answer message was not a live region, so a screen reader did not announce "saved" or an error; it is now `role="status"` with `aria-live="polite"`, in `public/` and `docs/`. One test added.
+- Not heard with a real screen reader.
+
+**Left for later**: the signed-in walk and the live-site walk; backlog 13 to 16.
+
+**Next shift must know**
+- No BLOCKER. Release: tests are 525; this shift changed only `public/reset.html`, `docs/reset.html` and its test. The site push carries it; nothing for the server or phones.
+- Report: flag the audit count rise (neutral), Privacy page wording for site notes, dashboard setting, studwise.ai access for scheduled runs.
+- Office not updated: no artifact tools in this run.
+- Commits this shift: 1 (limit 6).

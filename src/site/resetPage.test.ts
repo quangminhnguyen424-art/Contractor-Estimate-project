@@ -26,6 +26,12 @@ describe('Choose a new password page', () => {
     expect(html).toMatch(/err instanceof TypeError[^\n]*say\(t\('offline'\)/);
   });
 
+  it('announces the answer to a screen reader', () => {
+    for (const dir of ['docs', 'public']) {
+      expect(page(dir)).toMatch(/<div id="msg" role="status" aria-live="polite"><\/div>/);
+    }
+  });
+
   it('picks the language from the browser\'s, English when it is unknown', () => {
     const { pickLang } = p();
     expect(pickLang('vi')).toBe('vi');
