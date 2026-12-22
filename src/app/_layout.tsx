@@ -14,6 +14,7 @@ import { initLanguage, setTranslationAI, useLanguage, useT } from '@/i18n';
 import { AppProvider, useApp } from '@/store/AppContext';
 import { ConfettiHost } from '@/ui/celebrate';
 import { aiFor, inClaudeApp } from '@/ui/host';
+import { showLearningPill } from '@/ui/learningPill';
 import { LanguageScreen } from '@/ui/LanguageScreen';
 import { LoginScreen } from '@/ui/LoginScreen';
 import { SUPPORT_EMAIL } from '@/engine/legal';
@@ -41,7 +42,10 @@ function SaveWarning() {
 function TranslationProgress() {
   const { language, progress } = useLanguage();
   const insets = useSafeAreaInsets();
-  if (!language || !progress.total || progress.done >= progress.total) return null;
+  const cloud = useCloud();
+  // Same gate as RootStack: before sign-in (front door, Log in) the note stays off.
+  const signedIn = !(cloudConfigured && !inClaudeApp && !cloud.user);
+  if (!language || !showLearningPill(language, progress, signedIn)) return null;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', top: insets.top + 6, alignSelf: 'center', backgroundColor: C.ink, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 7, opacity: 0.92 }}>
       <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '600' }}>{`Studwise is learning ${language.name}… ${Math.round((progress.done / progress.total) * 100)}%`}</Text>
