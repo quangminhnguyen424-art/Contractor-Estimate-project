@@ -171,3 +171,30 @@ Run notes: the add-repo and register-repo-root tools were not offered to this ru
 - Engineering: backlog 18 part (b) is next READY; 16 has a new small step.
 - Report: the CEO has been told again about the EXPO_TOKEN secret, the Privacy page wording for site notes, the large site-notes PDF wording and the receipts-in live call gap.
 - Commits this shift: 1 (limit 6).
+
+## 2026-12-22 (mode: build)
+
+Run notes: the add_repo and register_repo_root tools were not offered to this run; the repository was already cloned with origin on GitHub, on a detached head, and was moved to `main` and pulled. No `company/PAUSED`. The office database tools were offered this time: `meta/office` and the three report seats were written (version 2 to 3). `orders` was read: empty, so no CEO order was taken, accepted or closed.
+
+**Chief of Staff**
+- Read the shift logs since 2026-12-21 (Product and Engineering 2026-12-21, Quality, Release 2026-12-22), approvals, releases and backlog.
+- Rule check: no shift broke a README rule. No BLOCKER. Web commit b192625 is on main:docs (reset page, learning note gate).
+- Maintain switch: not made. The iPhone app is not confirmed live on the App Store, backlogs 4 and 18 are READY, and the seven-day condition is not met.
+- Report written to `company/reports/2026-12-22.md` (no money, no security detail). Full report with money to `claude/ceo-report.md` in the Studwell project. Sent to the CEO in Vietnamese.
+
+**Data Analyst** (counts only)
+- AI requests last 7 days: 3, against 5 the week before. AI users: 2 against 2.
+- Paid plans: 0 rows. Accounts, support messages, signed quotes and mailed invoices: not queried in this run, so no number.
+
+**Finance Controller**
+- AI spend for the month: 5 requests. Dollar figures written to the Studwell project only.
+- Pending approvals: 1 (EXPO_TOKEN secret, no cost), unanswered since 2026-12-14. No money approval pending.
+
+**Left for later**
+- The live studwise.ai walk (tenth night without a look): the scheduled run cannot reach the site.
+- Office seats for Engineering, Growth and several Quality roles are stale since 16–18 December; each shift updates its own seats.
+
+**Next shift must know**
+- Engineering: backlog 4 is the next READY item; backlog 16 has a small step written.
+- Report: the CEO has been told again about the EXPO_TOKEN secret, the studwise.ai access for scheduled runs, the Privacy page wording for site notes and the receipts-in live-call gap.
+- Commits this shift: 1 (limit 6).
