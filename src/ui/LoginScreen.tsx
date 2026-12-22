@@ -9,19 +9,14 @@ import { DOOR, FrontDoor } from './FrontDoor';
 import { PUBLISHER } from '@/engine/legal';
 import { Banner, Button, C, Field } from './kit';
 import { ARRIVAL } from './startMode';
+import { PASSWORD_RULES } from '@/engine/passwordRules';
 import { TAP } from './tap';
 import { SERIF_TITLE, Text } from './text';
 import { useWide } from './wide';
 
 type Mode = 'in' | 'up' | 'forgot';
 const okEmail = (e: string) => /^\S+@\S+\.\S+$/.test(e.trim());
-/** What a new password needs (shown as a checklist while typing, like CompanyCam). */
-export const PASSWORD_RULES = [
-  { label: 'At least 8 characters', ok: (p: string) => p.length >= 8 },
-  { label: '1 uppercase letter', ok: (p: string) => /[A-Z]/.test(p) },
-  { label: '1 lowercase letter', ok: (p: string) => /[a-z]/.test(p) },
-  { label: '1 number', ok: (p: string) => /\d/.test(p) },
-];
+export { PASSWORD_RULES };
 
 /** The front door: log in, make an account, or reset a forgotten password. Also opens as a pop-up wherever the app needs you signed in. */
 /** `gate`: shown on its own before the app (no navigator yet), so there is nothing to close or go back to. */

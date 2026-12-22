@@ -34,27 +34,84 @@
 <body>
 <div class="wrap">
   <a class="brand" href="/"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="225" fill="#0F2B24"/><g fill="#fff"><rect x="212" y="236" width="600" height="72" rx="22"/><rect x="212" y="716" width="600" height="72" rx="22"/><rect x="236" y="296" width="72" height="432" rx="14"/><rect x="716" y="296" width="72" height="432" rx="14"/></g><polyline points="372,524 472,620 650,384" fill="none" stroke="#F2862E" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/></svg>Studwise</a>
-  <h1>Choose a new password</h1>
+  <h1 id="title">Choose a new password</h1>
   <div class="card" id="card">
     <div id="msg"></div>
-    <form id="form">
-      <label>New password (8 or more characters)<input id="p1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+    <form id="form" novalidate>
+      <label><span id="l1">New password</span><input id="p1" type="password" autocomplete="new-password" maxlength="72" required></label>
+      <div class="muted" id="rule"></div>
       <div style="height:12px"></div>
-      <label>Type it again<input id="p2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+      <label><span id="l2">Type it again</span><input id="p2" type="password" autocomplete="new-password" maxlength="72" required></label>
       <div style="height:12px"></div>
-      <label class="show"><input id="sh" type="checkbox" style="width:20px;height:20px;margin:0"> Show password</label>
+      <label class="show"><input id="sh" type="checkbox" style="width:20px;height:20px;margin:0"> <span id="lsh">Show password</span></label>
       <div style="height:14px"></div>
       <button id="go" type="submit" style="width:100%">Save new password</button>
     </form>
   </div>
-  <div class="muted">After saving, open the Studwise AI app and log in with your new password.</div>
+  <div class="muted" id="foot">After saving, open the Studwise AI app and log in with your new password.</div>
 </div>
 <script src="./cloud-config.js"></script>
 <script>
 (function () {
+  // words:start
+  var W = {
+    en: {
+      title: 'Choose a new password', pageTitle: 'Choose a new password · Studwise AI',
+      l1: 'New password', rule: 'At least 8 characters, with 1 uppercase letter, 1 lowercase letter and 1 number.',
+      l2: 'Type it again', show: 'Show password', save: 'Save new password', saving: 'Saving…',
+      foot: 'After saving, open the Studwise AI app and log in with your new password.',
+      weak: 'The password needs at least 8 characters, with 1 uppercase letter, 1 lowercase letter and 1 number.',
+      mismatch: 'The two passwords don’t match.',
+      saved: 'Your password is saved. Open the Studwise AI app and log in with it.',
+      offline: 'No internet connection. Check your signal and try again.',
+      same: 'Choose a password different from your old one.',
+      refused: 'We could not save the password. Try again, or ask for a new link in the app.',
+      expired: 'This link has expired or was already used. In the app, tap “Forgot password?” to get a new one.',
+      nolink: 'This page only works from the link in your password reset email.'
+    },
+    vi: {
+      title: 'Chọn mật khẩu mới', pageTitle: 'Chọn mật khẩu mới · Studwise AI',
+      l1: 'Mật khẩu mới', rule: 'Ít nhất 8 ký tự, gồm 1 chữ hoa, 1 chữ thường và 1 chữ số.',
+      l2: 'Nhập lại mật khẩu', show: 'Hiện mật khẩu', save: 'Lưu mật khẩu mới', saving: 'Đang lưu…',
+      foot: 'Sau khi lưu, mở app Studwise AI và đăng nhập bằng mật khẩu mới.',
+      weak: 'Mật khẩu cần ít nhất 8 ký tự, gồm 1 chữ hoa, 1 chữ thường và 1 chữ số.',
+      mismatch: 'Hai mật khẩu không khớp.',
+      saved: 'Đã lưu mật khẩu. Mở app Studwise AI và đăng nhập bằng mật khẩu này.',
+      offline: 'Không có mạng. Kiểm tra sóng rồi thử lại.',
+      same: 'Hãy chọn mật khẩu khác với mật khẩu cũ.',
+      refused: 'Chưa lưu được mật khẩu. Thử lại, hoặc yêu cầu đường link mới trong app.',
+      expired: 'Đường link này đã hết hạn hoặc đã được dùng. Trong app, bấm “Quên mật khẩu?” để nhận link mới.',
+      nolink: 'Trang này chỉ dùng được từ đường link trong email đặt lại mật khẩu.'
+    },
+    es: {
+      title: 'Elige una contraseña nueva', pageTitle: 'Elige una contraseña nueva · Studwise AI',
+      l1: 'Contraseña nueva', rule: 'Al menos 8 caracteres, con 1 letra mayúscula, 1 letra minúscula y 1 número.',
+      l2: 'Escríbela otra vez', show: 'Mostrar contraseña', save: 'Guardar contraseña nueva', saving: 'Guardando…',
+      foot: 'Después de guardar, abre la app Studwise AI e inicia sesión con tu contraseña nueva.',
+      weak: 'La contraseña necesita al menos 8 caracteres, con 1 letra mayúscula, 1 letra minúscula y 1 número.',
+      mismatch: 'Las dos contraseñas no coinciden.',
+      saved: 'Tu contraseña está guardada. Abre la app Studwise AI e inicia sesión con ella.',
+      offline: 'Sin conexión a internet. Revisa tu señal e inténtalo de nuevo.',
+      same: 'Elige una contraseña distinta de la anterior.',
+      refused: 'No pudimos guardar la contraseña. Inténtalo de nuevo, o pide un enlace nuevo en la app.',
+      expired: 'Este enlace venció o ya se usó. En la app, toca “¿Olvidaste tu contraseña?” para recibir uno nuevo.',
+      nolink: 'Esta página solo funciona desde el enlace del correo para restablecer la contraseña.'
+    }
+  };
+  function pickLang(code) { var c = String(code || '').toLowerCase().split(/[-_]/)[0]; return W[c] ? c : 'en'; }
+  // The app's own rule (Create account, Change password): 8 or more characters, an uppercase letter, a lowercase letter, a number.
+  function passwordOk(p) { return p.length >= 8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /\d/.test(p); }
+  // words:end
+  var lang = pickLang(navigator.language);
+  function t(k) { return W[lang][k] || W.en[k]; }
   var cfg = window.BIDWELL_CLOUD || {};
   var msg = document.getElementById('msg'), form = document.getElementById('form'), go = document.getElementById('go');
+  function $(id) { return document.getElementById(id); }
   function say(text, ok) { msg.className = 'msg ' + (ok ? 'ok' : 'bad'); msg.textContent = text; }
+  document.documentElement.lang = lang;
+  document.title = t('pageTitle');
+  ['title', 'l1', 'rule', 'l2', 'foot'].forEach(function (k) { $(k).textContent = t(k); });
+  $('lsh').textContent = t('show'); go.textContent = t('save');
   var h = new URLSearchParams(location.hash.slice(1));
   var q = new URLSearchParams(location.search);
   var token = h.get('access_token');
@@ -63,32 +120,32 @@
   if (!token) {
     form.style.display = 'none';
     var expired = /expired|invalid/i.test((h.get('error_description') || q.get('error_description') || '') + (h.get('error_code') || ''));
-    say(expired ? 'This link has expired or was already used. In the app, tap “Forgot password?” to get a new one.' : 'This page only works from the link in your password reset email.', false);
+    say(t(expired ? 'expired' : 'nolink'), false);
     return;
   }
-  document.getElementById('sh').addEventListener('change', function (e) {
-    document.getElementById('p1').type = document.getElementById('p2').type = e.target.checked ? 'text' : 'password';
+  $('sh').addEventListener('change', function (e) {
+    $('p1').type = $('p2').type = e.target.checked ? 'text' : 'password';
   });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var p1 = document.getElementById('p1').value, p2 = document.getElementById('p2').value;
-    if (p1.length < 8) return say('The password needs at least 8 characters.', false);
-    if (p1 !== p2) return say('The two passwords don’t match.', false);
-    go.disabled = true; go.textContent = 'Saving…';
+    var p1 = $('p1').value, p2 = $('p2').value;
+    if (!passwordOk(p1)) return say(t('weak'), false);
+    if (p1 !== p2) return say(t('mismatch'), false);
+    go.disabled = true; go.textContent = t('saving');
     fetch(cfg.url + '/auth/v1/user', {
       method: 'PUT',
       headers: { 'content-type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + token },
       body: JSON.stringify({ password: p1 })
-    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (r) {
-        if (!r.ok) throw new Error((r.j && (r.j.msg || r.j.message || r.j.error_description)) || 'Could not save the password.');
+        if (!r.ok) { var e = new Error('refused'); e.same = /same|different/i.test(String((r.j && (r.j.msg || r.j.message || r.j.error_description)) || '')); throw e; }
         form.style.display = 'none';
-        say('Your password is saved. Open the Studwise AI app and log in with it.', true);
+        say(t('saved'), true);
       })
       .catch(function (err) {
-        go.disabled = false; go.textContent = 'Save new password';
-        if (err instanceof TypeError) return say('No internet connection. Check your signal and try again.', false);
-        say(/same|different/i.test(err.message) ? 'Choose a password different from your old one.' : err.message, false);
+        go.disabled = false; go.textContent = t('save');
+        if (err instanceof TypeError) return say(t('offline'), false);
+        say(t(err && err.same ? 'same' : 'refused'), false);
       });
   });
 })();
