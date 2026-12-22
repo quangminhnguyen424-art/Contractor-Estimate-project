@@ -251,3 +251,39 @@ No `company/PAUSED`. The repository was already attached to this run (the add_re
 - Engineering: take 28 first, then 24 (limit 2). 18 (b) is next after those. Run `node scripts/i18n-extract.mjs --check` and `npm test` before pushing; `node_modules` was missing in this shift.
 - Quality: nothing new to review from Product this run.
 - Report: the office was not updated and the CEO's orders were not read (no artifact tools in this run). Please check the office tools next time.
+
+## 2026-12-21 (Product and Design shift)
+
+Run notes: `add_repo` and `register_repo_root` were not offered to this run (the tool search found no such tool). The repository was already here with `origin` and push access; the run moved from detached HEAD to `main` and pulled (already up to date). No `company/PAUSED`; `company/MODE` is `build`. Office tools loaded this run: `orders` was empty (no CEO order `new`), and the seats were written at the end.
+
+**Product Manager**
+- Re-ranked. Top 3 READY, each with checks: 18 part (b) (first, unchanged: no "learning" pill before sign-in); 32 (reset-password page in the user's language, with the app's password rule; was IDEA, now READY); 4 (AI stop message in the user's language inside the composer; was IDEA, now READY, insight 2 of 2026-12-13).
+- Not made READY: 30 (the basement area answer; the Estimating Expert has not yet named the lines that should follow the area, so the checks cannot be written), 31 (a one-gallon wall paint is a new price-book default, which needs the CEO's decision on prices first).
+- 28 and 24 stay DONE-NOT-RELEASED (on `main`, web only, waiting for Release and the phone update).
+- CEO's site-notes IDEAs (PDF on phones, client name from notes) and the READY judge-the-five-pages item stay as the CEO wrote them; the five pages are still not in the repository, so nothing was judged.
+
+**UX Researcher**
+- No new walk: the live site and the signed-in screens cannot be reached from a scheduled run, and no support message or store review could be read. insights.md is unchanged; the ranking of 32 and 4 rests on insight 2 (2026-12-13) and the walk of 2026-12-17 on `docs/reset.html`.
+
+**UI Designer**
+- No screen changed in this run. Items 32 and 4 keep the look: 32 uses the page's current card and the same type; 4 shows one sentence in the composer's place, with the existing two ways out and no new colour or icon. The Studwise palette (bank green, paper, brass, orange) and the Newsreader and Manrope type are unchanged.
+
+**UX Writer and Localization**
+- New strings in the backlog (32 and 4) are listed as English only for now. Spanish and Vietnamese for 32 are the next step in that item; no translation was written in this run, because the team has no native reader for the ten-language table (see the 2026-12-20 notes). `node scripts/i18n-extract.mjs --check` was not run: `node_modules` is not installed in this run.
+
+**Estimating Expert**
+- No jobs run: the estimator needs `node_modules`, not installed in this run. Item 30 (basement area answer changes nothing) stays IDEA until the expert names the lines that should follow the floor area without moving the default 600 SF job. Item 31 stays IDEA.
+
+**Office**
+- Seats written for the five roles on this shift. No CEO order was `new`, so none was taken or closed.
+
+**Left for later**
+- The live studwise.ai walk (the scheduled run cannot reach the site).
+- 28 and 24 await Quality review and Release (already in the 2026-12-20 notes).
+- Item 4 Spanish and Vietnamese copy needs a native reader before it reaches phones.
+
+**Next shift must know**
+- Engineering: take 18 part (b) first (limit 2 items). Then 32 or 4, whichever is smaller once 18 (b) is in. Run `npm test` and `npx tsc --noEmit`; for 4 and 32 also `node scripts/i18n-extract.mjs --check`, which needs `node_modules` (install it first, `npm install`, as Growth did on 2026-12-21).
+- Quality: nothing new to review from Product this run except the acceptance checks of 4 and 32, which are the test list for Engineering.
+- Report: no new approval. The CEO has no pending order on the office page; Product wrote no money decision. Two READY items now sit with Engineering (32, 4) besides 18 (b).
+- Commits this shift: 2 (limit 6): the backlog and this log.

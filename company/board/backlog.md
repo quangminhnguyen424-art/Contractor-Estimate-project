@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Engineering, 2026-12-20, user value over effort):** READY: 18 part (b) (no "learning" pill on the front door before sign-in). Built by Engineering, not yet released: 28 and 24 (2026-12-20), 29 (signing page with no signal) and 26 (tile floor and outside-wall price note) (2026-12-17). Then 4, 7 with 15, 6, 32, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
+**Order to build (Engineering, 2026-12-21, user value over effort):** READY: 18 part (b) (no "learning" pill on the front door before sign-in); 32 (reset-password page in the user's language, with the app's password rule); 4 (AI stop message in the user's language, inside the composer). Built by Engineering, not yet released: 28 and 24 (2026-12-20), 29 (signing page with no signal) and 26 (tile floor and outside-wall price note) (2026-12-17). Then 7 with 15, 6, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -69,7 +69,18 @@ Acceptance checks
 Decided (see decisions.md): the budget pause does not stop mailed receipts from being read; they are only counted.
 Built 2026-12-14 (Engineering). Deployed 2026-12-15 (Release): `ai` and `receipts-in` together. No live call had reached either function when Release ended; the first one in the function log is the proof (Release log).
 
-## 4. IDEA: AI stop messages inside the composer, in the user's language
+## 4. READY (Product shift, 2026-12-21): AI stop messages inside the composer, in the user's language
+Why: insight 2 (2026-12-13). The server's messages for a paused budget, a used-up day and a missing plan arrive in English and are shown as a chat bubble on Home or a banner on New estimate, so a Vietnamese or Spanish user reads English exactly where the app stops AI. Size: small (one mapping, one composer state, catalog rows).
+Current wording (server, unchanged): the app drops the `code` (`ai_budget`, `no_plan`, `free_plan`).
+Proposed wording for a paused trial, English only until translated: "Studwise AI is paused on free trials until the 1st, or until your first payment goes through. Everything else keeps working."
+
+Acceptance checks (each one fails first)
+- [ ] The app keeps the server's `code` with the message. A pure helper maps `ai_budget`, `no_plan` and `free_plan` to a catalog key; an unknown code maps to one generic key, never to the server's English sentence.
+- [ ] While AI is stopped, the composer shows the translated sentence in place of the input, with the way out: "Quick price" and "Me → Your plan". No English server sentence is shown when the code is known.
+- [ ] The new keys are in `src/i18n/catalog.json` and every language the app has; `node scripts/i18n-extract.mjs --check` green. Translations not checked by a native reader are listed for Quality in the shift log.
+- [ ] Walked at phone size in Vietnamese and Spanish with AI paused (a test account is not ours to pause: use the pure helper's cases in a test and the built `docs/app` with the paused state set in the page, and say so in the log).
+- [ ] `npm test`, `npx tsc --noEmit` green; the web app rebuilt with `node scripts/build-web-hosted.mjs`.
+
 The server's messages for a paused budget, a used-up day and a missing plan arrive in English and are shown as a chat bubble on Home or a banner on New estimate. The app drops the server's `code` (`ai_budget`, `no_plan`, `free_plan`). Next step: keep the code, show the app's own translated sentence in place of the composer while AI is stopped, with the way out (Quick price; Me → Your plan). Proposed wording for a paused trial: "Studwise AI is paused on free trials until the 1st, or until your first payment goes through. Everything else keeps working."
 
 ## 5. RELEASED on the web app (2026-12-16), DONE-NOT-RELEASED on phones: LVP on a concrete slab has no moisture barrier
@@ -409,8 +420,14 @@ The basement job was priced at 300, 500, 700, 1,200 and 2,000 SF with every othe
 ## 31. IDEA: A small room buys a 5-gallon bucket of paint (from the Estimating Expert, 2026-12-17)
 The small-room paint task (bathrooms under 150 SF) needs about two gallons, and the materials list rounds that up to one 5-gallon bucket, because wall paint exists in the price book only as a bucket. On a 20 SF powder room that is the largest single over-buy on the list. Next step: a one-gallon wall paint in the price book and the small-room task buying gallons; check that a contractor's own bucket price still applies to the tasks that keep the bucket.
 
-## 32. IDEA: "Choose a new password" in the user's language, with the app's password rule (from the UX Researcher, 2026-12-17)
-The page behind the reset email (`/reset.html`) is English only: a contractor who tapped "Quên mật khẩu?" in a Vietnamese app lands on an English page. It asks for "8 or more characters", while the app's own Create account and Change password ask for an uppercase letter, a lowercase letter and a number as well; what the server then accepts was not tested (no account is ours to reset), and a refusal from the server is shown in the server's own English words. Fixed 2026-12-17 (Product shift, test first): with no signal the page said "Failed to fetch"; it now says "No internet connection. Check your signal and try again." Next step: Vietnamese and Spanish on the page, chosen from the browser's language as the signing page does; the same password checks as the app before sending; one plain sentence for any refusal the page does not know.
+## 32. READY (Product shift, 2026-12-21): "Choose a new password" in the user's language, with the app's password rule (from the UX Researcher, 2026-12-17)
+The page behind the reset email (`/reset.html`) is English only: a contractor who tapped "Quên mật khẩu?" in a Vietnamese app lands on an English page. It asks for "8 or more characters", while the app's own Create account and Change password ask for an uppercase letter, a lowercase letter and a number as well; what the server then accepts was not tested (no account is ours to reset), and a refusal from the server is shown in the server's own English words. Fixed 2026-12-17 (Product shift, test first): with no signal the page said "Failed to fetch"; it now says "No internet connection. Check your signal and try again." Acceptance checks (each one fails first)
+- [ ] Test first: a pure helper picks the page's language from the browser's language the way `docs/sign.html` does, with cases for Vietnamese, Spanish, English and an unknown language (English).
+- [ ] The page's password check is the app's rule (8 or more characters, an uppercase letter, a lowercase letter, a number), tested with the same sample passwords the app's own validator is tested with. A password that fails it is refused on the page before anything is sent.
+- [ ] A refusal the page does not know shows one plain sentence in the page's language, never the server's English words. The no-signal sentence from 2026-12-17 stays.
+- [ ] The page is the same in `docs/reset.html` and `public/reset.html`, changed together.
+- [ ] Walked at phone size, fresh browser, in English, Vietnamese and Spanish, with no link and with a made-up link; if the live site cannot be reached from the run, the walk is on `docs/reset.html` and the shift log says so. No real account is reset.
+- [ ] `npm test`, `npx tsc --noEmit` green.
 
 Waiting on the CEO (not for the team): paste the new language sentence into App Store Connect before Submit for Review (item 25); iPhone screen recording for Apple review; Stripe sign-in and keys; lawyer and insurance; D-U-N-S for Google Play.
 
