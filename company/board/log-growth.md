@@ -266,3 +266,30 @@ Note: the tool that attaches the repository (add_repo) was not offered to this r
 - Release: this push changes `docs/help.html` (one JSON-LD block in the head) and `docs/404.html` is unchanged this run. The help page carries the FAQ data after the Pages deploy.
 - Quality: check that the FAQ answers in the help page's structured data still match the visible text after any help-page edit (the test checks the first 60 characters of each answer).
 - Tests 528 passed, `npx tsc --noEmit` clean.
+
+## 2026-12-23 (mode: build)
+
+Note: the tool that attaches the repository (add_repo) was not offered to this run; the checkout already pointed at this repository and was on main, up to date with origin. No code change this run.
+
+**Marketing Lead**
+- Drafted 1 piece from a real change (commit bca163f, backlog 4, DONE-NOT-RELEASED): `company/drafts/2026-12-23-post-ai-stop-in-your-language.md` (post and 20-second script). Draft only. Do not post until backlog 4 is RELEASED.
+
+**SEO and AI Visibility**
+- Checked the home page structured data: Organization and SoftwareApplication blocks are already there and covered by tests in `src/site/siteIndex.test.ts`. Nothing to fix this run; no commit.
+- The live site could NOT be read from this run; indexing, robots.txt, sitemap.xml and llms.txt are still NOT confirmed by any shift.
+
+**App Store Manager**
+- Listing draft compared with the shipped app and site: no change since 2026-12-22. No edit.
+- Still waiting on the CEO: the new language sentence in App Store Connect, the description line about site notes, and the 6 pre-redesign screenshots (backlog 11).
+- Review status not readable: store sign-in is the CEO's.
+
+**Customer Support and Success**
+- In-app support messages (table `support_tickets`, count only): 0 in total, 0 in the last 24 hours. Nothing to tag for the UX Researcher. Gmail not touched.
+
+**Office**
+- Seats written for the four roles on this shift (marketing-lead, seo-specialist, app-store-manager, customer-support). No CEO orders were waiting in the office page.
+
+**Next shift must know**
+- Report: nine drafts now wait for the CEO in `company/drafts/` (the 2026-12-22 roof draft and the new 2026-12-23 AI stop draft are the latest).
+- Report: the live site is still unchecked by any shift.
+- Quality: the new draft quotes the AI stop wording only in general terms; check it once backlog 4 is live on the web app.
