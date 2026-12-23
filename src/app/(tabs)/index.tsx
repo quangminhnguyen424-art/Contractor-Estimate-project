@@ -1,10 +1,11 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
 
 import { useCloud } from '@/cloud/CloudProvider';
 import type { ChatTurn } from '@/engine/ai';
+import { AI_STOP } from '@/engine/aiStop';
 import { assistantSystem, parseAssistantReply } from '@/engine/assistant';
 import { sheetRows } from '@/engine/sheet';
 import { newId } from '@/engine/format';
@@ -103,6 +104,16 @@ export default function Assistant() {
           }}>
             <Text raw={!m.error} selectable style={{ color: m.role === 'user' ? C.onAccent : m.error ? C.warnInk : C.ink, fontSize: 16, lineHeight: 23 }}>{m.text}</Text>
           </View>
+          {m.error && (Object.values(AI_STOP) as string[]).includes(m.text) ? (
+            <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+              <Pressable accessibilityRole="button" onPress={() => router.push('/new')} hitSlop={8}>
+                <Text style={{ color: C.accent, fontWeight: '700', textDecorationLine: 'underline' }}>Quick price</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => router.push('/plan')} hitSlop={8}>
+                <Text style={{ color: C.accent, fontWeight: '700', textDecorationLine: 'underline' }}>Me → Your plan</Text>
+              </Pressable>
+            </View>
+          ) : null}
           {m.role === 'assistant' && !m.error ? (
             <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               {m.action ? (

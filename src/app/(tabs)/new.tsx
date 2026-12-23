@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { Text } from '@/ui/text';
+import { AI_STOP } from '@/engine/aiStop';
 import { guessJobType, pickJobType, type ImageInput } from '@/engine/ai';
 import { historyPerSf } from '@/engine/estimator';
 import { rate } from '@/engine/format';
@@ -362,7 +363,7 @@ export default function NewEstimate() {
       ) : null}
       {failed ? (
         <Banner tone="warn" title="Studwise could not plan this job">
-          <Text raw>{`${failed}\n`}</Text>Tap Continue to try again, or{' '}
+          {(Object.values(AI_STOP) as string[]).includes(failed) ? <><Text>{failed}</Text>{'\n'}</> : <Text raw>{`${failed}\n`}</Text>}Tap Continue to try again, or{' '}
           <Text style={{ fontWeight: '700', textDecorationLine: 'underline' }} onPress={() => { if (effectiveType) openWork(effectiveType, null, size > 0 ? size : unit === 'SF' ? scanSf : 0); else notify('Pick the type of work', 'Choose it under “Type of work” first.'); }}>write the work list yourself</Text>.
         </Banner>
       ) : null}

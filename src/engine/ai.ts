@@ -1,4 +1,5 @@
 import { attachmentBlocks, attachmentLine, hasSiteNotes } from './attachments';
+import { AiStopError } from './aiStop';
 import { isJobTypeId, JOB_TYPES, jobType } from './jobTypes';
 import type { Answers, AnswerValue, FinishLevel, JobTypeId } from './types';
 import { cleanPlan, planSystem, planUserText, type PlanRequest, type PlanResult } from './workPlan';
@@ -542,10 +543,14 @@ async function callClaudeTurns(
   clearTimeout(timer);
   if (!res.ok) {
     let detail = '';
+    let code = '';
     try {
-      const err = (await res.json()) as { error?: { message?: string } | string };
+      const err = (await res.json()) as { error?: { message?: string } | string; code?: unknown };
       detail = typeof err.error === 'string' ? err.error : err.error?.message ?? '';
+      if (typeof err.code === 'string') code = err.code;
     } catch { /* ignore */ }
+    // The server says why AI is stopped with a code: show the app's own (translated) sentence, never the server's English.
+    if (viaCloud && code && (res.status === 402 || res.status === 429)) throw new AiStopError(code);
     if (viaCloud && (res.status === 401 || res.status === 402 || res.status === 429 || res.status === 413 || res.status === 503)) throw new Error(detail || 'Studwise AI is not available right now.');
     if (res.status === 401) throw new Error('Claude API key is not valid. Check it under Me → Studwise AI.');
     if (res.status === 429) throw new Error('Studwise is busy or your rate limit was reached. Try again in a minute.');
