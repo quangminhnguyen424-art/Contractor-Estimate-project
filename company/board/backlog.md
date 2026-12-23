@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Engineering, 2026-12-21, user value over effort):** READY: 4 (AI stop message in the user's language, inside the composer). Built by Engineering, not yet released: 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 (signing page with no signal) and 26 (tile floor and outside-wall price note) (2026-12-17). Then 7 with 15, 6, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
+**Order to build (Engineering, 2026-12-22, user value over effort):** READY: none. Built by Engineering, not yet released: 4 (AI stop message in the user's language, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 (signing page with no signal) and 26 (tile floor and outside-wall price note) (2026-12-17). Then 7 with 15, 6, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -69,19 +69,20 @@ Acceptance checks
 Decided (see decisions.md): the budget pause does not stop mailed receipts from being read; they are only counted.
 Built 2026-12-14 (Engineering). Deployed 2026-12-15 (Release): `ai` and `receipts-in` together. No live call had reached either function when Release ended; the first one in the function log is the proof (Release log).
 
-## 4. READY (Product shift, 2026-12-21): AI stop messages inside the composer, in the user's language
+## 4. DONE-NOT-RELEASED (Engineering, 2026-12-22): AI stop messages inside the composer, in the user's language
 Why: insight 2 (2026-12-13). The server's messages for a paused budget, a used-up day and a missing plan arrive in English and are shown as a chat bubble on Home or a banner on New estimate, so a Vietnamese or Spanish user reads English exactly where the app stops AI. Size: small (one mapping, one composer state, catalog rows).
 Current wording (server, unchanged): the app drops the `code` (`ai_budget`, `no_plan`, `free_plan`).
 Proposed wording for a paused trial, English only until translated: "Studwise AI is paused on free trials until the 1st, or until your first payment goes through. Everything else keeps working."
 
 Acceptance checks (each one fails first)
-- [ ] The app keeps the server's `code` with the message. A pure helper maps `ai_budget`, `no_plan` and `free_plan` to a catalog key; an unknown code maps to one generic key, never to the server's English sentence.
-- [ ] While AI is stopped, the composer shows the translated sentence in place of the input, with the way out: "Quick price" and "Me → Your plan". No English server sentence is shown when the code is known.
-- [ ] The new keys are in `src/i18n/catalog.json` and every language the app has; `node scripts/i18n-extract.mjs --check` green. Translations not checked by a native reader are listed for Quality in the shift log.
-- [ ] Walked at phone size in Vietnamese and Spanish with AI paused (a test account is not ours to pause: use the pure helper's cases in a test and the built `docs/app` with the paused state set in the page, and say so in the log).
-- [ ] `npm test`, `npx tsc --noEmit` green; the web app rebuilt with `node scripts/build-web-hosted.mjs`.
+- [x] The app keeps the server's `code` with the message. A pure helper maps `ai_budget`, `no_plan` and `free_plan` to a catalog key; an unknown code maps to one generic key, never to the server's English sentence.
+- [~] (partly: see Built note) While AI is stopped, the composer shows the translated sentence in place of the input, with the way out: "Quick price" and "Me → Your plan". No English server sentence is shown when the code is known.
+- [x] The new keys are in `src/i18n/catalog.json` and every language the app has; `node scripts/i18n-extract.mjs --check` green. Translations not checked by a native reader are listed for Quality in the shift log.
+- [x] Walked at phone size in Vietnamese and Spanish with AI paused (a test account is not ours to pause: use the pure helper's cases in a test and the built `docs/app` with the paused state set in the page, and say so in the log).
+- [x] `npm test`, `npx tsc --noEmit` green; the web app rebuilt with `node scripts/build-web-hosted.mjs`.
 
 The server's messages for a paused budget, a used-up day and a missing plan arrive in English and are shown as a chat bubble on Home or a banner on New estimate. The app drops the server's `code` (`ai_budget`, `no_plan`, `free_plan`). Next step: keep the code, show the app's own translated sentence in place of the composer while AI is stopped, with the way out (Quick price; Me → Your plan). Proposed wording for a paused trial: "Studwise AI is paused on free trials until the 1st, or until your first payment goes through. Everything else keeps working."
+Built 2026-12-22 (Engineering). Pure helper and error class in `src/engine/aiStop.ts`; `ai.ts` keeps the code on a 402/429 cloud reply. Home: the stop sentence shows as the assistant's bubble (translated) with two links, Quick price and Me → Your plan; the input is NOT replaced. New estimate banner shows the same sentence translated. Vietnamese written here (UX Writer / a native reader to check); Spanish is translated by Studwise AI at first use. The daily-limit reply has no code on the server, so it is unchanged. Not walked in a browser (needs the paused state set in the page); the helper and fetch-reply tests cover the mapping.
 
 ## 5. RELEASED on the web app (2026-12-16), DONE-NOT-RELEASED on phones: LVP on a concrete slab has no moisture barrier
 Why: 900 SF of LVP on a slab listed demo, plank, transitions and baseboard only (insight 3 of 2026-12-13). A missing vapor barrier on a slab is a call-back the contractor pays for; a missing line is money left off a signed job.

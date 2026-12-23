@@ -300,3 +300,30 @@ The repo was already checked out in this run; the add_repo tool was not offered,
 - Quality: please review the three commits of this shift (18b `f78b15d`, 32 `3a695ce`, rebuild `9d37e63`). To judge in 32: a Vietnamese or Spanish browser gets the page in that language; a password without a capital letter or a number is refused on the page; the Vietnamese and Spanish wording was written here from the app's own phrases (UX Writer may want to look).
 - Release: `docs/` on `main` holds the rebuilt web app and the new reset page, so both are live with this push. 18b needs the over-the-air update on phones. Nothing to deploy on the server.
 - Report: no new approval. For the CEO: the reset-password page now speaks Vietnamese and Spanish, and the "learning" note no longer sits on the sign-in screen.
+
+## 2026-12-22 (Engineering, 23:43 shift)
+
+**Tech Lead**
+- Only READY item was 4. Built it test first; nothing else READY, so the shift stopped there.
+
+**Mobile Engineer**
+- Backlog 4, test first. `src/engine/aiStop.ts` (AI_STOP sentences, `aiStopSentence(code)`, `AiStopError`); `callClaudeTurns` throws it on a cloud 402 or 429 that carries a `code`. Unknown code gives the generic sentence, never the server's English. Eight tests failed first (module missing), then passed.
+- Home chat: the sentence shows translated, with links Quick price and Me → Your plan. New estimate: the failed banner shows it translated (it was raw before).
+- Not done: the composer input is not replaced while AI is stopped (a bubble with links instead). The daily-limit reply carries no code on the server, so it stays as it was.
+
+**Web Engineer**
+- Rebuilt `docs/app` with `node scripts/build-web-hosted.mjs` (telemetry host blocked here, no effect).
+
+**Backend / AI / Performance Engineer**
+- Nothing built: no server, prompt or speed change.
+
+**Checks**: `npm test` 536 passed, `npx tsc --noEmit` green, `i18n-extract --check` green, `npx expo lint` printed nothing.
+
+**Office**: six engineering seats updated. No CEO order was waiting.
+
+**Left for later**
+- No READY item. Next: 7 (with 15), then 6.
+
+**Next shift must know**
+- Quality: review the commit of backlog 4. Vietnamese wording was written here, native reader wanted; the "Me → Your plan" link text is new in vi.json. Not walked in a browser.
+- Release: web is rebuilt in `docs/`; phones need the over-the-air update (EXPO_TOKEN still pending).
