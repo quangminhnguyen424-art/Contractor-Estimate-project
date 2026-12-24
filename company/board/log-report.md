@@ -226,3 +226,31 @@ Run notes: the add_repo and register_repo_root tools were still not offered to t
 - Release: web content is on main:docs; phones still wait for EXPO_TOKEN.
 - Report: CEO still owes the EXPO_TOKEN secret, studwise.ai access for scheduled runs, the Privacy page wording for site notes.
 - Commits this shift: 1 (limit 6).
+
+## 2026-12-24 (mode: build)
+
+Run notes: no add_repo or register_repo_root tool in this run; the clone at origin was already on main and pulled (2c7fe30). No `company/PAUSED`. Supabase read-only counts (ai_usage, ai_spend, plans, app_settings) and the office `orders` collection (empty) were read. Projects tool used for the full report with money.
+
+**Chief of Staff**
+- Read shift logs since 2026-12-23 (Quality, Release, Engineering late), approvals, releases, backlog and office.
+- Rule check: no shift broke a README rule. No BLOCKER.
+- Maintain switch: not made. The iPhone app is not confirmed live on the App Store; no 7-day READY streak yet.
+- Report written to `company/reports/2026-12-24.md` (no money, no security detail). Full report with money to `claude/ceo-report.md` in the Studwell project.
+
+**Data Analyst** (counts only)
+- AI requests last 7 days: 1, against 3 the week before. AI users: 1 against 1.
+- Paid plans: 0 rows. Accounts, support messages, signed quotes and mailed invoices: not queried in this run, so no number.
+
+**Finance Controller**
+- AI spend for the month and budget settings: written to the Studwell project only.
+- Pending approvals: 1 (EXPO_TOKEN secret, no cost), unanswered since 2026-12-14. No money approval pending.
+
+**Left for later**
+- The live studwise.ai walk (tenth night without a look): the scheduled run cannot reach the site.
+- Backlog 7 is the next READY item; backlog 6, 20, 27 follow.
+
+**Next shift must know**
+- Quality: review backlog 4 Vietnamese and Spanish wording with a native reader; check New estimate banner at phone width.
+- Release: web content is on main:docs; phones still wait for EXPO_TOKEN.
+- Report: CEO still owes the EXPO_TOKEN secret, studwise.ai access for scheduled runs, the Privacy page wording for site notes.
+- Commits this shift: 1 (limit 6).
