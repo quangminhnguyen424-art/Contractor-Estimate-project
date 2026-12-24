@@ -22,4 +22,27 @@ describe('touch targets', () => {
     expect(rename, 'section name button not found').not.toBeNull();
     expect(rename![0]).toContain('TAP');
   });
+  it('the Banner draws its action as a link with a 44 point box', () => {
+    const src = readFileSync(join(__dirname, 'kit.tsx'), 'utf8');
+    const banner = src.slice(src.indexOf('export function Banner'), src.indexOf('export function Row'));
+    expect(banner).toContain('action');
+    expect(banner).toContain('accessibilityRole="link"');
+    expect(banner).toContain('TAP');
+  });
+  it('the three underlined words on New estimate are Banner actions, not loose text', () => {
+    const src = readFileSync(join(__dirname, '..', 'app', '(tabs)', 'new.tsx'), 'utf8');
+    expect(src).not.toContain("textDecorationLine: 'underline'");
+    expect(src.match(/action=\{\{/g)?.length).toBe(3);
+  });
+  it('the language pill on the signing page is 44 px high, in the page the site serves and its copy', () => {
+    for (const dir of ['docs', 'public']) {
+      const html = readFileSync(join(__dirname, '..', '..', dir, 'sign.html'), 'utf8');
+      const rule = html.match(/\.lang \{[^}]*\}/)![0];
+      expect(rule, dir).toMatch(/min-height:\s*44px|[^-]height:\s*44px/);
+    }
+  });
+  it('the work list rows read quantity, unit and cost', () => {
+    const src = readFileSync(join(__dirname, '..', 'app', 'work.tsx'), 'utf8');
+    expect(src).toMatch(/accessibilityLabel=\{spokenWork\(/);
+  });
 });

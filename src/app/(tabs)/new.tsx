@@ -351,20 +351,19 @@ export default function NewEstimate() {
       <AiWorking job={working} onSkip={() => skipRef.current?.()} />
       <KindSwitch kind={kind} onChange={setKind} />
       {pendingPlan?.length ? (
-        <Banner tone="ok" title={`Floor plan ready: ${pendingPlan.length} room${pendingPlan.length > 1 ? 's' : ''}, ${planTotals(pendingPlan).floorSf} SF`}>
-          It’s added to this estimate and fills in the areas. <Text style={{ fontWeight: '700', textDecorationLine: 'underline' }} onPress={() => setPendingPlan(null)}>Remove</Text>
+        <Banner tone="ok" title={`Floor plan ready: ${pendingPlan.length} room${pendingPlan.length > 1 ? 's' : ''}, ${planTotals(pendingPlan).floorSf} SF`} action={{ label: 'Remove', onPress: () => setPendingPlan(null) }}>
+          It’s added to this estimate and fills in the areas.
         </Banner>
       ) : null}
 
       {linked ? (
-        <Banner tone="info" title={`Pricing “${linked.title}”`}>
-          The estimate joins this job, with the photos already taken. <Text style={{ fontWeight: '700', textDecorationLine: 'underline' }} onPress={clearForm}>Remove</Text>
+        <Banner tone="info" title={`Pricing “${linked.title}”`} action={{ label: 'Remove', onPress: clearForm }}>
+          The estimate joins this job, with the photos already taken.
         </Banner>
       ) : null}
       {failed ? (
-        <Banner tone="warn" title="Studwise could not plan this job">
-          {(Object.values(AI_STOP) as string[]).includes(failed) ? <><Text>{failed}</Text>{'\n'}</> : <Text raw>{`${failed}\n`}</Text>}Tap Continue to try again, or{' '}
-          <Text style={{ fontWeight: '700', textDecorationLine: 'underline' }} onPress={() => { if (effectiveType) openWork(effectiveType, null, size > 0 ? size : unit === 'SF' ? scanSf : 0); else notify('Pick the type of work', 'Choose it under “Type of work” first.'); }}>write the work list yourself</Text>.
+        <Banner tone="warn" title="Studwise could not plan this job" action={{ label: 'write the work list yourself', onPress: () => { if (effectiveType) openWork(effectiveType, null, size > 0 ? size : unit === 'SF' ? scanSf : 0); else notify('Pick the type of work', 'Choose it under “Type of work” first.'); } }}>
+          {(Object.values(AI_STOP) as string[]).includes(failed) ? <><Text>{failed}</Text>{'\n'}</> : <Text raw>{`${failed}\n`}</Text>}<Text>Tap Continue to try again, or</Text>
         </Banner>
       ) : null}
       <View style={{ gap: 4 }}>

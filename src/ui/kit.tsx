@@ -13,6 +13,7 @@ import { Art, type ART } from './art';
 import { PressScale, Reveal } from './motion';
 import { Sheet } from './Sheet';
 import { spokenRow } from './spoken';
+import { TAP } from './tap';
 import { NUM, Text, TextInput } from './text';
 import { C } from './theme';
 import { D, useWide } from './wide';
@@ -289,13 +290,18 @@ export function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neut
   );
 }
 
-export function Banner({ tone, title, children }: { tone: 'warn' | 'info' | 'ok'; title: string; children?: React.ReactNode }) {
+export function Banner({ tone, title, children, action }: { tone: 'warn' | 'info' | 'ok'; title: string; children?: React.ReactNode; action?: { label: string; onPress: () => void } }) {
   const bg = tone === 'warn' ? C.warnBg : tone === 'info' ? C.infoBg : C.okBg;
   const fg = tone === 'warn' ? C.warnInk : tone === 'info' ? C.infoInk : C.okInk;
   return (
     <View style={{ backgroundColor: bg, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, gap: 2 }}>
       <Text style={{ color: fg, fontWeight: '600', fontSize: 15 }}>{title}</Text>
       {children ? <Text style={{ color: fg, fontSize: 14, lineHeight: 20 }}>{children}</Text> : null}
+      {action ? (
+        <Pressable accessibilityRole="link" onPress={action.onPress} style={[TAP, { alignSelf: 'flex-start' }]}>
+          <Text style={{ color: fg, fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' }}>{action.label}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

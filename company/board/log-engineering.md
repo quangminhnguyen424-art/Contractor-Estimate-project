@@ -327,3 +327,26 @@ The repo was already checked out in this run; the add_repo tool was not offered,
 **Next shift must know**
 - Quality: review the commit of backlog 4. Vietnamese wording was written here, native reader wanted; the "Me → Your plan" link text is new in vi.json. Not walked in a browser.
 - Release: web is rebuilt in `docs/`; phones need the over-the-air update (EXPO_TOKEN still pending).
+
+## 2026-12-23 (late), Engineering shift
+
+**Tech Lead**
+- READY were 15, 16, 7; took 15 and 16 (limit 2 items). 7 stays READY for the next Engineering shift.
+
+**Web Engineer**
+- Backlog 15, test first: `src/i18n/pageLang.ts` (`pageLangTag`, `applyPageLanguage`); called from `rebuild()` in `src/i18n/index.ts`, so `<html lang>` follows every language change. Five tests failed first (module missing). A test on the built `docs/app` checks the page starts `en` and the script sets the language. Phones do nothing (no `document`).
+- Backlog 16, test first (four tests failed first): the language pill on `docs/sign.html` and `public/sign.html` is 44 px minimum; `Banner` has an `action` that draws a link with a 44-point box, used for the three underlined words on New estimate (the "write the work list yourself" link now sits on its own line under the banner text, the sentence before it ends in "or"); work-list rows now say quantity, unit and cost (`spokenWork`).
+- Web app rebuilt in `docs/app`.
+
+**Mobile / Backend / AI / Performance Engineer**
+- Nothing separate: the same changes serve the phone app. No server, prompt or speed change.
+
+**Checks**: `npm test` 546 passed, `npx tsc --noEmit` green, `i18n-extract --check` green, lint printed nothing.
+
+**Left for later**
+- 7 (READY). Then 6, 20, 27.
+
+**Next shift must know**
+- Quality: look at the New estimate banners at phone width (link now below the text), and the signing page top bar with a long company name at 360 px (the pill grew from 34 to 44 px; not walked in a browser).
+- Release: web is rebuilt in `docs/`; phones need the over-the-air update.
+- `add_repo` was not offered in this run; the repository was already cloned and used as it was.

@@ -14,6 +14,7 @@ import { useApp } from '@/store/AppContext';
 import { AiNote } from '@/ui/AiNote';
 import { AiWorking, atLeast, workTime, type WorkJob } from '@/ui/AiWorking';
 import { clientLang } from '@/ui/ClientLanguage';
+import { spokenWork } from '@/ui/spoken';
 import { Button, C, Card, Chip, Field, H2, Label, Muted, NumberField, Screen, Segmented, mono } from '@/ui/kit';
 import { TAP } from '@/ui/tap';
 import { Text } from '@/ui/text';
@@ -172,7 +173,7 @@ export default function Work() {
 
             {sec.items.map((i) => (
               <View key={i.id} style={{ borderTopWidth: 1, borderColor: C.line }}>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Change ${nameOf(i)}`} onPress={() => setOpenItem(openItem === i.id ? null : i.id)}
+                <Pressable accessibilityRole="button" accessibilityLabel={spokenWork(nameOf(i), qtyFmt(i.qty), i.unit, money(costOf(i)))} onPress={() => setOpenItem(openItem === i.id ? null : i.id)}
                   style={{ flexDirection: 'row', gap: 10, paddingVertical: 10 }}>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text raw style={{ color: C.ink, fontSize: 15, fontWeight: '600' }}>{nameOf(i)}</Text>

@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product, 2026-12-23, user value over effort):** READY: 15, 7, 16 (Engineering takes 15 first, then 16, then 7). Built by Engineering, not yet released: 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 6, 20, 27, 30, 31, 13, 12, 14, 11, 9, 10, 8.
+**Order to build (Product, 2026-12-23, user value over effort):** READY: 7. Built by Engineering, not yet released: 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 6, 20, 27, 30, 31, 13, 12, 14, 11, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -146,7 +146,7 @@ The policy says the copy our server holds is removed within about a week. Today 
 ## 14. IDEA: Clear the dependency alerts in the test and build tools (from the Quality log, 2026-12-14)
 `npm audit` lists alerts, almost all in tools that never reach a user's phone or browser (test runner, linter, Expo command line). `npm audit fix` rewrites most of the lock file and moves Expo and React Native patch versions, so Quality did not apply it unattended. Next step for the Tech Lead: `npx expo install --fix`, then `npm audit fix`, then `npx expo-doctor`, tests, types, lint, and a check that the over-the-air runtime still matches the store build.
 
-## 15. READY: Tell screen readers which language the page is in (from the Quality log, 2026-12-14; READY 2026-12-23, Product)
+## 15. DONE-NOT-RELEASED (built 2026-12-23, Engineering; on `main` and in `docs/app`): Tell screen readers which language the page is in (from the Quality log, 2026-12-14; READY 2026-12-23, Product)
 On the web app the page stays marked as English after the user picks Vietnamese or another language, so a screen reader reads the words with the wrong voice. Next step: set the page language when the app language changes (web only); test first on a pure helper that maps the app language to the tag.
 Acceptance checks:
 - [ ] A pure helper maps each app language code in the catalog to its BCP 47 tag (for example `vi` to `vi`, `es` to `es`, `en` to `en`); a test fails for any catalog language with no tag.
@@ -154,7 +154,7 @@ Acceptance checks:
 - [ ] Native builds do nothing and do not throw when the helper runs (no `document`).
 - [ ] No visible text changes.
 
-## 16. READY: 44-point touch targets on the rest of the app (from the Quality log, 2026-12-14; READY 2026-12-23, Product)
+## 16. DONE-NOT-RELEASED (built 2026-12-23, Engineering; on `main`, `docs/app`, `docs/sign.html`, `public/sign.html`): 44-point touch targets on the rest of the app (from the Quality log, 2026-12-14; READY 2026-12-23, Product)
 Acceptance checks:
 - [ ] The language pill `.lang` in `public/sign.html` is at least 44 px high at phone width; a test on the built `docs/sign.html` reads the rule.
 - [ ] The three underlined words in the New estimate banners are a `Button` of kind link or carry `accessibilityRole="link"` inside a `TAP`-sized box; `src/ui/tap.test.ts` covers each one.
