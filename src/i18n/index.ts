@@ -5,6 +5,7 @@ import catalogJson from './catalog.json';
 import esJson from './es.json';
 import viJson from './vi.json';
 import { createTranslator, readTranslations, translationPrompt, type Catalog, type Dict, type Translator } from './core';
+import { applyPageLanguage } from './pageLang';
 import { findLanguage, isEnglish, matchDevice, voiceTag as tagOf, type Language } from './languages';
 import { setDateLocale } from '@/engine/locale';
 
@@ -49,6 +50,7 @@ function emit() {
 // A new function each time the wording changes, so every text on screen is drawn again.
 function rebuild() {
   setDateLocale(language ? tagOf(language) : undefined);
+  applyPageLanguage(language);
   if (!language || isEnglish(language)) { translator = null; t = identity; return; }
   const tr = createTranslator(catalog, dict, need);
   translator = tr;
