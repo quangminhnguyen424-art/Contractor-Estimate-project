@@ -185,3 +185,24 @@ Run notes: the repository was already cloned in the workspace (the add-repo tool
 - Report: still waiting on the CEO: the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Nine nights without a look at the live site.
 - Office: seats for Release Manager and Site Reliability updated. No CEO orders open.
 - Commits this shift: 1 (limit 6).
+
+## 2026-12-24 (mode: build)
+Run notes: repository already cloned (add-repo tool not offered), pulled `main`, `npm install` done. No `company/PAUSED`. Quality log: no BLOCKER.
+
+**Release Manager**
+- `npm test` 546 passed (52 files); `npx tsc --noEmit` clean.
+- Web: `node scripts/build-web-hosted.mjs` produced exactly the files already in `docs/app`; nothing to commit. Carries backlog 4, 15 and 16.
+- Live check NOT done, tenth night: studwise.ai is refused by this run's network (HTTP 403 from the proxy); the Pages API is refused too.
+- Server: no change under `supabase/`, no new migration. Nothing deployed.
+- Phones: `src/` changed since update 1550699f, but the EXPO_TOKEN request is still PENDING, so `app-update-request.md` was not changed. Last visible workflow run is still the failure of 2026-12-14 (listing works; its network cannot reach Expo).
+- No store build was started.
+
+**Site Reliability**
+- Supabase project ACTIVE_HEALTHY. Edge functions `ai` and `receipts-in` still version 21, ACTIVE. No incident opened.
+
+**Left for later**: the live walk of studwise.ai; the over-the-air update for phones (waits for the secret).
+
+**Next shift must know**
+- Report: still waiting on the CEO: the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Ten nights without a look at the live site.
+- Office: seats for Release Manager and Site Reliability updated. No CEO orders open.
+- Commits this shift: 1 (limit 6).
