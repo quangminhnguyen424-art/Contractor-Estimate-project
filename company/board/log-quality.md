@@ -331,3 +331,37 @@ Run notes: the repository was already cloned in the workspace (add-repo tool not
 - Report: flag the audit count rise (neutral), Privacy page wording for site notes, dashboard setting, studwise.ai access for scheduled runs.
 - Office not updated: no artifact tools in this run.
 - Commits this shift: 1 (limit 6).
+
+
+## 2026-12-24 (mode: build)
+Run notes: repository already cloned (add-repo tool not offered), pulled `main`. No `company/PAUSED`. The live site and anything behind sign-in were not reachable (no sign-in made): the walk of sign-in, new estimate, quote, sign and invoice is **not done**, ninth night.
+
+**QA Tester**
+- `main` (08ef4be): `npm test` 546 passed (52 files); `npx tsc --noEmit` clean; `npx expo lint` clean. Nothing to fix.
+- Live walk: not done (see above).
+
+**Code Reviewer** (commits since the last review: bca163f backlog 4, 5d33ffb backlog 15, 08ef4be backlog 16; the rest are board or log commits)
+- bca163f (AI stop sentences): the server code is kept, the app shows its own sentence, unknown code gets the generic one; tests added. Correct.
+- 5d33ffb (page language): pure function, no-op on phones, tests added. Correct.
+- 08ef4be (44-point targets, spoken work rows): shared tap size, one spoken-label helper, tests added. Correct.
+- Nothing reverted.
+
+**Security Engineer**
+- Supabase security advisors read: every table in the app's schema has row-level security; the public functions open to visitors are the same five meant to be. Tables with row-level security and no policy are server-only by design. The separate `ringo` schema is not in this repository and was not touched. Dashboard account-safety setting still off (for the CEO).
+- No migration or function change since the last shift. No key or token found in source beyond the public client key meant for the app.
+- `npm audit`: 23 alerts now (1 low, 14 moderate, 4 high, 4 critical), down from 34; the lock file did not change, so the count follows the advisory database. Not applied unattended (backlog 14).
+
+**Privacy and Compliance**
+- No new data use in the three commits. Privacy page wording for site notes is still flagged for the CEO.
+
+**Accessibility Specialist** (screens audited from source: new-job banner actions, work list rows)
+- Banner action is a link with a 44-point target; work rows now speak name, quantity, unit and cost. Correct. No change needed.
+- Not heard with a real screen reader.
+
+**Left for later**: the signed-in walk and the live-site walk; backlog 7, 13, 14.
+
+**Next shift must know**
+- No BLOCKER. Release: tests are 546; this shift changed nothing in code. The three engineering commits are DONE-NOT-RELEASED as the earlier logs say; nothing new for the server.
+- Report: flag the audit count (down to 23), Privacy page wording for site notes, dashboard setting, EXPO_TOKEN secret, studwise.ai access for scheduled runs.
+- Office updated for the five Quality roles.
+- Commits this shift: 1 (limit 6).
