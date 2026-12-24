@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Engineering, 2026-12-22, user value over effort):** READY: none. Built by Engineering, not yet released: 4 (AI stop message in the user's language, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 (signing page with no signal) and 26 (tile floor and outside-wall price note) (2026-12-17). Then 7 with 15, 6, 20, 27, 30, 31, 13, 12, 16, 14, 11, 9, 10, 8.
+**Order to build (Product, 2026-12-23, user value over effort):** READY: 15, 7, 16 (Engineering takes 15 first, then 16, then 7). Built by Engineering, not yet released: 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 6, 20, 27, 30, 31, 13, 12, 14, 11, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -117,9 +117,14 @@ A line like any other: same row, no badge, no new color. The contractor deletes 
 Added 2026-12-15 (walk with the browser set to Vietnamese): the phone's own language comes first and is already ticked, but the title and the button stay "Your language" and "Continue" until the visitor taps the row that is already ticked. Next step: on first run, when the ticked language is built in, show the screen in it from the start (the same preview a tap gives). Test first on a pure helper that picks the first-run preview language.
 Added 2026-12-16 (walk in English with no signal, and the UI Designer's look at Forgot password): the small note at the foot of the sheet, "Your account keeps your work backed up... Next you'll review the Terms of Use and AI notice.", shows on Log in, on Create account and on Forgot password. It is true only for someone creating an account. Next step: show it in Create account only; Log in and Forgot password keep the company name alone. Test first on a pure helper that says which mode shows the note.
 
-## 7. IDEA: Screen-reader labels in the user's language
+## 7. READY: Screen-reader labels in the user's language (READY 2026-12-23, Product)
 With the app in Vietnamese the field labels read aloud are still English ("Password", "Type the password again"): `accessibilityLabel` is skipped by the i18n extract. For the Quality shift's Accessibility Specialist to size.
 Sized 2026-12-14 (Quality): small. Seen on the built web app in Vietnamese: the buttons "Tạo tài khoản" and "Về trang đăng nhập" are announced as "Create account" and "Back to log in", and the three fields keep English labels. Next step: `Button` and `Field` in `src/ui/kit.tsx` pass their label through the translator before setting `accessibilityLabel`; test first on the helper that picks the label. The page language is item 15.
+Acceptance checks (READY 2026-12-23):
+- [ ] `Button` and `Field` in `src/ui/kit.tsx` set `accessibilityLabel` from the translator for the current language; a test on the label helper shows "Tạo tài khoản" for Vietnamese and "Create account" for English.
+- [ ] On the Vietnamese build, the three sign-up fields are announced in Vietnamese (the label text comes from the catalog, not hard-coded English).
+- [ ] "More options", "Talk" and "Describe the job" in `src/ui/Composer.tsx`, and the "Type of work" label in `Select`, read in the user's language (a test lists each one).
+- [ ] No visible text changes; `node scripts/i18n-extract.mjs --check` passes.
 Partly done 2026-12-16 (Quality): every list row (`ListRow` in `src/ui/kit.tsx`, used on Me, Settings and four more screens) now says its title, the line under it and its value in the user's language (`spokenRow` in `src/ui/spoken.ts`). Still English: `Button`, `Field` and the labels written by hand on single screens (for example the company header on Me).
 Partly done 2026-12-17 (Quality): the photos under the form on New estimate are buttons that say "Remove, Photo 2" in the user's language (words already in the catalog). Still English on New estimate: "More options", "Talk" and "Describe the job" in `src/ui/Composer.tsx`, and the label of the "Type of work" drop-down in `Select`.
 
@@ -141,10 +146,20 @@ The policy says the copy our server holds is removed within about a week. Today 
 ## 14. IDEA: Clear the dependency alerts in the test and build tools (from the Quality log, 2026-12-14)
 `npm audit` lists alerts, almost all in tools that never reach a user's phone or browser (test runner, linter, Expo command line). `npm audit fix` rewrites most of the lock file and moves Expo and React Native patch versions, so Quality did not apply it unattended. Next step for the Tech Lead: `npx expo install --fix`, then `npm audit fix`, then `npx expo-doctor`, tests, types, lint, and a check that the over-the-air runtime still matches the store build.
 
-## 15. IDEA: Tell screen readers which language the page is in (from the Quality log, 2026-12-14)
+## 15. READY: Tell screen readers which language the page is in (from the Quality log, 2026-12-14; READY 2026-12-23, Product)
 On the web app the page stays marked as English after the user picks Vietnamese or another language, so a screen reader reads the words with the wrong voice. Next step: set the page language when the app language changes (web only); test first on a pure helper that maps the app language to the tag.
+Acceptance checks:
+- [ ] A pure helper maps each app language code in the catalog to its BCP 47 tag (for example `vi` to `vi`, `es` to `es`, `en` to `en`); a test fails for any catalog language with no tag.
+- [ ] On the built web app, after the user picks Vietnamese, the `<html lang>` attribute reads `vi`; after picking English, it reads `en`. Checked by a test on the built `docs/app`.
+- [ ] Native builds do nothing and do not throw when the helper runs (no `document`).
+- [ ] No visible text changes.
 
-## 16. IDEA: 44-point touch targets on the rest of the app (from the Quality log, 2026-12-14)
+## 16. READY: 44-point touch targets on the rest of the app (from the Quality log, 2026-12-14; READY 2026-12-23, Product)
+Acceptance checks:
+- [ ] The language pill `.lang` in `public/sign.html` is at least 44 px high at phone width; a test on the built `docs/sign.html` reads the rule.
+- [ ] The three underlined words in the New estimate banners are a `Button` of kind link or carry `accessibilityRole="link"` inside a `TAP`-sized box; `src/ui/tap.test.ts` covers each one.
+- [ ] The top bar of the signing page still fits a long company name on one line at 360 px width.
+- [ ] The Work list rows read quantity, unit and cost in the spoken label (second part of the item below).
 `TAP` in `src/ui/tap.ts` is now used on Log in. Other small text links still rely on `hitSlop`, which does nothing on the web app (for example the link in `Section` in `src/ui/kit.tsx`). One screen per Quality run; extend the source check in `src/ui/tap.test.ts` as each screen is done.
 New estimate, read from source 2026-12-17 (Quality): fields, the drop-down, the two-way switch and the photo buttons are 44 points or more. Under 44 and not marked as links for a screen reader: the three underlined words inside the banners ("Remove" twice, "write the work list yourself"). Next step: draw them as a `Button` of kind link under the banner text, or give the words `accessibilityRole="link"` and a `TAP`-sized box.
 Client signing page (`public/sign.html`), walked at phone size 2026-12-18 (Quality): "Try again", "Accept and sign" and the contact chips are 44 points or more. Under 44: the language pill in the top bar (34 points high). Next step: `min-height: 44px` on `.lang`, or a taller hit area around it; check the bar still fits a long company name.

@@ -287,3 +287,38 @@ Run notes: `add_repo` and `register_repo_root` were not offered to this run (the
 - Quality: nothing new to review from Product this run except the acceptance checks of 4 and 32, which are the test list for Engineering.
 - Report: no new approval. The CEO has no pending order on the office page; Product wrote no money decision. Two READY items now sit with Engineering (32, 4) besides 18 (b).
 - Commits this shift: 2 (limit 6): the backlog and this log.
+
+## 2026-12-23 (Product and Design shift)
+
+Run notes: `add_repo` and `register_repo_root` were not offered to this run (no such tool), so the repository was used as already cloned. Branch was detached HEAD; moved to `main` and synced with `origin/main` (797ce12, no local changes). No `company/PAUSED`; `company/MODE` is `build`. Office artifact tools loaded this run: `orders` was empty (no CEO order `new`), and the five seats of this shift were written.
+
+**Product Manager**
+- Re-ranked. The previous READY items (18 part b, 32, 4) are built by Engineering and not yet released, so they leave the READY list. Three new READY items: 15 (page language for screen readers, web), 16 (44-point touch targets: the language pill on the signing page, the banner links on New estimate, the work-row spoken label), 7 (screen-reader labels in the user's language for Button, Field and the New estimate labels). Each has acceptance checks an engineer can test.
+- Left as IDEA: 6 (first-run screens), 30 (basement area answer: the Estimating Expert has not named the lines yet), 31 (a one-gallon paint default needs the CEO's price decision).
+- The live studwise.ai walk was not possible from this run, so no new user evidence was added.
+
+**UX Researcher**
+- No new walk: the live site and the signed-in screens cannot be reached from a scheduled run, and no support message or store review could be read. insights.md unchanged. The ranking of 7 and 16 rests on the Quality shift's walks of 2026-12-14, 2026-12-17, 2026-12-18 and 2026-12-21.
+
+**UI Designer**
+- No screen changed in this run. Item 16 asks for a 44-point language pill and link-style banner words; the colour, type and wording stay as they are. Item 7 changes only the spoken labels, not what is seen.
+
+**UX Writer and Localization**
+- No new copy written. Items 7 and 15 change how labels are read aloud and set the page language, not the visible words. `node scripts/i18n-extract.mjs --check` was not run: `node_modules` is not installed in this run.
+
+**Estimating Expert**
+- No jobs run: the estimator needs `node_modules`, not installed in this run. Items 30 and 31 stay IDEA. The 24 numbers still stand from the 2026-12-16 and 2026-12-17 runs.
+
+**Office**
+- Seats written for the five roles on this shift. No CEO order was `new`, so none was taken or closed.
+
+**Left for later**
+- The live studwise.ai walk (the scheduled run cannot reach the site).
+- Items 4, 18 (b) and 32 await Release and the phone update; 28 and 24 await Quality review.
+- Item 4 Spanish and Vietnamese copy and item 32 translations need a native reader before they reach phones.
+
+**Next shift must know**
+- Engineering: take 15 first (web, pure helper, test first), then 16, then 7. Limit 2 items per shift, so 15 and 16 this run if the shift can; 7 next. Run `npm test` and `npx tsc --noEmit`; for 7 also `node scripts/i18n-extract.mjs --check` (install `node_modules` first).
+- Quality: review the acceptance checks of 15, 16 and 7 as the test list; the Accessibility Specialist can check the spoken labels after Engineering builds them.
+- Report: no new approval and no money decision from Product. Three READY items now sit with Engineering.
+- Commits this shift: 1 backlog and log commit (limit 6).
