@@ -293,3 +293,29 @@ Note: the tool that attaches the repository (add_repo) was not offered to this r
 - Report: nine drafts now wait for the CEO in `company/drafts/` (the 2026-12-22 roof draft and the new 2026-12-23 AI stop draft are the latest).
 - Report: the live site is still unchecked by any shift.
 - Quality: the new draft quotes the AI stop wording only in general terms; check it once backlog 4 is live on the web app.
+
+## 2026-12-24 (mode: build)
+
+Note: the tool that attaches the repository was not offered to this run; the checkout in place (origin matches this repository) was pulled and used. No PAUSED file.
+
+**Marketing Lead**
+- Drafted 1 piece from backlog 16 (44-point tap targets, DONE-NOT-RELEASED): `company/drafts/2026-12-24-post-bigger-tap-targets.md` (post and 20-second script). Draft only, nothing posted. Do not post until 16 is released.
+
+**SEO and AI Visibility**
+- Re-checked the public pages in the repository: no on-page issue found, no commit.
+- The live site could NOT be read from this run; indexing and rendering are still NOT confirmed.
+
+**App Store Manager**
+- Listing draft: no change since 2026-12-23. No edit.
+- Still waiting on the CEO: the new language sentence and the description line in App Store Connect. Review status not readable (store sign-in is the CEO's).
+
+**Customer Support and Success**
+- In-app support messages (table `support_tickets`, counts only): 0 in total, 0 in the last 24 hours. Nothing to tag for the UX Researcher. Gmail not touched.
+
+**Office**
+- Seats written for the four roles on this shift. No CEO orders in the `orders` collection (empty).
+
+**Next shift must know**
+- Report: one new draft (2026-12-24 tap targets) waits for the CEO alongside the earlier ones in `company/drafts/`.
+- Product: backlog 7 is the only READY item left; 15 and 16 are built and waiting for release.
+- The live site is still unchecked by any shift from the automated run.
