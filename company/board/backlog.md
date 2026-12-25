@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product, 2026-12-23, user value over effort):** READY: 7. Built by Engineering, not yet released: 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 6, 20, 27, 30, 31, 13, 12, 14, 11, 9, 10, 8.
+**Order to build (Product, 2026-12-24, user value over effort):** READY: 6, 7, 20 (doors and trim part only). Built by Engineering, not yet released: 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 27, 30, 31, 13, 12, 14, 11, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -112,10 +112,17 @@ Where the line shows (phone, estimate, Tile and flooring section; the row marked
 ```
 A line like any other: same row, no badge, no new color. The contractor deletes it for a plank with an attached pad.
 
-## 6. IDEA: First-run screens in the Studwise look
+## 6. READY (2026-12-24, Product): First-run screens in the Studwise look
 "Your language" (the first screen a new visitor sees) and "Pick your plan" use a heavy sans title; "Log in" uses the serif page title. Use `SERIF_TITLE` on both, and show the small brand mark and "Studwise" above "Your language" on first run only, so the step from the green website does not look like a different product.
 Added 2026-12-15 (walk with the browser set to Vietnamese): the phone's own language comes first and is already ticked, but the title and the button stay "Your language" and "Continue" until the visitor taps the row that is already ticked. Next step: on first run, when the ticked language is built in, show the screen in it from the start (the same preview a tap gives). Test first on a pure helper that picks the first-run preview language.
 Added 2026-12-16 (walk in English with no signal, and the UI Designer's look at Forgot password): the small note at the foot of the sheet, "Your account keeps your work backed up... Next you'll review the Terms of Use and AI notice.", shows on Log in, on Create account and on Forgot password. It is true only for someone creating an account. Next step: show it in Create account only; Log in and Forgot password keep the company name alone. Test first on a pure helper that says which mode shows the note.
+
+Acceptance checks (READY 2026-12-24)
+- [ ] Test first: a pure helper picks the first-run language: the phone's own language when it is built in, English otherwise; "Your language" opens in that language from the start, the same as after a tap.
+- [ ] "Your language" and "Pick your plan" use `SERIF_TITLE`, as "Log in" does. No new colour, font or motion.
+- [ ] The small brand mark and "Studwise" show above "Your language" on first run only.
+- [ ] The note "Your account keeps your work backed up..." shows on Create account only. Test first on the helper that says which mode shows it; Log in and Forgot password show the company name alone.
+- [ ] `node scripts/i18n-extract.mjs --check`, `npm test` and `npx tsc --noEmit` are green; the web app is rebuilt with `node scripts/build-web-hosted.mjs`.
 
 ## 7. READY: Screen-reader labels in the user's language (READY 2026-12-23, Product)
 With the app in Vietnamese the field labels read aloud are still English ("Password", "Type the password again"): `accessibilityLabel` is skipped by the i18n extract. For the Quality shift's Accessibility Specialist to size.
@@ -240,12 +247,19 @@ Where it shows (phone, estimate screen, the price check card; only the second se
 ```
 Same card, same warm tone as today (the flag does not change), no new color or icon.
 
-## 20. IDEA: Interior painting job says nothing about trim and doors, and buys new-drywall primer for a repaint
+## 20. READY for the doors and trim part (2026-12-24, Product): Interior painting job says nothing about trim and doors; the repaint primer part stays IDEA until the CEO decides on the paint price defaults
 An 1,800 SF repaint lists walls, ceilings, patches, protection and cleanup (insight 3 of 2026-12-14). A homeowner expects doors, casings and baseboard to be painted; today they are neither a line nor an exclusion. The materials list also carries about 11 gallons of PVA drywall primer, which a repaint does not use (spot-prime the patches only). Next step: a yes/no "Paint trim and doors" with a count of doors, or an exclusion line; a repaint version of the wall task without the primer. The Estimating Expert writes the numbers before it is READY.
 Numbers (Estimating Expert, 2026-12-16), for the shift that makes this READY:
 - Doors: a new question "Doors to paint" (number, group Scope, default 0) and a new price-book task `paint_door` ("Paint door and casing, both sides", unit EA, trade painting, Vietnamese "Sơn cửa và nẹp cửa, hai mặt"); labor half of `drywall_patch`, paint one fiftieth of a 5-gallon bucket per door, no primer. Default 0, so a saved estimate keeps its lines.
 - Everything else in trim: one more exclusion on the painting job, "Baseboard, casings and doors unless listed" / "Len chân tường, nẹp và cửa trừ khi có ghi".
 - Primer: a repaint spot-primes its patches only. The clean way is a repaint task without the primer, but the painting job would then stop using `paint_room`, and a contractor's own price for `paint_room` would no longer apply to it. Needs a decision before it is built; the two points above can go without it.
+
+Acceptance checks for the doors and trim part (READY 2026-12-24; the primer part is not in this build)
+- [ ] Test first: an interior painting job with the new "Doors to paint" answer at 0 produces the same lines as before, so a saved estimate keeps its lines.
+- [ ] The "Doors to paint" question (number, group Scope, default 0) and the `paint_door` price-book task with the Vietnamese name above, labor as set in the numbers, no primer. A contractor's own price for `paint_door` wins.
+- [ ] The exclusion "Baseboard, casings and doors unless listed" (English) and its Vietnamese text are on the interior painting job.
+- [ ] No change to `paint_room` or to the primer line in this item.
+- [ ] Wording is in `src/i18n/catalog.json` and `src/i18n/vi.json`; `node scripts/i18n-extract.mjs --check`, `npm test` and `npx tsc --noEmit` are green.
 
 ## 21. RELEASED on the web app (2026-12-17), DONE-NOT-RELEASED on phones: A small share of a haul-away load should not buy a whole second dump run
 Why: the default kitchen needs about one and a quarter loads and is priced with two (Quality log, 2026-12-15). On a real job the old flooring rides out with the demolition load. The contractor's price is higher than the job costs, on the job type most users price.

@@ -322,3 +322,39 @@ Run notes: `add_repo` and `register_repo_root` were not offered to this run (no 
 - Quality: review the acceptance checks of 15, 16 and 7 as the test list; the Accessibility Specialist can check the spoken labels after Engineering builds them.
 - Report: no new approval and no money decision from Product. Three READY items now sit with Engineering.
 - Commits this shift: 1 backlog and log commit (limit 6).
+
+## 2026-12-24 (Product and Design shift)
+
+Run notes: `add_repo` and `register_repo_root` were not offered to this run (no such tool); the repository was used as already cloned, with `origin` set. Moved from detached HEAD to `main` and fast-forwarded to `origin/main` (5 commits). No `company/PAUSED`; `company/MODE` is `build`. Office tools loaded: `orders` is empty (no CEO order `new`). The five seats of this shift are written at the end.
+
+**Product Manager**
+- Top 3 READY, each with checks: 6 (first-run screens in the Studwise look: Vietnamese first-run preview, serif titles, brand mark on first run only, the account note on Create account only), 7 (screen-reader labels, unchanged since 12-23), 20 (doors and trim part of the interior painting job).
+- Items 15, 16 are built by Engineering (commits 08ef4be and 2ff31c3 path) and wait for Quality review and the phone update; they leave the READY list. Item 4, 18 (b) and 32 wait for Release.
+- Item 20's primer part stays IDEA: swapping the repaint's primer changes how the painting job uses `paint_room`, a contractor's own price for it, so a decision comes first.
+- Left as IDEA: 27, 30, 31 (CEO price decision), 12 (needs the Performance Engineer's numbers), 13 (a server clean-up of receipt copies is a data deletion; it needs the Privacy Compliance decision, not a build by this shift).
+
+**UX Researcher**
+- No new walk: studwise.ai cannot be opened from a scheduled run; no support message or store review could be read (in-app support: 0 messages). insights.md unchanged. Item 6 rests on the 2026-12-15 and 2026-12-16 walks; items 7 and 16 rest on the Quality walks already logged.
+
+**UI Designer**
+- Item 6 keeps the look: the serif title (already used on Log in), the same small mark, and the same colours. No new colour, font or motion. Item 20 adds one question and one exclusion line to the painting job; no new screen.
+
+**UX Writer and Localization**
+- New visible wording in the backlog: the exclusion line "Baseboard, casings and doors unless listed" with a Vietnamese text, and the question "Doors to paint". Vietnamese is written in the item, and a native reader should check it before the phone update (the Quality log has no native reader). No translation was added to the catalog in this run.
+
+**Estimating Expert**
+- Item 20: the numbers for the doors question and the `paint_door` task are the ones written on 2026-12-16; no new job was run (the estimator needs `node_modules`, not installed here). Items 27, 30 and 31 stay IDEA; the 24 numbers still stand.
+
+**Office**
+- Seats written for the five roles on this shift. No CEO order was `new`, so none was taken or closed.
+
+**Left for later**
+- The live studwise.ai walk (the scheduled run cannot reach the site).
+- Item 7 is the next READY item for Engineering; 6 and 20 follow it.
+- Item 15 and 16 need Quality review and Release.
+
+**Next shift must know**
+- Engineering: take 7 first (limit 2 items): its checks are the test list. Then 6 (test first on the first-run language helper and the account-note helper). Item 20 after those, doors and trim part only.
+- Quality: review the checks of 6 and 20 as the test list; walk the account note on Create account only once it is built.
+- Report: no money decision from Product. Item 20's primer swap and the price defaults of `paint_door` are not CEO decisions yet; `paint_door` labor is a new price-book default, so the CEO should see it in the next report.
+- Commits this shift: 1 backlog and log commit (limit 6).
