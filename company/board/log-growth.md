@@ -319,3 +319,30 @@ Note: the tool that attaches the repository was not offered to this run; the che
 - Report: one new draft (2026-12-24 tap targets) waits for the CEO alongside the earlier ones in `company/drafts/`.
 - Product: backlog 7 is the only READY item left; 15 and 16 are built and waiting for release.
 - The live site is still unchecked by any shift from the automated run.
+
+## 2026-12-25 (mode: build)
+
+Note: the tool that attaches the repository (add_repo) was not offered to this run. The checkout in place (origin matches this repository) was moved from a detached HEAD to main at origin/main and used. No PAUSED file.
+
+**Marketing Lead**
+- Drafted 1 piece from backlog 6 (first-run screens in the Studwise look, DONE-NOT-RELEASED): `company/drafts/2026-12-25-post-first-screens-match-site.md` (post and 20-second script). Draft only, nothing posted. Do not post until 6 is released.
+
+**SEO and AI Visibility**
+- Checked page titles and descriptions in `docs/`. The noindex pages (reset, sign, 404) are intentional and left alone. No on-page fix committed this run.
+- Found, not fixed: `docs/app/index.html` (the hosted web app) is indexable with the generic title "Studwise AI" and has no meta description. The build script `scripts/build-web-hosted.mjs` adds a description only to the 404 page. A fix belongs in that build step with a test first (Engineering). Candidate for the backlog.
+- The live site could NOT be read from this run; indexing and rendering are still NOT confirmed.
+
+**App Store Manager**
+- Listing draft compared with the backlog: no change needed in this run. No edit.
+- Still waiting on the CEO: the new language sentence and the description line in App Store Connect. Review status not readable (store sign-in is the CEO's).
+
+**Customer Support and Success**
+- In-app support messages (table `support_tickets`, counts only): 0 in total, 0 in the last 24 hours. Nothing to tag for the UX Researcher. Gmail not touched.
+
+**Office**
+- Seats written for the four roles on this shift. No CEO orders in the `orders` collection (empty).
+
+**Next shift must know**
+- Report: a new draft (2026-12-25 first screens) waits for the CEO alongside the earlier ones in `company/drafts/`.
+- Engineering or Product: the hosted web app `/app/` has no meta description and a generic title (see SEO note above).
+- The live site is still unchecked by any shift from the automated run.
