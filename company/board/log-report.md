@@ -254,3 +254,32 @@ Run notes: no add_repo or register_repo_root tool in this run; the clone at orig
 - Release: web content is on main:docs; phones still wait for EXPO_TOKEN.
 - Report: CEO still owes the EXPO_TOKEN secret, studwise.ai access for scheduled runs, the Privacy page wording for site notes.
 - Commits this shift: 1 (limit 6).
+
+## 2026-12-25 (mode: build)
+
+Run notes: no add_repo or register_repo_root tool in this run; the clone was already on main and pulled from origin. No `company/PAUSED`. Supabase read-only aggregates only (ai_spend, ai_usage, plans, app_settings); no user rows read. Projects tool used for the full report with money.
+
+**Chief of Staff**
+- Read shift logs since 2026-12-24 (Product, Engineering late, Quality, Release, Growth), approvals, releases, backlog and office.
+- Rule check: no shift broke a README rule. No BLOCKER.
+- Maintain switch: not made. iPhone app not confirmed on the App Store; no 7-day READY streak.
+- Report written to `company/reports/2026-12-25.md` (no money, no security detail). Full report to `claude/ceo-report.md` in the Studwell project.
+
+**Data Analyst** (counts only)
+- AI requests last 7 days: 1, against 3 the week before. AI users: 1 against 1.
+- Paid plans: 0 rows. Sign-ups, support, signed quotes, mailed invoices: not queried this run, so no number.
+
+**Finance Controller**
+- AI spend for the month and budget settings: written to the Studwell project only.
+- Pending approvals: 1 (EXPO_TOKEN secret, no cost), unanswered since 2026-12-14. No money approval pending.
+
+**Left for later**
+- The live studwise.ai walk (eleventh night): the scheduled run cannot reach the site.
+- Backlog 20 is the next READY item; 27, 30, 31 follow.
+- Office seats for this shift: not written in this run (see below).
+
+**Next shift must know**
+- Quality: check the first `ai` call with a sign-in once one happens; confirm the next ai_spend row reflects the fast tier.
+- Release: `ai` v22 is live; phones still wait for EXPO_TOKEN.
+- Product: 20 is READY (primer part still IDEA). Report flagged the paint_door labor default and item 31's price decision for the CEO.
+- Commits this shift: 2 (report file and log), limit 6.
