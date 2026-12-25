@@ -206,3 +206,24 @@ Run notes: repository already cloned (add-repo tool not offered), pulled `main`,
 - Report: still waiting on the CEO: the EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Ten nights without a look at the live site.
 - Office: seats for Release Manager and Site Reliability updated. No CEO orders open.
 - Commits this shift: 1 (limit 6).
+
+## 2026-12-25 (mode: build)
+Run notes: repository already cloned (add-repo tool not offered), pulled `main`, `npm install` done. No `company/PAUSED`. Quality log: no BLOCKER.
+
+**Release Manager**
+- `npm test` 571 passed (54 files); `npx tsc --noEmit` clean.
+- Web: `node scripts/build-web-hosted.mjs` produced exactly the files already in `docs/app`; nothing to commit.
+- Live check NOT done, eleventh night: studwise.ai is refused by this run's network (HTTP 403 from the proxy).
+- Server: deployed `ai` version 22 (model tiers, backlog item from the CEO request of 2026-12-24). No migration. Source read back from the project equals the repository; sign-in check kept on.
+- Phones: EXPO_TOKEN request still PENDING, so `app-update-request.md` unchanged. Last workflow run is still the failure of 2026-12-14.
+- No store build was started.
+
+**Site Reliability**
+- Supabase project ACTIVE_HEALTHY; health advisors empty. `ai` version 22 and `receipts-in` version 21 ACTIVE. No incident opened.
+
+**Left for later**: live walk of studwise.ai; confirming a 'fast' call by the next ai_spend row; the over-the-air update for phones (waits for the secret).
+
+**Next shift must know**
+- Report: server change shipped (`ai` v22, undo in releases.md). Still waiting on the CEO: EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Eleven nights without a look at the live site.
+- Office: seats for Release Manager and Site Reliability updated. No CEO orders open.
+- Commits this shift: 1 (limit 6).
