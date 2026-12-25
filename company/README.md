@@ -28,6 +28,7 @@ Git is the team's memory: a shift knows only what earlier shifts wrote to `compa
 10. **Limits per shift:** at most 2 backlog items, 6 commits. Leave the rest for tomorrow.
 11. **Stop switch:** if `company/PAUSED` exists, every shift does nothing and says so. The CEO, or anyone he tells, creates or deletes that file.
 12. Scheduled runs never create, change or delete scheduled tasks.
+13. **Models: the right one for the work, never above Sonnet.** No shift, role or helper runs on Opus, Fable or any model above Sonnet; changing a model upward is a money decision for the CEO. Each role file names its model (`model:` in `.claude/agents/`): Sonnet for the 12 roles that write or judge code, estimates, security or releases (Estimating Expert, Tech Lead, the five engineers, QA Tester, Code Reviewer, Security, Privacy and Compliance, Release Manager); Haiku for the 13 that read, count, plan and write (Chief of Staff, Product Manager, UX Researcher, UI Designer, UX Writer, Accessibility, Site Reliability, Data Analyst, Finance Controller, Marketing Lead, SEO, App Store Manager, Customer Support). A shift that hands a role to a helper uses that role's model. A Haiku role that meets work needing judgment about code, money or security does not attempt it: it writes the item on the board for the Sonnet role that owns it.
 13. **The office.** The CEO follows the team in a 3D office page. Every shift updates its own people there at the end, and orders he gives there are handled as `company/OFFICE.md` says.
 
 ## Two modes (the file `company/MODE` holds one word)
