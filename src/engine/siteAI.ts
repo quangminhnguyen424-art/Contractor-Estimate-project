@@ -37,7 +37,7 @@ export async function translateAll(ai: EstimatorAI, texts: string[], lang: CrewL
     const part = texts.slice(i, i + BATCH);
     let got: (string | undefined)[] | null = null;
     try {
-      got = alignedList(await ai.complete(translatePrompt(part, lang), [], 4000), part.length);
+      got = alignedList(await ai.complete(translatePrompt(part, lang), [], 4000, 'fast'), part.length);
     } catch (e) {
       if (i === 0) throw e; // nothing translated yet: let the screen say why (no connection, no key)
     }
@@ -50,14 +50,14 @@ const plain = (s: string) => s.replace(/^#+\s*/gm, '').replace(/\*\*/g, '').trim
 
 /** `notes`: what the contractor already typed, to keep. `language`: the language to write in, by its English name. */
 export async function writeDailyLog(ai: EstimatorAI, p: SiteProject, date: string, notes = '', language = 'English'): Promise<string> {
-  return plain(await ai.complete(dailyLogPrompt(p, date, notes, language), [], 700));
+  return plain(await ai.complete(dailyLogPrompt(p, date, notes, language), [], 700, 'fast'));
 }
 
 /** `language`: any other language to write in, by its English name ("Korean"). */
 export async function writeClientUpdate(ai: EstimatorAI, p: SiteProject, lang: 'en' | 'vi', language?: string): Promise<string> {
-  return plain(await ai.complete(clientUpdatePrompt(p, lang, language), [], 700));
+  return plain(await ai.complete(clientUpdatePrompt(p, lang, language), [], 700, 'fast'));
 }
 
 export async function writePost(ai: EstimatorAI, p: SiteProject, pairs: number, lang: 'en' | 'vi', language?: string): Promise<string> {
-  return plain(await ai.complete(postPrompt(p, pairs, lang, language), [], 700));
+  return plain(await ai.complete(postPrompt(p, pairs, lang, language), [], 700, 'fast'));
 }

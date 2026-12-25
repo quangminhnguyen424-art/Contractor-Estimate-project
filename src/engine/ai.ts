@@ -61,7 +61,7 @@ export interface EstimatorAI {
   /** Free conversation with the assistant. Rejects with a message the contractor can act on. */
   chat(turns: ChatTurn[], system: string): Promise<string>;
   /** One-off writing task (step lists, translations, logs, posts). Rejects with a message the contractor can act on. */
-  complete(prompt: string, images?: ImageInput[], maxTokens?: number): Promise<string>;
+  complete(prompt: string, images?: ImageInput[], maxTokens?: number, tier?: AiTier): Promise<string>;
   parseScope(text: string, jobTypeId?: JobTypeId, images?: ImageInput[], ctx?: AiContext): Promise<ScopeResult>;
   /**
    * Plans one job: its own sections and items, from the notes, photos and size. Rejects when the AI is off, could not
@@ -332,6 +332,13 @@ export function claudeAI(baseUrl: string): EstimatorAI {
 // ---------- Claude called directly from the device (personal use) ----------
 
 export const CLAUDE_MODEL = 'claude-sonnet-5-5';
+/** The small, fast, much cheaper model for simple work. */
+export const CLAUDE_MODEL_FAST = 'claude-haiku-5-5';
+/**
+ * Which model a request needs. 'fast': simple work where a wrong answer is cheap and easy to see (picking a job type,
+ * translating, short write-ups). 'smart' (the default): estimates, photos, site notes, money, and anything a client reads as a price.
+ */
+export type AiTier = 'fast' | 'smart';
 
 /** Upper limits that stop an impossible AI answer (e.g. 50,000 lights) from reaching the price. */
 function maxFor(id: string, unit?: string, priced = false): number {
@@ -498,13 +505,13 @@ function planContextText(ctx?: AiContext): string {
  */
 export type ClaudeAuth = string | { proxyUrl: string; anonKey: string; getToken: () => Promise<string | null> };
 
-async function callClaude(apiKey: ClaudeAuth, system: string, content: unknown[], maxTokens: number, timeoutMs = CLAUDE_TIMEOUT_MS): Promise<string> {
-  return callClaudeTurns(apiKey, system, [{ role: 'user', content }], maxTokens, false, timeoutMs);
+async function callClaude(apiKey: ClaudeAuth, system: string, content: unknown[], maxTokens: number, timeoutMs = CLAUDE_TIMEOUT_MS, tier: AiTier = 'smart'): Promise<string> {
+  return callClaudeTurns(apiKey, system, [{ role: 'user', content }], maxTokens, false, timeoutMs, tier);
 }
 
 async function callClaudeTurns(
   apiKey: ClaudeAuth, system: string, messages: { role: 'user' | 'assistant'; content: unknown }[], maxTokens: number, keepPartial = false,
-  timeoutMs = CLAUDE_TIMEOUT_MS,
+  timeoutMs = CLAUDE_TIMEOUT_MS, tier: AiTier = 'smart',
 ): Promise<string> {
   let res: Response;
   const controller = new AbortController();
@@ -518,7 +525,7 @@ async function callClaudeTurns(
         method: 'POST',
         signal: controller.signal,
         headers: { 'content-type': 'application/json', Authorization: `Bearer ${token}`, apikey: apiKey.anonKey },
-        body: JSON.stringify({ max_tokens: maxTokens, system, messages }),
+        body: JSON.stringify({ max_tokens: maxTokens, system, messages, tier }),
       });
     } else {
       res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -531,7 +538,7 @@ async function callClaudeTurns(
           // Required for calls made from a browser; harmless in the phone app.
           'anthropic-dangerous-direct-browser-access': 'true',
         },
-        body: JSON.stringify({ model: CLAUDE_MODEL, max_tokens: maxTokens, system, messages }),
+        body: JSON.stringify({ model: tier === 'fast' ? CLAUDE_MODEL_FAST : CLAUDE_MODEL, max_tokens: maxTokens, system, messages }),
       });
     }
   } catch (e) {
@@ -583,10 +590,10 @@ export function directClaudeAI(apiKey: ClaudeAuth): EstimatorAI {
     async chat(turns, system) {
       return callClaudeTurns(apiKey, system, turns.map((t) => ({ role: t.role, content: t.content })), 2000, true);
     },
-    async complete(prompt, images, maxTokens = 1500) {
+    async complete(prompt, images, maxTokens = 1500, tier = 'smart') {
       const content: unknown[] = attachmentBlocks((images ?? []).slice(0, MAX_ATTACHED));
       content.push({ type: 'text', text: prompt });
-      return callClaude(apiKey, 'You help a construction contractor. Follow the reply format exactly.', content, maxTokens);
+      return callClaude(apiKey, 'You help a construction contractor. Follow the reply format exactly.', content, maxTokens, CLAUDE_TIMEOUT_MS, tier);
     },
     async planJob(req, images, ctx) {
       const imgs = (images ?? []).slice(0, MAX_ATTACHED);
@@ -614,7 +621,7 @@ export function directClaudeAI(apiKey: ClaudeAuth): EstimatorAI {
     },
     async extractPastJob(text) {
       try {
-        const reply = await callClaude(apiKey, pastJobSystem(), [{ type: 'text', text }], 300);
+        const reply = await callClaude(apiKey, pastJobSystem(), [{ type: 'text', text }], 300, CLAUDE_TIMEOUT_MS, 'fast');
         return cleanPastJob(parseReply(reply));
       } catch (e) {
         return { ...(await demoAI.extractPastJob(text)), error: e instanceof Error ? e.message : 'Studwise request failed' };
@@ -626,7 +633,7 @@ export function directClaudeAI(apiKey: ClaudeAuth): EstimatorAI {
 /** Quick check that a key works. Returns null when OK, or a message to show. */
 export async function testClaudeKey(apiKey: string): Promise<string | null> {
   try {
-    await callClaude(apiKey, 'Reply with the single word OK.', [{ type: 'text', text: 'ping' }], 5);
+    await callClaude(apiKey, 'Reply with the single word OK.', [{ type: 'text', text: 'ping' }], 5, CLAUDE_TIMEOUT_MS, 'fast');
     return null;
   } catch (e) {
     return e instanceof Error ? e.message : 'Studwise request failed';
@@ -746,7 +753,7 @@ export function getAI(opts: { apiKey?: string; host?: () => Promise<SampleFn | n
 export async function pickJobType(ai: EstimatorAI, text: string, types: { id: JobTypeId; name: string }[], notes: ImageInput[] = []): Promise<JobTypeId | null> {
   const list = types.slice(0, 80).map((t) => `${t.id}: ${t.name}`).join('\n');
   const what = notes.length ? `${attachmentLine(notes)}Read the contractor's site notes above. ` : '';
-  const reply = await ai.complete(`${what}A contractor described a job. Which one type of work below fits it best?\nReply with ONLY the id before the colon, or "none" if nothing fits.\n\nTypes:\n${list}\n\nDescription:\n${text.trim().slice(0, 1500) || '(nothing typed: go by the site notes)'}`, notes.length ? notes : undefined, 40);
+  const reply = await ai.complete(`${what}A contractor described a job. Which one type of work below fits it best?\nReply with ONLY the id before the colon, or "none" if nothing fits.\n\nTypes:\n${list}\n\nDescription:\n${text.trim().slice(0, 1500) || '(nothing typed: go by the site notes)'}`, notes.length ? notes : undefined, 40, 'fast');
   const said = reply.trim().toLowerCase();
   // Longest id first, so "bath-remodel" is not mistaken for "bath".
   return [...types].sort((a, b) => b.id.length - a.id.length).find((t) => said.includes(t.id.toLowerCase()))?.id ?? null;

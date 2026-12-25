@@ -83,7 +83,7 @@ function useTranslationAI() {
   const can = inClaudeApp || !!apiKey?.trim() || !!cloud.user;
   useEffect(() => {
     // Only the app's own wording is sent, never anything the user typed, so this does not wait for the AI-sharing choice.
-    setTranslationAI(can ? (prompt, maxTokens) => aiFor(apiKey, true).complete(prompt, undefined, maxTokens) : null);
+    setTranslationAI(can ? (prompt, maxTokens) => aiFor(apiKey, true).complete(prompt, undefined, maxTokens, 'fast') : null);
     return () => setTranslationAI(null);
   }, [can, apiKey]);
 }

@@ -29,6 +29,30 @@ export function pricesFromEnv(env: (name: string) => string | undefined): Prices
   return { ...SONNET_PRICES, input: price('AI_PRICE_IN', SONNET_PRICES.input), output: price('AI_PRICE_OUT', SONNET_PRICES.output) };
 }
 
+/** Claude Haiku 5.5 list prices for prompts up to 100,000 tokens (checked December 2026); every Studwise prompt is far below that. */
+export const HAIKU_PRICES: Prices = { input: 0.1, output: 0.5, cacheWrite: 0.125, cacheRead: 0.01 };
+
+type Env = (name: string) => string | undefined;
+const isFast = (tier: unknown) => tier === 'fast';
+
+/**
+ * The model for a request. The app only says "fast" (simple work: picking a job type, translating, short write-ups)
+ * or nothing; it can never name a model, so nobody can make the server run a costlier one.
+ */
+export function modelFor(tier: unknown, env: Env): string {
+  return isFast(tier) ? (env('AI_MODEL_FAST') ?? '').trim() || 'claude-haiku-5-5' : (env('AI_MODEL') ?? '').trim() || 'claude-sonnet-5-5';
+}
+
+/** What that model costs, so the month's AI spend counts each call at its own price. */
+export function pricesFor(tier: unknown, env: Env): Prices {
+  if (!isFast(tier)) return pricesFromEnv(env);
+  const price = (name: string, listed: number): number => {
+    const v = Number((env(name) ?? '').trim() || Number.NaN);
+    return Number.isFinite(v) && v > 0 ? v : listed;
+  };
+  return { ...HAIKU_PRICES, input: price('AI_FAST_PRICE_IN', HAIKU_PRICES.input), output: price('AI_FAST_PRICE_OUT', HAIKU_PRICES.output) };
+}
+
 const n = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0);
 
 /** What one Claude call cost, in US dollars. */
