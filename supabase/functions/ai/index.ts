@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
 
   const text = await req.text();
   if (text.length > MAX_BODY) return json({ error: 'Too much to send at once. Try fewer photos.' }, 413);
-  let body: { system?: unknown; messages?: unknown; max_tokens?: unknown };
+  let body: { system?: unknown; messages?: unknown; max_tokens?: unknown; tier?: unknown };
   try { body = JSON.parse(text); } catch { return json({ error: 'Bad request' }, 400); }
   const system = typeof body.system === 'string' ? body.system.slice(0, 60_000) : '';
   const messages = Array.isArray(body.messages) ? (body.messages as Msg[]).filter((m) => m && (m.role === 'user' || m.role === 'assistant')).slice(-24) : [];
