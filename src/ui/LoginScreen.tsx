@@ -8,6 +8,7 @@ import { useCloud } from '@/cloud/CloudProvider';
 import { DOOR, FrontDoor } from './FrontDoor';
 import { PUBLISHER } from '@/engine/legal';
 import { Banner, Button, C, Field } from './kit';
+import { showsAccountNote } from './firstRun';
 import { ARRIVAL } from './startMode';
 import { PASSWORD_RULES } from '@/engine/passwordRules';
 import { TAP } from './tap';
@@ -150,7 +151,7 @@ export function LoginScreen({ gate }: { gate?: boolean }) {
 
         <View style={{ flex: 1 }} />
         <Text style={{ color: C.muted, fontSize: 12, textAlign: 'center', lineHeight: 18 }}>
-          Your account keeps your work backed up, turns on Studwise’s AI, and lets clients sign online. Next you’ll review the Terms of Use and AI notice.{'\n'}{PUBLISHER.split(',')[0]}
+          {showsAccountNote(mode) ? <Text>Your account keeps your work backed up, turns on Studwise’s AI, and lets clients sign online. Next you’ll review the Terms of Use and AI notice.{'\n'}</Text> : null}{PUBLISHER.split(',')[0]}
         </Text>
         </View>
       </ScrollView>

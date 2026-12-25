@@ -12,7 +12,7 @@ import { useT } from '@/i18n';
 import { Art, type ART } from './art';
 import { PressScale, Reveal } from './motion';
 import { Sheet } from './Sheet';
-import { spokenRow } from './spoken';
+import { spokenLabel, spokenRow } from './spoken';
 import { TAP } from './tap';
 import { NUM, Text, TextInput } from './text';
 import { C } from './theme';
@@ -158,10 +158,11 @@ export function Button({ title, onPress, kind = 'primary', disabled, style, acce
 }) {
   const bg = kind === 'primary' ? C.accent : kind === 'secondary' ? C.cardHi : 'transparent';
   const fg = kind === 'primary' ? C.onAccent : kind === 'danger' ? C.danger : kind === 'ghost' ? C.accent : C.ink;
+  const t = useT();
   return (
     <PressScale
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityLabel={spokenLabel(accessibilityLabel ?? title, t)}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -180,12 +181,13 @@ export function Button({ title, onPress, kind = 'primary', disabled, style, acce
 }
 
 export function Field({ label, help, suffix, style, error, ...props }: TextInputProps & { label: string; help?: string; suffix?: string; style?: StyleProp<ViewStyle>; error?: string | null }) {
+  const t = useT();
   return (
     <View style={[{ gap: 6 }, style]}>
       <Label>{label}</Label>
       <View style={[s.inputWrap, error ? { borderColor: C.danger, borderWidth: 1.5 } : null]}>
         <TextInput
-          accessibilityLabel={label}
+          accessibilityLabel={spokenLabel(label, t)}
           placeholderTextColor="#64748B"
           style={[s.input, props.multiline && { minHeight: 120, textAlignVertical: 'top', paddingTop: 12, paddingBottom: 12 }]}
           {...props}
@@ -350,6 +352,7 @@ export function Select<T extends string | number>({ label, value, options, onCha
   label: string; value: T | null | undefined; options: { value: T; label: string; sub?: string }[]; onChange: (v: T) => void;
   placeholder?: string; help?: string; error?: string | null;
 }) {
+  const t = useT();
   const [open, setOpen] = React.useState(false);
   const current = options.find((o) => o.value === value);
   const listRef = React.useRef<ScrollViewInstance>(null);
@@ -357,7 +360,7 @@ export function Select<T extends string | number>({ label, value, options, onCha
   return (
     <View style={{ gap: 6 }}>
       {label ? <Label>{label}</Label> : null}
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${current?.label ?? placeholder}`} onPress={() => { Keyboard.dismiss(); setOpen(true); }}
+      <Pressable accessibilityRole="button" accessibilityLabel={spokenLabel(`${label}: ${current?.label ?? placeholder}`, t)} onPress={() => { Keyboard.dismiss(); setOpen(true); }}
         style={[s.inputWrap, { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, minHeight: 52 }, error ? { borderColor: C.danger, borderWidth: 1.5 } : null]}>
         <Text style={{ flex: 1, fontSize: 17, color: current ? C.ink : C.muted }} numberOfLines={1}>{current?.label ?? placeholder}</Text>
         <Ionicons name="chevron-down" size={20} color={C.ink2} />

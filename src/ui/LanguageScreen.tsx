@@ -1,13 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { deviceLanguage, LANGUAGES, previewLanguage, setLanguage, useLanguage, type Language } from '@/i18n';
 import { BUILT_IN, COMPLETE, spokenName } from '@/i18n/languages';
 
+import { BrandMark } from './BrandMark';
+import { firstRunLanguage } from './firstRun';
 import { Button, C, KeyboardSafe } from './kit';
-import { Text } from './text';
+import { SERIF_TITLE, Text } from './text';
 
 /**
  * "Your language": the first screen of the app, and Me → Language later. One choice sets the wording of every
@@ -20,6 +22,9 @@ export function LanguageScreen({ onDone, first }: { onDone: () => void; first?: 
   const device = deviceLanguage();
   const listed = (l: Language | null) => (l && LANGUAGES.some((x) => x.code === l.code) ? l : null);
   const [picked, setPicked] = useState<string>((listed(language) ?? listed(device) ?? LANGUAGES[0]).code);
+
+  // First run: when the phone's own language is built in, the screen speaks it from the start (the same as a tap on the ticked row).
+  useEffect(() => { if (first) void previewLanguage(firstRunLanguage(device)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The phone's language first, then the built-in ones, then the rest as listed.
   const top = [...new Set([listed(device)?.code, ...BUILT_IN].filter(Boolean))] as string[];
@@ -40,7 +45,13 @@ export function LanguageScreen({ onDone, first }: { onDone: () => void; first?: 
   return (
     <KeyboardSafe style={{ backgroundColor: C.bg }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: first ? insets.top + 24 : 16, paddingHorizontal: 20, paddingBottom: 20, gap: 6, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
-        <Text style={{ color: C.ink, fontSize: 26, fontWeight: '700', letterSpacing: -0.4, marginBottom: 14 }}>Your language</Text>
+        {first ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20 }}>
+            <BrandMark size={36} />
+            <Text raw style={{ color: C.ink, fontSize: 22, fontFamily: SERIF_TITLE, letterSpacing: -0.3 }}>Studwise</Text>
+          </View>
+        ) : null}
+        <Text accessibilityRole="header" style={{ color: C.ink, fontSize: 30, fontFamily: SERIF_TITLE, letterSpacing: -0.5, marginBottom: 14 }}>Your language</Text>
         <View accessibilityRole="radiogroup" style={{ backgroundColor: C.panel, borderRadius: 16, overflow: 'hidden' }}>
           {ordered.map((l, i) => {
             const on = l.code === picked;
