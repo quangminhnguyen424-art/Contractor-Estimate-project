@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product, 2026-12-24, user value over effort):** READY: 6, 7, 20 (doors and trim part only). Built by Engineering, not yet released: 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 27, 30, 31, 13, 12, 14, 11, 9, 10, 8.
+**Order to build (Product, 2026-12-24, user value over effort):** READY: 20 (doors and trim part only). Built by Engineering, not yet released: 6 and 7 (2026-12-24), 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 27, 30, 31, 13, 12, 14, 11, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -112,28 +112,31 @@ Where the line shows (phone, estimate, Tile and flooring section; the row marked
 ```
 A line like any other: same row, no badge, no new color. The contractor deletes it for a plank with an attached pad.
 
-## 6. READY (2026-12-24, Product): First-run screens in the Studwise look
+## 6. DONE-NOT-RELEASED (Engineering, 2026-12-24): First-run screens in the Studwise look
 "Your language" (the first screen a new visitor sees) and "Pick your plan" use a heavy sans title; "Log in" uses the serif page title. Use `SERIF_TITLE` on both, and show the small brand mark and "Studwise" above "Your language" on first run only, so the step from the green website does not look like a different product.
 Added 2026-12-15 (walk with the browser set to Vietnamese): the phone's own language comes first and is already ticked, but the title and the button stay "Your language" and "Continue" until the visitor taps the row that is already ticked. Next step: on first run, when the ticked language is built in, show the screen in it from the start (the same preview a tap gives). Test first on a pure helper that picks the first-run preview language.
 Added 2026-12-16 (walk in English with no signal, and the UI Designer's look at Forgot password): the small note at the foot of the sheet, "Your account keeps your work backed up... Next you'll review the Terms of Use and AI notice.", shows on Log in, on Create account and on Forgot password. It is true only for someone creating an account. Next step: show it in Create account only; Log in and Forgot password keep the company name alone. Test first on a pure helper that says which mode shows the note.
 
 Acceptance checks (READY 2026-12-24)
-- [ ] Test first: a pure helper picks the first-run language: the phone's own language when it is built in, English otherwise; "Your language" opens in that language from the start, the same as after a tap.
-- [ ] "Your language" and "Pick your plan" use `SERIF_TITLE`, as "Log in" does. No new colour, font or motion.
-- [ ] The small brand mark and "Studwise" show above "Your language" on first run only.
-- [ ] The note "Your account keeps your work backed up..." shows on Create account only. Test first on the helper that says which mode shows it; Log in and Forgot password show the company name alone.
-- [ ] `node scripts/i18n-extract.mjs --check`, `npm test` and `npx tsc --noEmit` are green; the web app is rebuilt with `node scripts/build-web-hosted.mjs`.
+- [x] Test first: a pure helper picks the first-run language: the phone's own language when it is built in, English otherwise; "Your language" opens in that language from the start, the same as after a tap.
+- [x] "Your language" and "Pick your plan" use `SERIF_TITLE`, as "Log in" does. No new colour, font or motion.
+- [x] The small brand mark and "Studwise" show above "Your language" on first run only.
+- [x] The note "Your account keeps your work backed up..." shows on Create account only. Test first on the helper that says which mode shows it; Log in and Forgot password show the company name alone.
+- [x] `node scripts/i18n-extract.mjs --check`, `npm test` and `npx tsc --noEmit` are green; the web app is rebuilt with `node scripts/build-web-hosted.mjs`.
 
-## 7. READY: Screen-reader labels in the user's language (READY 2026-12-23, Product)
+Built 2026-12-24 (Engineering). `src/ui/firstRun.ts` (`firstRunLanguage`, `showsAccountNote`); "Your language" previews the phone's built-in language on mount; serif titles on "Your language" and "Pick your plan"; brand mark and "Studwise" above the language list on first run; the account note shows on Create account only (Log in and Forgot password show the company name alone). Not walked in a browser.
+
+## 7. DONE-NOT-RELEASED (Engineering, 2026-12-24): Screen-reader labels in the user's language
 With the app in Vietnamese the field labels read aloud are still English ("Password", "Type the password again"): `accessibilityLabel` is skipped by the i18n extract. For the Quality shift's Accessibility Specialist to size.
 Sized 2026-12-14 (Quality): small. Seen on the built web app in Vietnamese: the buttons "Tạo tài khoản" and "Về trang đăng nhập" are announced as "Create account" and "Back to log in", and the three fields keep English labels. Next step: `Button` and `Field` in `src/ui/kit.tsx` pass their label through the translator before setting `accessibilityLabel`; test first on the helper that picks the label. The page language is item 15.
 Acceptance checks (READY 2026-12-23):
-- [ ] `Button` and `Field` in `src/ui/kit.tsx` set `accessibilityLabel` from the translator for the current language; a test on the label helper shows "Tạo tài khoản" for Vietnamese and "Create account" for English.
-- [ ] On the Vietnamese build, the three sign-up fields are announced in Vietnamese (the label text comes from the catalog, not hard-coded English).
-- [ ] "More options", "Talk" and "Describe the job" in `src/ui/Composer.tsx`, and the "Type of work" label in `Select`, read in the user's language (a test lists each one).
-- [ ] No visible text changes; `node scripts/i18n-extract.mjs --check` passes.
+- [x] `Button` and `Field` in `src/ui/kit.tsx` set `accessibilityLabel` from the translator for the current language; a test on the label helper shows "Tạo tài khoản" for Vietnamese and "Create account" for English.
+- [x] On the Vietnamese build, the three sign-up fields are announced in Vietnamese (the label text comes from the catalog, not hard-coded English).
+- [x] "More options", "Talk" and "Describe the job" in `src/ui/Composer.tsx`, and the "Type of work" label in `Select`, read in the user's language (a test lists each one).
+- [x] No visible text changes; `node scripts/i18n-extract.mjs --check` passes.
 Partly done 2026-12-16 (Quality): every list row (`ListRow` in `src/ui/kit.tsx`, used on Me, Settings and four more screens) now says its title, the line under it and its value in the user's language (`spokenRow` in `src/ui/spoken.ts`). Still English: `Button`, `Field` and the labels written by hand on single screens (for example the company header on Me).
 Partly done 2026-12-17 (Quality): the photos under the form on New estimate are buttons that say "Remove, Photo 2" in the user's language (words already in the catalog). Still English on New estimate: "More options", "Talk" and "Describe the job" in `src/ui/Composer.tsx`, and the label of the "Type of work" drop-down in `Select`.
+Built 2026-12-24 (Engineering). `spokenLabel` in `src/ui/spoken.ts`; `Button`, `Field`, `Select` and the Composer (More options, Talk, Stop listening, input and send labels) go through the translator. New Vietnamese: "More options" (Thêm tùy chọn). The account-note key lost its `\n{0}` (note and company name are now separate runs): vi and es keys moved with it. Not walked with a screen reader.
 
 ## 8. IDEA: Live check that the same-surface layer rule holds in a real AI plan (shower membrane case)
 Blocked for the team: needs a signed-in account and real AI calls. The rule is in the planning instructions and tested as text only.

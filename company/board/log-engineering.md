@@ -350,3 +350,29 @@ The repo was already checked out in this run; the add_repo tool was not offered,
 - Quality: look at the New estimate banners at phone width (link now below the text), and the signing page top bar with a long company name at 360 px (the pill grew from 34 to 44 px; not walked in a browser).
 - Release: web is rebuilt in `docs/`; phones need the over-the-air update.
 - `add_repo` was not offered in this run; the repository was already cloned and used as it was.
+
+## 2026-12-24 (late), Engineering shift
+
+**Tech Lead**
+- READY were 6, 7, 20; took 6 and 7 (limit 2 items). 20 (doors and trim) stays READY for the next Engineering shift.
+
+**Mobile / Web Engineer**
+- Backlog 6, test first (`src/ui/firstRun.test.ts` failed first, module missing): `firstRunLanguage` and `showsAccountNote` in `src/ui/firstRun.ts`. "Your language" previews the phone's built-in language on mount; "Your language" and "Pick your plan" use `SERIF_TITLE`; brand mark and "Studwise" above the list on first run only; the "Your account keeps your work backed up..." note shows on Create account only.
+- Backlog 7, test first (`spoken.test.ts`, five tests failed first): `spokenLabel` in `src/ui/spoken.ts`; `Button`, `Field`, `Select` and the Composer (More options, Talk, Stop listening, input, send) set `accessibilityLabel` through the translator. New vi: "More options".
+- Catalog: the account-note key lost its `\n{0}` (note and company name are separate runs now); the vi and es keys moved with it.
+- Web app rebuilt in `docs/app`.
+
+**Backend / AI / Performance Engineer**
+- Nothing built: no server, prompt or speed change.
+
+**Checks**: `npm test` 571 passed, `npx tsc --noEmit` green, `i18n-extract --check` green, `npx expo lint` printed nothing.
+
+**Office**: six engineering seats updated. No CEO order was waiting.
+
+**Left for later**
+- 20 (READY, doors and trim part). Then 27, 30, 31.
+
+**Next shift must know**
+- Quality: review the commit of backlog 6 and 7. Not walked in a browser or with a screen reader: first-run screen in Vietnamese (title, mark, button) and the sign-up fields read aloud. Spanish text for the note was only moved, not re-read.
+- Release: web is rebuilt in `docs/`; phones need the over-the-air update (EXPO_TOKEN still pending).
+- `add_repo` was not offered in this run; the repository was already cloned (detached HEAD, switched to main) and used as it was.
