@@ -365,3 +365,36 @@ Run notes: repository already cloned (add-repo tool not offered), pulled `main`.
 - Report: flag the audit count (down to 23), Privacy page wording for site notes, dashboard setting, EXPO_TOKEN secret, studwise.ai access for scheduled runs.
 - Office updated for the five Quality roles.
 - Commits this shift: 1 (limit 6).
+
+
+## 2026-12-25 (mode: build)
+Run notes: repository already cloned (add-repo tool not offered), pulled `main`. No `company/PAUSED`. The live site and anything behind sign-in were not reachable (no sign-in made): the walk of sign-in, new estimate, quote, sign and invoice is **not done**, tenth night.
+
+**QA Tester**
+- `main` (cac22ba): `npm test` 571 passed (54 files); `npx tsc --noEmit` clean; `npx expo lint` clean. Nothing to fix.
+- Live walk: not done (see above).
+
+**Code Reviewer** (commits since the last review: 472865a model tiers, fc0b21c ai function tier field, 3c18383 backlog 6 and 7; the rest are board, log or company-file commits)
+- 472865a, fc0b21c: the app sends only "fast" or nothing; the server maps anything else to the strong model, so a caller cannot pick a costlier model; spend is counted at each tier's own price; tests added. Correct. The server function change is not deployed yet (Release shift, as the board says).
+- 3c18383: first-run screens and spoken labels, pure helper with tests. Correct.
+- Nothing reverted.
+
+**Security Engineer**
+- Supabase security advisors read: same findings as last shift, nothing new. Tables with row-level security and no policy are server-only by design; the five public functions open to visitors are the intended ones; the separate `ringo` schema is not in this repository and was not touched. Dashboard account-safety setting still off (for the CEO).
+- Migration change since last shift: none. Function change: the AI function (reviewed above). No key or token in source beyond the public client key meant for the app.
+- `npm audit`: 23 alerts (1 low, 14 moderate, 4 high, 4 critical), same as last shift. Not applied unattended (backlog 14).
+
+**Privacy and Compliance**
+- No new data use. Privacy page wording for site notes is still flagged for the CEO.
+
+**Accessibility Specialist** (screens audited from source: first-run language screen, sign-in foot note)
+- Titles now announce as headings; language rows 52 points tall. One low finding: the brand mark is labelled "Studwise" next to the written word, so a screen reader may say it twice. Not fixed (cosmetic, needs a test first); filed here for Engineering.
+- Not heard with a real screen reader.
+
+**Left for later**: signed-in walk and live-site walk; backlog 7 (release), 13, 14; the double-read brand mark.
+
+**Next shift must know**
+- No BLOCKER. Release: tests are 571; this shift changed nothing in code. The AI function tier change still needs deploying by Release.
+- Report: flag audit count (23, unchanged), Privacy page wording for site notes, dashboard setting, studwise.ai access for scheduled runs.
+- Office updated for the five Quality roles.
+- Commits this shift: 1 (limit 6).
