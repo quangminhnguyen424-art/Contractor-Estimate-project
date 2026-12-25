@@ -276,10 +276,10 @@ Run notes: no add_repo or register_repo_root tool in this run; the clone was alr
 **Left for later**
 - The live studwise.ai walk (eleventh night): the scheduled run cannot reach the site.
 - Backlog 20 is the next READY item; 27, 30, 31 follow.
-- Office seats for this shift: not written in this run (see below).
+- Office: seats of the three report roles and meta/office written at the end of this run; no order was new.
 
 **Next shift must know**
 - Quality: check the first `ai` call with a sign-in once one happens; confirm the next ai_spend row reflects the fast tier.
 - Release: `ai` v22 is live; phones still wait for EXPO_TOKEN.
 - Product: 20 is READY (primer part still IDEA). Report flagged the paint_door labor default and item 31's price decision for the CEO.
-- Commits this shift: 2 (report file and log), limit 6.
+- Commits this shift: 2 (report file and log), limit 6. Office update is in the page, not in git.
