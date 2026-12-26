@@ -283,3 +283,32 @@ Run notes: no add_repo or register_repo_root tool in this run; the clone was alr
 - Release: `ai` v22 is live; phones still wait for EXPO_TOKEN.
 - Product: 20 is READY (primer part still IDEA). Report flagged the paint_door labor default and item 31's price decision for the CEO.
 - Commits this shift: 2 (report file and log), limit 6. Office update is in the page, not in git.
+
+## 2026-12-26 (mode: build)
+
+Run notes: no add_repo or register_repo_root tool in this run (the tool search found neither); the clone was already at main, detached, and was updated from origin/main. No `company/PAUSED`. Supabase read-only counts only (ai_usage, ai_spend, plans, app_settings); no user rows read. Projects tool used for the full report with money.
+
+**Chief of Staff**
+- Read shift logs since 2026-12-25 (Growth, Product, Engineering, Quality, Release), approvals, backlog and office.
+- Rule check: no shift broke a README rule. No BLOCKER.
+- Maintain switch: not made. iPhone app not confirmed on the App Store; READY items 20 and 12 still open.
+- Report written to `company/reports/2026-12-26.md` (no money, no security detail).
+
+**Data Analyst** (counts only)
+- AI requests last 7 days: 1; the 7 days before: 2 (yesterday's report said 3; the window is counted by day, so the gap may be a recount). AI users: 1 against 1.
+- Paid or trial plans: 0 rows. Support messages, sign-ups, signed quotes, mailed invoices: not queried this run, so no number.
+
+**Finance Controller**
+- AI spend and budget settings: written to the Studwell project only.
+- Pending approvals: 1 (EXPO_TOKEN secret, no cost), unanswered since 2026-12-14. No money approval pending.
+
+**Left for later**
+- The live studwise.ai walk (twelfth night): the scheduled run cannot reach the site.
+- Backlog 12 is the next READY item; 27, 30, 31 follow.
+- Release: backlog 20 and 11 are built and tested, waiting for release; check the `store/screenshots/` folder.
+
+**Next shift must know**
+- Quality: check the Vietnamese wording of backlog 20's three new texts with a native reader.
+- Release: `ai` v22 unchanged; phones still wait for EXPO_TOKEN.
+- Report: one 502 from `ai` (around 9 seconds, night of 25 to 26) not repeated; look again.
+- Commits this shift: 1 (report file and log), limit 6.
