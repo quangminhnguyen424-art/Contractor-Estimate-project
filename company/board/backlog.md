@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product, 2026-12-24, user value over effort):** READY: 20 (doors and trim part only). Built by Engineering, not yet released: 6 and 7 (2026-12-24), 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 27, 30, 31, 13, 12, 14, 11, 9, 10, 8.
+**Order to build (Product, 2026-12-25, user value over effort):** READY: 20 (doors and trim part only), 11 (old store screenshots), 12 (web bundle size check). Built by Engineering, not yet released: 6 and 7 (2026-12-24), 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 27, 30, 31, 13, 14, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -145,10 +145,21 @@ Blocked for the team: needs a signed-in account and real AI calls. The rule is i
 
 ## 10. IDEA: Google Play listing readiness check against store/google-play
 
-## 11. IDEA: Remove the 6 pre-redesign screenshots in store/screenshots/ so nobody uploads them (from the Growth log, 2026-12-13)
+## 11. READY (2026-12-25, Product; owner App Store Manager): Remove the 6 pre-redesign screenshots in store/screenshots/ so nobody uploads them (from the Growth log, 2026-12-13)
+Six PNGs from before the redesign sit beside the current set in `iphone-6.7-2026-11/`. Nothing in the repository refers to them by name except the Growth log. Removing them changes no build and submits nothing; the store listing stays the CEO's to submit.
 
-## 12. IDEA: The web app loads about 0.9 MB (compressed) of script before the first screen (from the Engineering log, 2026-12-13)
-"Your language" and "Log in" need a few screens' worth of code, but the shared chunk holds the whole engine, the catalogs and every language. Next step for the Performance Engineer: find what in the shared chunk the first two screens do not use (translations other than the chosen language, the price catalog, PDF and signature code) and load it after sign-in. Acceptance check to write: a test on the built `docs/app` that fails when the scripts loaded by `index.html` grow past a set size.
+Acceptance checks
+- [ ] Delete exactly these files and no others: `store/screenshots/1-assistant.png`, `2-claude-fills-answers.png`, `3-estimate.png`, `4-client-quote.png`, `5-floor-plan.png`, `6-your-prices.png`. `store/screenshots/iphone-6.7-2026-11/` stays as it is.
+- [ ] `grep` for each of the six file names across the repository finds no reference outside `company/board/` logs.
+- [ ] No `eas build`, `eas submit`, store upload or listing change is made in the same commit.
+- [ ] Release shift lists `store/screenshots/` after the change and confirms the current set is the only one left.
+
+## 12. READY (2026-12-25, Product; owner Performance Engineer, then Engineering): The web app loads about 0.9 MB (compressed) of script before the first screen (from the Engineering log, 2026-12-13)
+"Your language" and "Log in" need a few screens' worth of code, but the shared chunk holds the whole engine, the catalogs and every language. Next step for the Performance Engineer: find what in the shared chunk the first two screens do not use (translations other than the chosen language, the price catalog, PDF and signature code) and load it after sign-in. Acceptance checks
+- [ ] Test first: a test on the built `docs/app` reads the scripts that `docs/app/index.html` loads and fails when their total compressed size is above one limit written in the test. The limit is the Performance Engineer's number, set at today's size or a little under it, so the test fails on growth first.
+- [ ] Performance Engineer names which parts of the shared chunk the first two screens do not use; Engineering moves them to load after sign-in.
+- [ ] After sign-in and on every screen the user reaches, nothing changes for the user; the language catalogs load only for the chosen language.
+- [ ] `npm test`, `npx tsc --noEmit`, `node scripts/i18n-extract.mjs --check` and `node scripts/build-web-hosted.mjs` are green.
 
 ## 13. IDEA: Server-side clean-up of mailed receipt copies, to match the Privacy Policy (from the Quality log, 2026-12-14)
 The policy says the copy our server holds is removed within about a week. Today the only clean-up runs on a phone when it next picks up mail, so an account that does not open the app keeps its copy longer. Next step for the Backend Engineer: a scheduled clean-up of rows taken more than 7 days ago, and a decision (Product, flagged to the CEO) on mail that was never picked up. This removes data, so it needs a decision in decisions.md before it is built (rule 5).

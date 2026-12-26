@@ -358,3 +358,38 @@ Run notes: `add_repo` and `register_repo_root` were not offered to this run (no 
 - Quality: review the checks of 6 and 20 as the test list; walk the account note on Create account only once it is built.
 - Report: no money decision from Product. Item 20's primer swap and the price defaults of `paint_door` are not CEO decisions yet; `paint_door` labor is a new price-book default, so the CEO should see it in the next report.
 - Commits this shift: 1 backlog and log commit (limit 6).
+
+## 2026-12-25 (Product and Design shift)
+
+Run notes: `add_repo` and `register_repo_root` were not offered to this run (no such tool); the repository was used as already cloned. Moved from detached HEAD to `main`, fast-forwarded to `origin/main`. No `company/PAUSED`; `company/MODE` is `build`. `orders` in the office is empty (no CEO order `new`). `studwise.ai` returns 403 from this run's network (agent proxy), so no live walk and no support or store-review read. Installed locked dependencies with `npm ci` to run the checks: `npm test` 571 green, `node scripts/i18n-extract.mjs --check` catalog up to date.
+
+**Product Manager**
+- Re-ranked. 6 and 7 are built by Engineering on 2026-12-24 and reviewed by Quality on 2026-12-25; they wait for release and leave the READY list. 15, 16 unchanged.
+- READY now: 20 (doors and trim part only, checks from 2026-12-24 unchanged), 11 (remove the six pre-redesign store screenshots), 12 (web bundle size check). 11 and 12 got acceptance checks this shift.
+- Left as IDEA: 27, 30 and 31 (price and estimate decisions that need the Estimating Expert's numbers and the CEO's view on price defaults), 13 (deletes stored receipt copies; needs a decision in decisions.md first, rule 5), 14 (dependency upgrades; Tech Lead), 8, 9, 10.
+
+**UX Researcher**
+- No new walk: studwise.ai is blocked from this run. No support message or store review could be read. insights.md unchanged. Item 6 still rests on the 2026-12-15 and 2026-12-16 walks.
+
+**UI Designer**
+- Compared the first-run screen's design direction with the code: the bank green is in `src/ui/theme.ts`, and the serif title font (Newsreader) is in `src/ui/text.tsx`. No new colour, font or motion asked for. Item 6 keeps the look.
+
+**UX Writer and Localization**
+- `node scripts/i18n-extract.mjs --check` passes: the catalog is up to date. The item 20 wording (exclusion line and "Doors to paint") is still in the backlog note only, not in the catalog. A Vietnamese reader should check it before it ships.
+
+**Estimating Expert**
+- Dependencies are installed now, so the planner can run. No new job was run this shift; the item 20 numbers still stand from 2026-12-16. Next shift: run a two-door interior repaint and read the paint and trim lines.
+
+**Office**
+- Seats written for the five roles on this shift. No CEO order was `new`, so none was taken or closed.
+
+**Left for later**
+- The live studwise.ai walk and the support and store-review read (blocked from this run).
+- Item 20 is the only build item in READY for Engineering that Product has checked; 11 and 12 need owners to pick them up.
+- Item 20's primer part still needs the CEO's decision on paint price defaults (`paint_room` and the contractor's own price). Not a decision for this shift.
+
+**Next shift must know**
+- Engineering: take 20 (doors and trim part only) with its test first; the test is "Doors to paint" at 0 gives the same lines as before. Item 11 is for Growth (App Store Manager); item 12 starts with the Performance Engineer's size limit.
+- Quality: review the checks of 11 and 12 as the test list once they are built.
+- Report: no money decision from Product this shift. The `paint_door` labor default in item 20 is a new price-book default; the CEO should see it in the next report.
+- Commits this shift: 1 backlog and log commit (limit 6).
