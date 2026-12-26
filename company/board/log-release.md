@@ -227,3 +227,26 @@ Run notes: repository already cloned (add-repo tool not offered), pulled `main`,
 - Report: server change shipped (`ai` v22, undo in releases.md). Still waiting on the CEO: EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Eleven nights without a look at the live site.
 - Office: seats for Release Manager and Site Reliability updated. No CEO orders open.
 - Commits this shift: 1 (limit 6).
+
+## 2026-12-26 (mode: build)
+Run notes: repository already cloned (add-repo tool not offered), `main` pulled, `npm install` done. No `company/PAUSED`. Quality log: no BLOCKER.
+
+**Release Manager**
+- `npm test` 578 passed (55 files); `npx tsc --noEmit` clean.
+- Web: `node scripts/build-web-hosted.mjs` produced exactly the files already in `docs/app`; nothing to commit.
+- Live check NOT done, twelfth night: studwise.ai is refused by this run's network.
+- Server: nothing changed since `ai` version 22; no migration. Nothing deployed.
+- Phones: EXPO_TOKEN request still PENDING, so `app-update-request.md` unchanged. Last workflow run is still the failure of 2026-12-14.
+- No store build was started.
+
+**Site Reliability**
+- Project ACTIVE_HEALTHY; health advisors empty. `ai` v22 and `receipts-in` v21 ACTIVE.
+- Function logs, last 24 hours: 3 answers with 200 and one 502 (a single `ai` call that ran about 9 seconds, around 00:14 UTC), not repeated. No incident opened; look again next shift.
+- Performance advisors: same kind of notes as before (indexes, row-level-security wording); no action.
+
+**Left for later**: live walk of studwise.ai; confirming a 'fast' call by an ai_spend row; the over-the-air update for phones (waits for the secret); the single 502.
+
+**Next shift must know**
+- Report: still waiting on the CEO: EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Twelve nights without a look at the live site.
+- Office: seats for Release Manager and Site Reliability updated. No CEO orders open.
+- Commits this shift: 1 (limit 6).
