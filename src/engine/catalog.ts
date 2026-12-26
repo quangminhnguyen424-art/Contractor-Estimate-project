@@ -268,6 +268,9 @@ export const ASSEMBLIES: Assembly[] = [
   // A small room costs a set-up and a visit whatever its floor area: labor is paint_room for 150 SF of floor.
   { id: 'paint_small_room', name: 'Prime and paint small room (walls, ceiling, trim)', vi: 'Sơn lót và sơn phòng nhỏ (tường, trần, nẹp)', trade: 'painting', unit: 'EA', labor: 300,
     materials: [m('primer', 0.9), m('paint_5gal', 0.4), m('caulk', 1.5)] },
+  // A door and its casing, both sides: half the labor of a drywall patch, one fiftieth of a bucket, no primer.
+  { id: 'paint_door', name: 'Paint door and casing, both sides', vi: 'Sơn cửa và nẹp cửa, hai mặt', trade: 'painting', unit: 'EA', labor: 75,
+    materials: [m('paint_5gal', 1 / 50)] },
   { id: 'paint_ceiling', name: 'Paint ceilings', vi: 'Sơn trần', trade: 'painting', unit: 'SF', labor: 1, materials: [m('paint_5gal', 0.0011)] },
 
   // General

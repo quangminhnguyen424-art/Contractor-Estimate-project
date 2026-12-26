@@ -365,6 +365,7 @@ const painting: JobType = {
     size(1200, 'Floor area to paint'),
     { id: 'ceilings', label: 'Paint ceilings too', kind: 'yesno', default: true, group: 'Scope' },
     { id: 'patches', label: 'Drywall repairs', kind: 'number', default: 3, group: 'Scope' },
+    { id: 'doors', label: 'Doors to paint', kind: 'number', default: 0, group: 'Scope' },
     yearBuilt,
   ],
   scope: (a) => {
@@ -373,12 +374,13 @@ const painting: JobType = {
     add(s, 'site_protection', 1);
     add(s, 'drywall_patch', num(a, 'patches'));
     add(s, 'paint_room', sf);
+    add(s, 'paint_door', num(a, 'doors'));
     if (yes(a, 'ceilings')) add(s, 'paint_ceiling', sf);
     add(s, 'cleanup_final', 1);
     return s;
   },
-  exclusions: [...COMMON_EXCLUSIONS, 'Exterior painting', 'Moving furniture'],
-  exclusionsVi: [...COMMON_EXCLUSIONS_VI, 'Sơn ngoại thất', 'Di chuyển đồ đạc'],
+  exclusions: [...COMMON_EXCLUSIONS, 'Exterior painting', 'Moving furniture', 'Baseboard, casings and doors unless listed'],
+  exclusionsVi: [...COMMON_EXCLUSIONS_VI, 'Sơn ngoại thất', 'Di chuyển đồ đạc', 'Len chân tường, nẹp và cửa trừ khi có ghi'],
 };
 
 // ---- Quick-only types (Phase 1) ----
