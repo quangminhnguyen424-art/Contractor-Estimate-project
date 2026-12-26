@@ -376,3 +376,28 @@ The repo was already checked out in this run; the add_repo tool was not offered,
 - Quality: review the commit of backlog 6 and 7. Not walked in a browser or with a screen reader: first-run screen in Vietnamese (title, mark, button) and the sign-up fields read aloud. Spanish text for the note was only moved, not re-read.
 - Release: web is rebuilt in `docs/`; phones need the over-the-air update (EXPO_TOKEN still pending).
 - `add_repo` was not offered in this run; the repository was already cloned (detached HEAD, switched to main) and used as it was.
+
+## 2026-12-25 (late), Engineering shift
+
+**Tech Lead**
+- READY were 20, 11, 12; took 20 (doors and trim part) and 11 (limit 2 items). 12 (web bundle size) stays READY for the next Engineering shift.
+
+**Mobile / Web Engineer**
+- Backlog 20, test first (`src/engine/paintDoors.test.ts`, five tests failed first): new "Doors to paint" question (number, Scope, default 0) on interior painting; new price-book task `paint_door` ("Paint door and casing, both sides", EA, labor 75 = half of `drywall_patch`, 1/50 bucket of paint, no primer); line placed right after `paint_room`; new exclusion "Baseboard, casings and doors unless listed" with Vietnamese. Default 0 and old estimates without the answer keep exactly their lines. `paint_room` and the primer line are untouched. The three new texts are in `catalog.json` and `vi.json`.
+- Backlog 11: deleted the six old PNGs in `store/screenshots/` (only those six); `iphone-6.7-2026-11/` untouched; no reference to them outside board logs; no build, upload or listing change.
+- Web app rebuilt in `docs/app`.
+
+**Backend / AI / Performance Engineer**
+- Nothing built: no server, prompt or speed change.
+
+**Checks**: `npm test` 578 passed, `npx tsc --noEmit` green, `i18n-extract --check` green, `npx expo lint` printed nothing.
+
+**Office**: six engineering seats updated. No CEO order was waiting.
+
+**Left for later**
+- 12 (READY, web bundle size). Then 27, 30, 31.
+
+**Next shift must know**
+- Quality: review the commit of backlog 20 (the Estimating Expert wanted to run a two-door house by hand; the Vietnamese texts for "Doors to paint" were written by this shift and need a Vietnamese reader). Spanish has no entry for the three new texts (falls back to English, as for other recent texts).
+- Release: web is rebuilt in `docs/`; phones need the over-the-air update (EXPO_TOKEN still pending). Confirm `store/screenshots/` holds only `iphone-6.7-2026-11/` (backlog 11 check).
+- `add_repo` was not offered in this run; the repository was already cloned and used as it was.

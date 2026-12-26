@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product, 2026-12-25, user value over effort):** READY: 20 (doors and trim part only), 11 (old store screenshots), 12 (web bundle size check). Built by Engineering, not yet released: 6 and 7 (2026-12-24), 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 27, 30, 31, 13, 14, 9, 10, 8.
+**Order to build (Product, 2026-12-25, user value over effort):** READY: 12 (web bundle size check). Built by Engineering, not yet released: 20 (doors and trim part) and 11 (2026-12-25), 6 and 7 (2026-12-24), 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 27, 30, 31, 13, 14, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -145,14 +145,14 @@ Blocked for the team: needs a signed-in account and real AI calls. The rule is i
 
 ## 10. IDEA: Google Play listing readiness check against store/google-play
 
-## 11. READY (2026-12-25, Product; owner App Store Manager): Remove the 6 pre-redesign screenshots in store/screenshots/ so nobody uploads them (from the Growth log, 2026-12-13)
+## 11. DONE-NOT-RELEASED (2026-12-25, Engineering) (was READY 2026-12-25, Product; owner App Store Manager): Remove the 6 pre-redesign screenshots in store/screenshots/ so nobody uploads them (from the Growth log, 2026-12-13)
 Six PNGs from before the redesign sit beside the current set in `iphone-6.7-2026-11/`. Nothing in the repository refers to them by name except the Growth log. Removing them changes no build and submits nothing; the store listing stays the CEO's to submit.
 
 Acceptance checks
-- [ ] Delete exactly these files and no others: `store/screenshots/1-assistant.png`, `2-claude-fills-answers.png`, `3-estimate.png`, `4-client-quote.png`, `5-floor-plan.png`, `6-your-prices.png`. `store/screenshots/iphone-6.7-2026-11/` stays as it is.
-- [ ] `grep` for each of the six file names across the repository finds no reference outside `company/board/` logs.
-- [ ] No `eas build`, `eas submit`, store upload or listing change is made in the same commit.
-- [ ] Release shift lists `store/screenshots/` after the change and confirms the current set is the only one left.
+- [x] Delete exactly these files and no others: `store/screenshots/1-assistant.png`, `2-claude-fills-answers.png`, `3-estimate.png`, `4-client-quote.png`, `5-floor-plan.png`, `6-your-prices.png`. `store/screenshots/iphone-6.7-2026-11/` stays as it is.
+- [x] `grep` for each of the six file names across the repository finds no reference outside `company/board/` logs.
+- [x] No `eas build`, `eas submit`, store upload or listing change is made in the same commit.
+- [x] Release shift lists `store/screenshots/` after the change and confirms the current set is the only one left.
 
 ## 12. READY (2026-12-25, Product; owner Performance Engineer, then Engineering): The web app loads about 0.9 MB (compressed) of script before the first screen (from the Engineering log, 2026-12-13)
 "Your language" and "Log in" need a few screens' worth of code, but the shared chunk holds the whole engine, the catalogs and every language. Next step for the Performance Engineer: find what in the shared chunk the first two screens do not use (translations other than the chosen language, the price catalog, PDF and signature code) and load it after sign-in. Acceptance checks
@@ -261,7 +261,7 @@ Where it shows (phone, estimate screen, the price check card; only the second se
 ```
 Same card, same warm tone as today (the flag does not change), no new color or icon.
 
-## 20. READY for the doors and trim part (2026-12-24, Product): Interior painting job says nothing about trim and doors; the repaint primer part stays IDEA until the CEO decides on the paint price defaults
+## 20. DONE-NOT-RELEASED for the doors and trim part (2026-12-25, Engineering; the primer part stays IDEA) (was READY 2026-12-24, Product): Interior painting job says nothing about trim and doors; the repaint primer part stays IDEA until the CEO decides on the paint price defaults
 An 1,800 SF repaint lists walls, ceilings, patches, protection and cleanup (insight 3 of 2026-12-14). A homeowner expects doors, casings and baseboard to be painted; today they are neither a line nor an exclusion. The materials list also carries about 11 gallons of PVA drywall primer, which a repaint does not use (spot-prime the patches only). Next step: a yes/no "Paint trim and doors" with a count of doors, or an exclusion line; a repaint version of the wall task without the primer. The Estimating Expert writes the numbers before it is READY.
 Numbers (Estimating Expert, 2026-12-16), for the shift that makes this READY:
 - Doors: a new question "Doors to paint" (number, group Scope, default 0) and a new price-book task `paint_door` ("Paint door and casing, both sides", unit EA, trade painting, Vietnamese "Sơn cửa và nẹp cửa, hai mặt"); labor half of `drywall_patch`, paint one fiftieth of a 5-gallon bucket per door, no primer. Default 0, so a saved estimate keeps its lines.
@@ -269,11 +269,11 @@ Numbers (Estimating Expert, 2026-12-16), for the shift that makes this READY:
 - Primer: a repaint spot-primes its patches only. The clean way is a repaint task without the primer, but the painting job would then stop using `paint_room`, and a contractor's own price for `paint_room` would no longer apply to it. Needs a decision before it is built; the two points above can go without it.
 
 Acceptance checks for the doors and trim part (READY 2026-12-24; the primer part is not in this build)
-- [ ] Test first: an interior painting job with the new "Doors to paint" answer at 0 produces the same lines as before, so a saved estimate keeps its lines.
-- [ ] The "Doors to paint" question (number, group Scope, default 0) and the `paint_door` price-book task with the Vietnamese name above, labor as set in the numbers, no primer. A contractor's own price for `paint_door` wins.
-- [ ] The exclusion "Baseboard, casings and doors unless listed" (English) and its Vietnamese text are on the interior painting job.
-- [ ] No change to `paint_room` or to the primer line in this item.
-- [ ] Wording is in `src/i18n/catalog.json` and `src/i18n/vi.json`; `node scripts/i18n-extract.mjs --check`, `npm test` and `npx tsc --noEmit` are green.
+- [x] Test first: an interior painting job with the new "Doors to paint" answer at 0 produces the same lines as before, so a saved estimate keeps its lines.
+- [x] The "Doors to paint" question (number, group Scope, default 0) and the `paint_door` price-book task with the Vietnamese name above, labor as set in the numbers, no primer. A contractor's own price for `paint_door` wins.
+- [x] The exclusion "Baseboard, casings and doors unless listed" (English) and its Vietnamese text are on the interior painting job.
+- [x] No change to `paint_room` or to the primer line in this item.
+- [x] Wording is in `src/i18n/catalog.json` and `src/i18n/vi.json`; `node scripts/i18n-extract.mjs --check`, `npm test` and `npx tsc --noEmit` are green.
 
 ## 21. RELEASED on the web app (2026-12-17), DONE-NOT-RELEASED on phones: A small share of a haul-away load should not buy a whole second dump run
 Why: the default kitchen needs about one and a quarter loads and is priced with two (Quality log, 2026-12-15). On a real job the old flooring rides out with the demolition load. The contractor's price is higher than the job costs, on the job type most users price.
