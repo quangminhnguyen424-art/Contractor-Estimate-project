@@ -1,9 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
-import catalogJson from './catalog.json';
-import esJson from './es.json';
-import viJson from './vi.json';
 import { createTranslator, readTranslations, translationPrompt, type Catalog, type Dict, type Translator } from './core';
 import { applyPageLanguage } from './pageLang';
 import { findLanguage, isEnglish, matchDevice, voiceTag as tagOf, type Language } from './languages';
@@ -17,7 +14,10 @@ import { setDateLocale } from '@/engine/locale';
  * translated by Studwise AI the first time (after login, because the AI needs an account), kept on the phone, and
  * used from then on without a network.
  */
-const catalog = catalogJson as Catalog;
+// The word lists are large, so they load only when a language other than English is in use (the first screens of the
+// web app then need none of them). `catalog` is filled in by loadDict before any translation is asked for.
+let catalog: Catalog = { exact: [], patterns: [] };
+let catalogLoaded = false;
 const LANG_KEY = 'bidwell/language';
 const dictKey = (code: string) => `bidwell/i18n/${code}`;
 const BATCH = 40;
@@ -57,15 +57,22 @@ function rebuild() {
   t = (s) => tr.translate(s);
 }
 
-function builtIn(code: string): Dict {
-  if (code === 'vi-VN') return viJson as Dict;
-  if (code === 'es-US') return esJson as Dict;
+async function builtIn(code: string): Promise<Dict> {
+  if (code === 'vi-VN') return ((await import('./vi.json')) as { default: Dict }).default;
+  if (code === 'es-US') return ((await import('./es.json')) as { default: Dict }).default;
   return {};
+}
+
+async function loadCatalog(): Promise<void> {
+  if (catalogLoaded) return;
+  catalog = ((await import('./catalog.json')) as unknown as { default: Catalog }).default;
+  catalogLoaded = true;
 }
 
 async function loadDict(l: Language): Promise<Dict> {
   if (isEnglish(l)) return {};
-  const base = builtIn(l.code);
+  await loadCatalog();
+  const base = await builtIn(l.code);
   try {
     const saved = await AsyncStorage.getItem(dictKey(l.code));
     // What ships with the app wins over what the AI wrote earlier.

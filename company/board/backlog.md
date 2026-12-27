@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product, 2026-12-25, user value over effort):** READY: 12 (web bundle size check). Built by Engineering, not yet released: 20 (doors and trim part) and 11 (2026-12-25), 6 and 7 (2026-12-24), 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 27, 30, 31, 13, 14, 9, 10, 8.
+**Order to build (Product, 2026-12-25, user value over effort):** READY: none. Built by Engineering, not yet released: 12 (web scripts part 1, 2026-12-26), 20 (doors and trim part) and 11 (2026-12-25), 6 and 7 (2026-12-24), 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 27, 30, 31, 13, 14, 9, 10, 8.
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -154,12 +154,14 @@ Acceptance checks
 - [x] No `eas build`, `eas submit`, store upload or listing change is made in the same commit.
 - [x] Release shift lists `store/screenshots/` after the change and confirms the current set is the only one left.
 
-## 12. READY (2026-12-25, Product; owner Performance Engineer, then Engineering): The web app loads about 0.9 MB (compressed) of script before the first screen (from the Engineering log, 2026-12-13)
+## 12. DONE-NOT-RELEASED (built 2026-12-26, Engineering; on `main` and in `docs/app`; part 1 of 2, see note) (was READY 2026-12-25, Product; owner Performance Engineer, then Engineering): The web app loads about 0.9 MB (compressed) of script before the first screen (from the Engineering log, 2026-12-13)
 "Your language" and "Log in" need a few screens' worth of code, but the shared chunk holds the whole engine, the catalogs and every language. Next step for the Performance Engineer: find what in the shared chunk the first two screens do not use (translations other than the chosen language, the price catalog, PDF and signature code) and load it after sign-in. Acceptance checks
-- [ ] Test first: a test on the built `docs/app` reads the scripts that `docs/app/index.html` loads and fails when their total compressed size is above one limit written in the test. The limit is the Performance Engineer's number, set at today's size or a little under it, so the test fails on growth first.
-- [ ] Performance Engineer names which parts of the shared chunk the first two screens do not use; Engineering moves them to load after sign-in.
-- [ ] After sign-in and on every screen the user reaches, nothing changes for the user; the language catalogs load only for the chosen language.
-- [ ] `npm test`, `npx tsc --noEmit`, `node scripts/i18n-extract.mjs --check` and `node scripts/build-web-hosted.mjs` are green.
+- [x] Test first: a test on the built `docs/app` reads the scripts that `docs/app/index.html` loads and fails when their total compressed size is above one limit written in the test. The limit is the Performance Engineer's number, set at today's size or a little under it, so the test fails on growth first.
+- [x] Performance Engineer names which parts of the shared chunk the first two screens do not use; Engineering moves them to load after sign-in.
+- [x] After sign-in and on every screen the user reaches, nothing changes for the user; the language catalogs load only for the chosen language.
+- [x] `npm test`, `npx tsc --noEmit`, `node scripts/i18n-extract.mjs --check` and `node scripts/build-web-hosted.mjs` are green.
+
+Built 2026-12-26: first-screen scripts 930,610 -> 787,824 bytes gzip (-15%). The Vietnamese and Spanish word lists and the translation catalog are now separate files, fetched only when a language other than English is chosen. Test limit 800,000 (`src/site/webBundle.test.ts`). Still in the shared chunk and not moved (next step if wanted): the price catalog and engine, PDF and signature code, and the 1.1 MB entry script.
 
 ## 13. IDEA: Server-side clean-up of mailed receipt copies, to match the Privacy Policy (from the Quality log, 2026-12-14)
 The policy says the copy our server holds is removed within about a week. Today the only clean-up runs on a phone when it next picks up mail, so an account that does not open the app keeps its copy longer. Next step for the Backend Engineer: a scheduled clean-up of rows taken more than 7 days ago, and a decision (Product, flagged to the CEO) on mail that was never picked up. This removes data, so it needs a decision in decisions.md before it is built (rule 5).
