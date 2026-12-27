@@ -401,3 +401,30 @@ The repo was already checked out in this run; the add_repo tool was not offered,
 - Quality: review the commit of backlog 20 (the Estimating Expert wanted to run a two-door house by hand; the Vietnamese texts for "Doors to paint" were written by this shift and need a Vietnamese reader). Spanish has no entry for the three new texts (falls back to English, as for other recent texts).
 - Release: web is rebuilt in `docs/`; phones need the over-the-air update (EXPO_TOKEN still pending). Confirm `store/screenshots/` holds only `iphone-6.7-2026-11/` (backlog 11 check).
 - `add_repo` was not offered in this run; the repository was already cloned and used as it was.
+
+## 2026-12-26 (late), Engineering shift
+
+**Tech Lead**
+- READY was only 12 (web scripts before the first screen); took it (limit 2 items). The CEO READY item on 5 real handwritten pages needs real pages the run does not have; left for a run that can get them.
+
+**Performance Engineer**
+- Measured the scripts `docs/app/index.html` loads: 930,610 bytes gzip -9 (shared chunk 634 KB, entry 295 KB). Not needed on the first two screens: the Vietnamese and Spanish word lists (94 KB gzip for Vietnamese) and the translation catalog (41 KB).
+
+**Web Engineer**
+- Backlog 12, test first (`src/site/webBundle.test.ts`; two of three tests failed against the old build): `src/i18n/index.ts` now imports `vi.json`, `es.json` and `catalog.json` on demand inside `loadDict`, only for a language other than English. First-screen scripts now 787,824 bytes (-15%); test limit 800,000. Web rebuilt in `docs/app`.
+- Browser walk on the built app at phone size: English first screen loads none of the three files, no page errors; picking Tiếng Việt loads them and the title changes to Vietnamese.
+
+**Mobile / Backend / AI Engineer**
+- Nothing built. On phones the same code runs (dynamic import is bundled inline by Metro there).
+
+**Checks**: `npm test` 581 passed, `npx tsc --noEmit` green, `i18n-extract --check` green, `build-web-hosted.mjs` ran.
+
+**Office**: six engineering seats updated. No CEO order was waiting for this shift.
+
+**Left for later**
+- 12 part two (optional): price catalog and engine, PDF and signature code, and the 1.1 MB entry script still load before the first screen. Then 27, 30, 31 are IDEA (need decisions).
+
+**Next shift must know**
+- Quality: review the commit of backlog 12; check a Spanish or Vietnamese start on a slow connection (words now arrive one request after the first screen, so the first paint may be English for a moment).
+- Release: web is rebuilt in `docs/`; phones need the over-the-air update (EXPO_TOKEN still pending). The build could not reach cdp.expo.dev from this run (blocked), no effect on the output.
+- `add_repo` was not offered in this run; the repository was already cloned and used as it was.
