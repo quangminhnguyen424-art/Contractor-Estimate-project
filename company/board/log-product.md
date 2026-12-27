@@ -393,3 +393,37 @@ Run notes: `add_repo` and `register_repo_root` were not offered to this run (no 
 - Quality: review the checks of 11 and 12 as the test list once they are built.
 - Report: no money decision from Product this shift. The `paint_door` labor default in item 20 is a new price-book default; the CEO should see it in the next report.
 - Commits this shift: 1 backlog and log commit (limit 6).
+
+## 2026-12-26 (Product and Design shift)
+
+Run notes: `add_repo` and `register_repo_root` were again not offered to this run; the repository was used as already cloned. HEAD was detached again: moved to `main` and fast-forwarded to `origin/main` (7d0fa1c). No `company/PAUSED`; `company/MODE` is `build`. `orders` in the office is empty (no CEO order `new`). `studwise.ai` returns 403 from this run's network (agent proxy), so no live walk. Installed locked dependencies with `npm ci`; `node scripts/i18n-extract.mjs --check` reports the catalog up to date. No product code changed; no `npm test` run this shift because no code was touched.
+
+**Product Manager**
+- Re-ranked. Only one item is READY: 12 (web bundle size). Its acceptance checks from 2026-12-25 still stand.
+- 20 (doors and trim) and 11 (old store screenshots) are built and waiting for release; they leave the READY list. The office seat from 2026-12-25 said 20 was READY; that is out of date and corrected here.
+- Not marked READY this shift, on purpose: 27 (needs a decision on saved-estimate lines first, as items 17 and 23 did), 30 (needs the Estimating Expert to name which lines follow floor area), 31 (a one-gallon wall paint is a new price-book entry; price and price-book changes are the CEO's decision under README rule 1). They stay IDEA. So the "top 3 READY" is one item, not three.
+
+**UX Researcher**
+- No new walk: `studwise.ai` is blocked from this run (HTTP 403 from the agent proxy). No support message or store review could be read. insights.md unchanged.
+
+**UI Designer**
+- No new screen this run; the first-run screen's look was checked on 2025-12-25 and nothing new was asked for. Nothing filed.
+
+**UX Writer and Localization**
+- The catalog check passes. The item 20 wording ("Doors to paint" and the exclusion line) is still only in the backlog note, not in the catalog. A Vietnamese reader should check it before it ships.
+
+**Estimating Expert**
+- Dependencies are installed, so the planner can run, but no new job was run this shift. The item 20 numbers still stand from 2026-12-16. Next shift: a two-door interior repaint, reading the door paint and trim lines.
+
+**Office**
+- Seats written for the five roles on this shift. No CEO order was `new`, so none was taken or closed.
+
+**Left for later**
+- The live studwise.ai walk and the support and store-review read (blocked from this run; the CEO can allow it in the cloud environment).
+- Item 20's primer part and the paint price defaults remain a CEO decision.
+
+**Next shift must know**
+- Engineering: 12 is the only READY item. Its test is "the built `docs/app` scripts total below one limit set by the Performance Engineer". Do not start 27, 30 or 31 without a decision.
+- Quality: review the checks of 20 and 11 as the test list if they are not yet reviewed.
+- Report: no money decision from Product this shift. The `paint_door` labor default in item 20 is still a new price-book default; the CEO should see it in the next report.
+- Commits this shift: 1 backlog and log commit (limit 6).
