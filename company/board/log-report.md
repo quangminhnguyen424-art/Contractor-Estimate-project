@@ -312,3 +312,30 @@ Run notes: no add_repo or register_repo_root tool in this run (the tool search f
 - Release: `ai` v22 unchanged; phones still wait for EXPO_TOKEN.
 - Report: one 502 from `ai` (around 9 seconds, night of 25 to 26) not repeated; look again.
 - Commits this shift: 1 (report file and log), limit 6.
+
+## 2026-12-27 (mode: build, Sunday)
+
+Run notes: no add_repo or register_repo_root tool in this run; the clone was already present and was updated with git pull. No `company/PAUSED`. Supabase read-only counts only (ai_usage, ai_spend, plans, app_settings); no user rows read. Projects tool used for the full report with money. Office: seats of the three report roles, meta/office written; no new CEO order (orders collection empty).
+
+**Chief of Staff**
+- Read shift logs since 2026-12-26 (Product, Engineering, Quality, Release, Growth), approvals, releases and the office.
+- Rule check: no shift broke a README rule. No BLOCKER.
+- Maintain switch: not made. iPhone app not confirmed on the App Store; backlog 12 still READY.
+- Report written to `company/reports/2026-12-27.md` (no money, no security detail). Sent because an approval is pending.
+
+**Data Analyst** (counts only)
+- AI requests last 7 days: 0 (previous 7 days: 4); AI users: 0 (previous: 2). Month to date: 5.
+- Paid or trial plans: 0 rows. Support messages in app: 0. Sign-ups, signed quotes, mailed invoices: not queried this run, so no number.
+
+**Finance Controller**
+- AI spend and budget: written to the Studwell project only.
+- Pending approvals: 1 (EXPO_TOKEN secret, no cost), unanswered since 2026-12-14. No money approval pending.
+
+**Left for later**
+- The live studwise.ai walk (thirteenth night): the scheduled run cannot reach the site.
+- Backlog 12 part two is optional; 27, 30, 31 wait for CEO decisions.
+
+**Next shift must know**
+- Quality: nothing new; 581 tests green on main.
+- Release: nothing new to ship; phones still wait for EXPO_TOKEN.
+- Commits this shift: 1 (report file and log), limit 6.
