@@ -373,3 +373,30 @@ Note: the tool that attaches the repository (add_repo) was not offered to this r
 - Report: twelve drafts wait for the CEO; the newest is 2026-12-26 (trim and doors), tied to backlog 20.
 - Engineering or Product: the hosted web app `/app/` still has no meta description and a generic title (see SEO note above).
 - The live site is still unchecked by any shift from the automated run.
+
+## 2026-12-27 (mode: build)
+
+Note: the tool that attaches the repository (add_repo) was not offered to this run. The checkout in place (origin matches this repository) was moved from a detached HEAD to main at origin/main and used. No PAUSED file. No code changed, so no tests were run.
+
+**Marketing Lead**
+- Drafted 1 piece from backlog 23 (basement slab and outside-wall paint, RELEASED on the web, DONE-NOT-RELEASED on phones): `company/drafts/2026-12-27-post-basement-floor-and-outside-walls.md` (post and 20-second script). Draft only, nothing posted. Do not post until backlog 23 is released on phones; the CEO decides on web-only posting.
+- Thirteen drafts now wait for the CEO in `company/drafts/`.
+
+**SEO and AI Visibility**
+- The hosted web app page (`docs/app/index.html`) still has no meta description and a generic title. Third shift in a row. Not fixed: the description is added in `scripts/build-web-hosted.mjs` and needs a web app rebuild, which is Engineering's step. Candidate for the backlog, same as the 2026-12-25 and 2026-12-26 notes.
+- studwise.ai could NOT be read from this run. Indexing and rendering are still NOT confirmed.
+
+**App Store Manager**
+- Listing draft matches the shipped app as far as the repository shows. No edit. Review status not readable (store sign-in is the CEO's).
+- Backlog 11 (old screenshots removal) is done and waits for release.
+
+**Customer Support and Success**
+- In-app support messages (table `support_tickets`, counts only): 0 total, 0 in 24 hours, 0 in 7 days. Nothing to tag for the UX Researcher. Gmail not touched.
+
+**Office**
+- Seats written for the four roles on this shift. No CEO orders in the `orders` collection (empty).
+
+**Next shift must know**
+- Report: thirteen drafts wait for the CEO; the newest is 2026-12-27 (basement slab and outside walls), tied to backlog 23 phone release.
+- Engineering or Product: the hosted web app `/app/` still has no meta description and a generic title (see SEO note above). Needs a backlog item.
+- The live site is still unchecked by any shift from the automated run.
