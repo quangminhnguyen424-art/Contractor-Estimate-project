@@ -429,3 +429,33 @@ Run notes: repository already cloned (add-repo tool not offered), `main` pulled.
 - Report: flag audit count (23, unchanged), Privacy page wording for site notes, dashboard setting, EXPO_TOKEN secret, studwise.ai access for scheduled runs.
 - Office updated for the five Quality roles.
 - Commits this shift: 1 (limit 6).
+
+
+## 2026-12-27 (mode: build)
+Run notes: repository already cloned (add-repo tool not offered), `main` pulled. No `company/PAUSED`. The live site and anything behind sign-in were not reachable (no sign-in made): the walk of sign-in, new estimate, quote, sign and invoice is **not done**, twelfth night.
+
+**QA Tester**
+- `main` (03d4a75): `npm test` 581 passed (56 files); `npx tsc --noEmit` clean; `npx expo lint` clean. Nothing to fix.
+- Live walk: not done (see above).
+
+**Code Reviewer** (new code since last review: a4c666e, backlog 12 part 1)
+- Loads the Vietnamese, Spanish and translation catalog files only when that language is chosen; adds a size test on the built web scripts. Catalog is loaded before any dictionary, so translating cannot run on an empty catalog. Correct, tested. Nothing reverted. Other commits are board, log or draft files.
+
+**Security Engineer**
+- Supabase security advisors read: same four lint types as last shift (counts unchanged); no new tables or functions (no migration since last shift). Dashboard account-safety setting still off (for the CEO).
+- Edge logs, last 24 hours: no server errors (5xx).
+- `npm audit`: 23 alerts, unchanged. Not applied unattended (backlog 14).
+
+**Privacy and Compliance**
+- No new data use. Privacy page wording for site notes is still flagged for the CEO.
+
+**Accessibility Specialist**
+- No new screen this shift. The number field for doors and the double-read brand mark are still unmeasured/filed.
+
+**Left for later**: signed-in walk and live-site walk; backlog 13, 14; double-read brand mark.
+
+**Next shift must know**
+- No BLOCKER. Release: tests are 581; this shift changed no code. Backlog 12 part 1 (web scripts 788 KB gzip) may ship by hosted-web rules.
+- Report: flag audit count (23, unchanged), Privacy page wording for site notes, dashboard setting, studwise.ai access for scheduled runs.
+- Office updated for the five Quality roles.
+- Commits this shift: 1 (limit 6).
