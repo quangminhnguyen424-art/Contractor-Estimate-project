@@ -199,6 +199,7 @@ function RootStack() {
         <Stack.Screen name="site/[id]/photo/[photoId]" options={{ title: 'Photo', gestureEnabled: false }} />
         <Stack.Screen name="site/[id]/log" options={{ title: 'Daily log' }} />
         <Stack.Screen name="site/[id]/share" options={{ title: 'Share' }} />
+        <Stack.Screen name="model3d" options={{ title: '3D from drawings' }} />
         <Stack.Screen name="scan" options={{ title: 'Scan 3D' }} />
         <Stack.Screen name="connections" options={{ title: 'Connected apps' }} />
         <Stack.Screen name="adu" options={{ title: 'ADU check page' }} />

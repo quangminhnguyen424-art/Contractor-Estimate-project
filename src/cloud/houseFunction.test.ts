@@ -75,7 +75,7 @@ describe('the AI call', () => {
 describe('what may be sent', () => {
   it('takes a good request', () => { expect(readRequest(sort)).toMatchObject({ step: 'sort' }); expect(readRequest(level)).toMatchObject({ read: READ }); });
   const bad: [string, unknown][] = [
-    ['nothing', null], ['an unknown step', { ...sort, step: 'chat' }], ['no pages', { ...sort, pages: [] }], ['a read step without its read', { ...level, read: undefined }],
+    ['nothing', null], ['an unknown step', { ...sort, step: 'chat' }], ['no pages', { ...sort, pages: [] }], ['the outside without its read', { ...level, step: 'outside', read: undefined }],
     ['an odd read id', { ...level, read: "x' or 1=1" }], ['a file that is not a picture', { ...sort, pages: [{ n: 1, images: [{ media_type: 'text/html', data: 'AAAA' }] }] }],
     ['too many pages', { ...sort, pages: Array.from({ length: 21 }, (_, i) => ({ n: i + 1, images: [img] })) }], ['too many pictures', { ...level, pages: [{ n: 1, images: Array(9).fill(img) }] }],
   ];

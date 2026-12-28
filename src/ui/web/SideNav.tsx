@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, usePathname } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { FEATURES } from '@/engine/features';
 import { inboxCounts } from '@/engine/inbox';
 import { useApp } from '@/store/AppContext';
 
@@ -17,6 +18,7 @@ const WORK: Item[] = [
   { label: 'Home', path: '/', icon: 'home-outline', active: 'home', tab: true, match: /^\/$/ },
   { label: 'Jobs', path: '/jobs', icon: 'briefcase-outline', active: 'briefcase', tab: true, match: /^\/(jobs|job\/|estimate\/|site\/|questions|work$|floor-plan|scan)/ },
   { label: 'Schedule', path: '/schedule', icon: 'calendar-outline', active: 'calendar', tab: true, match: /^\/(schedule|event)/ },
+  ...(FEATURES.house3d ? [{ label: '3D from drawings', path: '/model3d', icon: 'cube-outline', active: 'cube', match: /^\/model3d/ } as Item] : []),
 ];
 const MONEY: Item[] = [
   { label: 'Receipts', path: '/receipts', icon: 'receipt-outline', active: 'receipt', match: /^\/receipts/ },

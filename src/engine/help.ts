@@ -12,7 +12,7 @@ export const HELP_TOPICS = TOPICS as HelpTopic[];
 const NEEDS: Record<string, keyof typeof FEATURES> = { 'roof-satellite': 'roofSatellite' };
 
 /** The how-tos for the features that are switched on. */
-export function helpTopicsFor(features: typeof FEATURES): HelpTopic[] {
+export function helpTopicsFor(features: Partial<typeof FEATURES>): HelpTopic[] {
   return HELP_TOPICS.filter((h) => !NEEDS[h.id] || features[NEEDS[h.id]]);
 }
 
