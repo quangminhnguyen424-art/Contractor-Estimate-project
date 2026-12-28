@@ -3,7 +3,7 @@ Status: IDEA, READY (has acceptance checks), DOING, DONE-NOT-RELEASED, RELEASED.
 An item's number is its name and never changes (the logs refer to items by number). The order to build is the line below.
 Evidence for each is in insights.md.
 
-**Order to build (Product, 2026-12-25, user value over effort):** READY: none. Built by Engineering, not yet released: 12 (web scripts part 1, 2026-12-26), 20 (doors and trim part) and 11 (2026-12-25), 6 and 7 (2026-12-24), 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 27, 30, 31, 13, 14, 9, 10, 8.
+**Order to build (Product, 2026-12-27, user value over effort):** READY: 30 (basement area lines, Engineering). Built by Engineering, not yet released: 12 (web scripts part 1, 2026-12-26), 20 (doors and trim part) and 11 (2026-12-25), 6 and 7 (2026-12-24), 15 and 16 (2026-12-23), 4 (AI stop message, 2026-12-22), 18 part (b) and 32 (2026-12-21), 28 and 24 (2026-12-20), 29 and 26 (2026-12-17). Then 27, 31, 13, 14, 9, 10, 8 (27 and 31 wait for a decision; see their notes).
 Shipped: 1 (web), 2 and 17 (web; phones wait for the app update), 3 (server), 25 (listing draft). On the web app since 2026-12-17 or earlier, waiting for the app update on phones: 22, 5, 23, 21, 19, 18c.
 
 ## 1. RELEASED (web, 2026-12-14): "Start free trial" on the website opens Create account, not Log in
@@ -460,8 +460,16 @@ Screen sketch (phone; the same white card as "This link isn't available", one bu
 ```
 One button in the page's own green (`--accentDark`), the same shape as "Accept and sign". No new color, no new icon. The round warning mark stays as it is.
 
-## 30. IDEA: On the basement job the answer "Area being converted" changes nothing in the price (from the Estimating Expert, 2026-12-17)
-The basement job was priced at 300, 500, 700, 1,200 and 2,000 SF with every other answer left alone: the price is the same to the dollar. The walls, doors, rooms and fixtures drive every line; no line follows the floor area. So the price check card moves from "112% above" to "68% below" on the size answer alone, and since item 19 it calls both ends normal. A contractor who doubles the area expects the price to move: more lights and outlets, more protection and cleanup, more heat. Next step for the Estimating Expert: name the lines that should follow the area (and by how much) so that the default 600 SF job does not move; a saved estimate must keep its lines. Item 28 does not help here: the total never moves, so it always sits inside the limit.
+## 30. READY (Product, 2026-12-27; owner Engineering; numbers from the Estimating Expert's code read): On the basement job the answer "Area being converted" changes nothing in the price (from the Estimating Expert, 2026-12-17)
+The basement job was priced at 300, 500, 700, 1,200 and 2,000 SF with every other answer left alone: the price is the same to the dollar. Cause, read in `src/engine/jobTypes.ts` on 2026-12-27: the basement `scope()` never reads `sizeSf`. Every line is driven by walls, doors, rooms, fixtures or finishes answers. So the price check card moves from "112% above" to "68% below" on the size answer alone, and since item 19 it calls both ends normal.
+Estimating Expert's proposal (only the two lines that scale with the floor, and only above 600 SF): `site_protection` and `cleanup_final` take a quantity of `max(1, ceil(sizeSf / 600))`. Lights, outlets, heat and the other lines stay with their own answers (they are counted, not sized), so this does not double-count. The number 600 is the default area, so the default job does not move. Not run through the planner yet: the Estimating Expert's run is the first check.
+Acceptance checks (READY 2026-12-27)
+- [ ] Test first: the default basement job (area 600 SF, all other answers at default) gives the same lines and the same total to the dollar as before the change.
+- [ ] Test first: at 1,200 SF, `site_protection` and `cleanup_final` have quantity 2; at 2,000 SF, quantity 4; at 300 SF, quantity 1.
+- [ ] No other line changes quantity when only the area changes (checked by diffing the line list at 600 and 1,200 SF).
+- [ ] A saved estimate that has no area answer, or that was saved before this change, keeps its lines (the area answer defaults to 600).
+- [ ] `npm test`, `npx tsc --noEmit` and `node scripts/i18n-extract.mjs --check` are green. Quality checks the test list before release.
+Item 28 does not help here: the total never moves, so it always sits inside the limit.
 
 ## 31. IDEA: A small room buys a 5-gallon bucket of paint (from the Estimating Expert, 2026-12-17)
 The small-room paint task (bathrooms under 150 SF) needs about two gallons, and the materials list rounds that up to one 5-gallon bucket, because wall paint exists in the price book only as a bucket. On a 20 SF powder room that is the largest single over-buy on the list. Next step: a one-gallon wall paint in the price book and the small-room task buying gallons; check that a contractor's own bucket price still applies to the tasks that keep the bucket.
