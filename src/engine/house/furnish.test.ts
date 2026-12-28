@@ -36,3 +36,15 @@ describe('furniture for the model', () => {
     expect(kinds('garage')).toContain('car');
   });
 });
+
+describe('standing in a room', () => {
+  it('is inside the room, out of the furniture and not behind an open door', async () => {
+    const { standpoint } = await import('./furnish');
+    for (const r of SAMPLE_HOUSE.rooms) {
+      const { eye } = standpoint(SAMPLE_HOUSE, r.id); const b = mainRect(r.poly);
+      expect(eye[0] > b[0] && eye[0] < b[2] && eye[1] > b[1] && eye[1] < b[3], r.name).toBe(true);
+    }
+    const { eye } = standpoint(SAMPLE_HOUSE, 'primary');
+    for (const o of SAMPLE_HOUSE.openings.filter((x) => x.level === 'L2' && x.kind === 'door')) expect(Math.hypot(eye[0] - o.at[0], eye[1] - o.at[1])).toBeGreaterThan(2);
+  });
+});

@@ -123,10 +123,13 @@ function kitchen(f: Filler) {
 function living(f: Filler) {
   const tv = f.wall('tv', Math.min(6, f.w - 1, f.d - 1), 1.4, { tall: true, room: 7 }) ?? f.wall('tv', 4, 1.4, { room: 6 });
   if (tv) {
-    const away = Math.min(10.5, (tv.side === 'n' || tv.side === 's' ? f.d : f.w) - 3.2); const mid = tv.t + (tv.side === 'n' || tv.side === 's' ? tv.rect[2] - tv.rect[0] : tv.rect[3] - tv.rect[1]) / 2;
+    const mid = tv.t + (tv.side === 'n' || tv.side === 's' ? tv.rect[2] - tv.rect[0] : tv.rect[3] - tv.rect[1]) / 2;
+    const far = Math.min(10.5, (tv.side === 'n' || tv.side === 's' ? f.d : f.w) - 3.2);
     const place = (width: number, depth: number, off: number) => f.at(tv.side, Math.max(0, Math.min(f.len(tv.side) - width, mid - width / 2)), width, depth, off);
-    const sofa = [7, 6, 5].map((w) => place(w, 3, away)).find((q) => f.free(q));
-    if (sofa) f.put('sofa', sofa, tv.side);
+    // The sofa as far back as the room lets it, as long as it can be.
+    const spot = [0, 0.75, 1.5, 2.25].flatMap((d) => [7, 6, 5].map((w) => ({ off: far - d, q: place(w, 3, far - d) }))).find((x) => x.off > 6 && f.free(x.q));
+    const away = spot?.off ?? far;
+    if (spot) f.put('sofa', spot.q, tv.side);
     const coffee = place(3.6, 1.9, away - 3.4); if (f.free(coffee)) f.put('coffee', coffee, tv.side);
     const rug = place(Math.min(9, f.len(tv.side)), Math.min(7, away), Math.max(1.6, away - 5.6)); f.put('rug', [Math.max(rug[0], f.r[0]), Math.max(rug[1], f.r[1]), Math.min(rug[2], f.r[2]), Math.min(rug[3], f.r[3])], tv.side, { flat: true });
     const x = tv.side === 'n' || tv.side === 's'; const c = coffee;
@@ -181,10 +184,11 @@ export function standpoint(s: HouseSpec, roomId: string): { eye: [number, number
   const room = s.rooms.find((r) => r.id === roomId) ?? s.rooms[0]; const [x0, y0, x1, y1] = mainRect(room.poly); const z = levelOf(s, room.level).elevation;
   const m = Math.min(1.6, (x1 - x0) / 4, (y1 - y0) / 4); const mine = furnish({ ...s, rooms: [room] }).filter((p) => !p.flat && !p.high);
   const corners: [number, number][] = [[x0 + m, y0 + m], [x1 - m, y0 + m], [x0 + m, y1 - m], [x1 - m, y1 - m]];
-  // Any place in a doorway is a good place to stand too.
-  for (const w of s.walls.filter((k) => k.rooms.includes(room.id))) for (const o of s.openings.filter((k) => k.wall === w.id && k.kind !== 'window')) corners.push([Math.min(x1 - m, Math.max(x0 + m, o.at[0])), Math.min(y1 - m, Math.max(y0 + m, o.at[1]))]);
+  corners.push([(x0 + x1) / 2, y0 + m], [(x0 + x1) / 2, y1 - m], [x0 + m, (y0 + y1) / 2], [x1 - m, (y0 + y1) / 2]);
+  // Doors stand open in the model: next to one, its leaf would fill the view.
+  const doors = s.openings.filter((o) => o.kind === 'door' && o.level === room.level && o.wall);
   const cx = (x0 + x1) / 2; const cy = (y0 + y1) / 2;
-  const score = ([x, y]: [number, number]) => { const block = mine.some((p) => x > p.rect[0] - 0.7 && x < p.rect[2] + 0.7 && y > p.rect[1] - 0.7 && y < p.rect[3] + 0.7); return Math.hypot(x - cx, y - cy) - (block ? 100 : 0) + Math.min(6, ...mine.map((p) => Math.hypot(x - (p.rect[0] + p.rect[2]) / 2, y - (p.rect[1] + p.rect[3]) / 2))) * 0.3; };
+  const score = ([x, y]: [number, number]) => { const block = mine.some((p) => x > p.rect[0] - 0.7 && x < p.rect[2] + 0.7 && y > p.rect[1] - 0.7 && y < p.rect[3] + 0.7); const leaf = doors.some((o) => Math.hypot(x - o.at[0], y - o.at[1]) < o.width + 0.6); return Math.hypot(x - cx, y - cy) - (block ? 100 : 0) - (leaf ? 30 : 0) + Math.min(6, ...mine.map((p) => Math.hypot(x - (p.rect[0] + p.rect[2]) / 2, y - (p.rect[1] + p.rect[3]) / 2))) * 0.3; };
   const eye = corners.sort((a, b) => score(b) - score(a))[0];
   return { eye: [eye[0], eye[1], z + 5.2], to: [cx + (cx - eye[0]) * 0.6, cy + (cy - eye[1]) * 0.6, z + 3.4] };
 }

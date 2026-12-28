@@ -22,7 +22,7 @@ export const SAMPLE_HOUSE: HouseSpec = cleanHouse({
   ],
   open: [['living', 'kitchen'], ['living', 'dining'], ['living', 'hall'], ['kitchen', 'dining'], ['dining', 'hall'], ['entry', 'hall'], ['hall', 'stair'], ['hall2', 'stair2']],
   openings: [
-    win('L1', 8, 0, 8, 5.5, 2), win('L1', 0, 8, 6, 5.5, 2), win('L1', 30, 0, 6, 5, 2.5), win('L1', 0, 22, 3, 4, 3.5), win('L1', 6, 28, 5, 3.5, 3.5), door('L1', 19, 28, 6), win('L1', 27, 28, 2, 2.5, 4.5),
+    win('L1', 8, 0, 8, 5.5, 2), win('L1', 0, 2.8, 3, 5.5, 2), win('L1', 0, 13.2, 3, 5.5, 2), win('L1', 30, 0, 6, 5, 2.5), win('L1', 0, 22, 3, 4, 3.5), win('L1', 6, 28, 5, 3.5, 3.5), door('L1', 19, 28, 6), win('L1', 27, 28, 2, 2.5, 4.5),
     door('L1', 20, 0, 3.5, 'door', 7.5), door('L1', 24, 5, 3), door('L1', 24, 15, 2.67), door('L1', 27, 21, 2.33), door('L1', 33, 21, 2.33), door('L1', 36, 17.5, 3),
     door('L1', 16, 5, 6, 'opening', 7.5), door('L1', 47, 2, 16, 'garage', 7.5), win('L1', 58, 14, 4, 3, 4), door('L1', 40, 26, 3),
     win('L2', 0, 20, 6), win('L2', 8, 28, 6), win('L2', 0, 6, 3, 3, 4), win('L2', 12.5, 0, 3, 4, 3), win('L2', 22, 0, 6, 5, 2), win('L2', 32, 0, 4, 4, 3), win('L2', 20, 28, 3, 3, 4), win('L2', 30, 28, 6), win('L2', 36, 23, 4),
