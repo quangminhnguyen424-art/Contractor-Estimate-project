@@ -257,7 +257,9 @@ const basement: JobType = {
     const toilets = num(a, 'toilets');
     const vanities = num(a, 'vanities');
     const contractor = str(a, 'fixturesBy') !== 'owner';
-    add(s, 'site_protection', 1);
+    // Only the two lines that grow with the floor scale with the area; 600 SF (the default) is one unit.
+    const floorUnits = Math.max(1, Math.ceil((a.sizeSf == null ? 600 : num(a, 'sizeSf')) / 600));
+    add(s, 'site_protection', floorUnits);
     add(s, 'demo_wall', num(a, 'demoWallLf'));
     add(s, 'finish_exterior_wall', outside);
     add(s, 'frame_wall', wall);
@@ -318,7 +320,7 @@ const basement: JobType = {
     add(s, 'door_interior', num(a, 'doors'));
     add(s, 'door_bifold', num(a, 'bifolds'));
     add(s, 'baseboard', Math.round(wall * 2.2) + finishOutside);
-    add(s, 'cleanup_final', 1);
+    add(s, 'cleanup_final', floorUnits);
     return s;
   },
   exclusions: [...COMMON_EXCLUSIONS, 'Finishing existing exterior walls, ceilings and insulation unless listed', 'Egress window cut-in unless listed', 'Electrical panel or service upgrade', 'Sewage ejector pump if drains cannot flow by gravity', 'Appliances'],
