@@ -34,6 +34,11 @@ export function farFromJob(s: Shift): boolean | null {
   return distanceMeters(s.start_lat, s.start_lng, s.job_lat, s.job_lng) - (s.start_acc ?? 0) > FAR_METERS;
 }
 export const mapLink = (lat: number | null, lng: number | null) => (lat == null || lng == null ? '' : `https://maps.google.com/?q=${lat},${lng}`);
+/** One link showing both ends of a shift, or the one end it has. */
+export function shiftMap(s: Shift): string {
+  const a = mapLink(s.start_lat, s.start_lng); const b = mapLink(s.end_lat, s.end_lng);
+  return a && b ? `https://www.google.com/maps/dir/${s.start_lat},${s.start_lng}/${s.end_lat},${s.end_lng}` : a || b;
+}
 /** Quoted when it needs to be; text a spreadsheet would run as a formula gets a leading apostrophe. */
 const cell = (v: string) => { const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v; return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe; };
 export function hoursCsv(shifts: Shift[], now = Date.now()): string {

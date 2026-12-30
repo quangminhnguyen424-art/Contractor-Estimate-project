@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { distanceMeters, farFromJob, hoursCsv, totalsByWorker, workedMs, type Shift } from './timeclock';
+import { distanceMeters, farFromJob, hoursCsv, shiftMap, totalsByWorker, workedMs, type Shift } from './timeclock';
 
 const H = 3_600_000;
 const at = (h: number) => new Date(Date.UTC(2026, 11, 30, h)).toISOString();
@@ -38,5 +38,14 @@ describe('the file for payroll', () => {
     expect(rows[0]).toBe('Name,Job,Clock in,Clock out,Break minutes,Hours,Clock-in map,Clock-out map');
     expect(rows[1]).toContain(`"'=HYPERLINK(""x"")","A, B",`);
     expect(rows[1]).toContain(',30,7.50,https://maps.google.com/?q=47.6,-122.3,'.replace('https://maps.google.com/?q=47.6,-122.3', '"https://maps.google.com/?q=47.6,-122.3"'));
+  });
+});
+
+describe('the map of a shift', () => {
+  it('shows where they clocked in and where they clocked out', () => expect(shiftMap(shift({ end_lat: 47.61, end_lng: -122.31 }))).toBe('https://www.google.com/maps/dir/47.6,-122.3/47.61,-122.31'));
+  it('shows the one place it has', () => {
+    expect(shiftMap(shift())).toBe('https://maps.google.com/?q=47.6,-122.3');
+    expect(shiftMap(shift({ start_lat: null, end_lat: 47.61, end_lng: -122.31 }))).toBe('https://maps.google.com/?q=47.61,-122.31');
+    expect(shiftMap(shift({ start_lat: null }))).toBe('');
   });
 });

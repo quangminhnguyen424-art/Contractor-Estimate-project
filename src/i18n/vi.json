@@ -3405,5 +3405,12 @@
   "{0}, {1} – {2} · no location": "{0}, {1} – {2} · không có vị trí",
   "Before and after: the house as it is today": "Trước và sau: nhà hiện trạng",
   "Opens in your browser": "Mở trong trình duyệt",
-  "Read the existing drawings as their own model, then pick it here. Your client can flip between the two.": "Đọc bản vẽ hiện trạng thành một mô hình riêng, rồi chọn ở đây. Khách có thể gạt qua lại giữa hai cái."
+  "Read the existing drawings as their own model, then pick it here. Your client can flip between the two.": "Đọc bản vẽ hiện trạng thành một mô hình riêng, rồi chọn ở đây. Khách có thể gạt qua lại giữa hai cái.",
+  "· no location at clock out": "· lúc tan ca không có vị trí",
+  "{0}, {1} – now · away from the job · no location at clock out": "{0}, {1} – bây giờ · xa công trình · lúc tan ca không có vị trí",
+  "{0}, {1} – now · no location at clock out": "{0}, {1} – bây giờ · lúc tan ca không có vị trí",
+  "{0}, {1} – now · no location · no location at clock out": "{0}, {1} – bây giờ · không có vị trí · lúc tan ca không có vị trí",
+  "{0}, {1} – {2} · away from the job · no location at clock out": "{0}, {1} – {2} · xa công trình · lúc tan ca không có vị trí",
+  "{0}, {1} – {2} · no location at clock out": "{0}, {1} – {2} · lúc tan ca không có vị trí",
+  "{0}, {1} – {2} · no location · no location at clock out": "{0}, {1} – {2} · không có vị trí · lúc tan ca không có vị trí"
 }

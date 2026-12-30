@@ -6,7 +6,7 @@ import { useCloud } from '@/cloud/CloudProvider';
 import { agreeToLocation, cancelEmployeeInvite, clockBreak, clockIn, clockOut, getShifts, getSites, inviteEmployee, leaveCrew, removeEmployee, setSites, useCrew, type JobSite } from '@/cloud/crew';
 import { placeOfAddress, whereAmI } from '@/cloud/where';
 import { listJobs } from '@/engine/job';
-import { farFromJob, hours, hoursCsv, mapLink, totalsByWorker, workedMs, type Shift } from '@/engine/timeclock';
+import { farFromJob, hours, hoursCsv, shiftMap, totalsByWorker, workedMs, type Shift } from '@/engine/timeclock';
 import { useApp } from '@/store/AppContext';
 import { Badge, Button, C, Card, Field, H2, List, ListRow, Muted, Screen, Select, Stat } from '@/ui/kit';
 import { confirmAction, notify } from '@/ui/notify';
@@ -17,14 +17,14 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hou
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 /** Monday, 00:00, this week. */
 const weekStart = (now = new Date()) => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
-const map = (lat: number | null, lng: number | null) => { const url = mapLink(lat, lng); if (url) void Linking.openURL(url); else notify('No location', 'The phone did not give a position that time.'); };
+const map = (s: Shift) => { const url = shiftMap(s); if (url) void Linking.openURL(url); else notify('No location', 'The phone did not give a position that time.'); };
 
 function ShiftRow({ s, showName }: { s: Shift; showName: boolean }) {
   const far = farFromJob(s);
   return (
     <ListRow title={showName ? `${s.worker_name} · ${s.job_name}` : s.job_name}
-      sub={`${day(s.started_at)}, ${clock(s.started_at)} – ${s.ended_at ? clock(s.ended_at) : 'now'}${s.start_lat == null ? ' · no location' : far ? ' · away from the job' : ''}`}
-      right={`${hours(workedMs(s))} h`} tone={far || s.start_lat == null ? 'warn' : undefined} onPress={() => map(s.start_lat, s.start_lng)} />
+      sub={`${day(s.started_at)}, ${clock(s.started_at)} – ${s.ended_at ? clock(s.ended_at) : 'now'}${s.start_lat == null ? ' · no location' : far ? ' · away from the job' : ''}${s.ended_at && s.end_lat == null ? ' · no location at clock out' : ''}`}
+      right={`${hours(workedMs(s))} h`} tone={far || s.start_lat == null ? 'warn' : undefined} onPress={() => map(s)} />
   );
 }
 
