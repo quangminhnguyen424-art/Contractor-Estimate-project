@@ -43,7 +43,7 @@ export interface Finishes {
   siding: Surface<(typeof SIDING_STYLES)[number]>;
   roof: Surface<(typeof ROOFING_STYLES)[number]>;
   floor: Surface<(typeof FLOOR_STYLES)[number]>;
-  cabinet: string; counter: string; trim: string; wall: string; door: string;
+  cabinet: string; counter: string; trim: string; wall: string; door: string; /** Tile in bathrooms and showers. */ tile: string;
 }
 export interface HouseSpec {
   v: 1; name: string; levels: HouseLevel[]; rooms: HouseRoom[]; walls: HouseWall[]; openings: HouseOpening[]; roofs: HouseRoof[];
@@ -56,7 +56,7 @@ export const FLOOR_T = 1; // floor framing between storeys
 
 export const DEFAULT_FINISHES: Finishes = {
   siding: { style: 'lap', color: '#eceae3' }, roof: { style: 'shingle', color: '#3b4147' }, floor: { style: 'wood', color: '#b98d5f' },
-  cabinet: '#3f5a4f', counter: '#ece9e2', trim: '#f7f6f2', wall: '#f1ede4', door: '#8d4a2b',
+  cabinet: '#3f5a4f', counter: '#ece9e2', trim: '#f7f6f2', wall: '#f1ede4', door: '#8d4a2b', tile: '#d9d8d2',
 };
 
 const MAX = { levels: 5, rooms: 80, openings: 200, roofs: 16, decks: 12, stairs: 8, poly: 24 };
@@ -102,7 +102,7 @@ export function cleanFinishes(raw: unknown, base: Finishes = DEFAULT_FINISHES): 
     siding: { style: one(s.style, SIDING_STYLES, base.siding.style), color: color(s.color, base.siding.color) },
     roof: { style: one(r.style, ROOFING_STYLES, base.roof.style), color: color(r.color, base.roof.color) },
     floor: { style: one(fl.style, FLOOR_STYLES, base.floor.style), color: color(fl.color, base.floor.color) },
-    cabinet: color(f.cabinet, base.cabinet), counter: color(f.counter, base.counter), trim: color(f.trim, base.trim), wall: color(f.wall, base.wall), door: color(f.door, base.door),
+    cabinet: color(f.cabinet, base.cabinet), counter: color(f.counter, base.counter), trim: color(f.trim, base.trim), wall: color(f.wall, base.wall), door: color(f.door, base.door), tile: color(f.tile, base.tile),
   };
 }
 

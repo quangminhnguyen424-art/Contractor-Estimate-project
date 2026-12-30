@@ -6,6 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 import { standpoint } from '../src/engine/house/furnish';
 import { mainRect } from '../src/engine/house/shape';
@@ -19,8 +20,25 @@ export type Mode = 'house' | 'noroof' | 'cut' | 'frame' | `level:${number}`;
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** The last touch, as a camera would see it: a little more contrast, warm light, cool shade, darker corners. */
+const GRADE = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse; varying vec2 u;
+    void main(){
+      vec3 c = texture2D(tDiffuse, u).rgb;
+      c = mix(c, c*c*(3.-2.*c), 0.22);
+      float l = dot(c, vec3(.299, .587, .114));
+      c *= mix(vec3(.965, .985, 1.04), vec3(1.035, 1.0, .955), smoothstep(.15, .85, l));
+      c = mix(vec3(dot(c, vec3(.299, .587, .114))), c, 1.06);
+      vec2 d = u - .5; c *= 1.0 - 0.34 * smoothstep(.18, .62, dot(d, d));
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+};
+
 /** Light levels outdoors and indoors. */
-const OUT = { env: 0.6, fill: 0.12, exposure: 0.92 }; const IN = { env: 0.85, fill: 0.45, exposure: 1.02 };
+const OUT = { env: 0.6, fill: 0.12, exposure: 0.92 }; const IN = { env: 0.55, fill: 0.3, exposure: 0.86 };
 const SKY = /* glsl */ `
   varying vec3 d; uniform vec3 sun; uniform float calm;
   float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -42,7 +60,7 @@ export class HouseView {
   readonly controls: OrbitControls;
   private scene = new THREE.Scene(); private composer: EffectComposer; private ao: GTAOPass;
   private house = new THREE.Group(); private picks: THREE.Mesh[] = []; private mats = new Map<string, THREE.MeshStandardMaterial>();
-  private sun = new THREE.DirectionalLight('#fff2e0', 2.9); private dome!: THREE.Mesh; private room = new THREE.PointLight('#ffe9c8', 0, 26, 1.4); private fill = new THREE.HemisphereLight('#eef2f4', '#a59a80', OUT.fill);
+  private sun = new THREE.DirectionalLight('#ffe7c6', 3.25); private dome!: THREE.Mesh; private room = new THREE.PointLight('#ffe9c8', 0, 26, 1.4); private fill = new THREE.HemisphereLight('#eef2f4', '#a59a80', OUT.fill);
   private clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4); private clipIn = this.clip.clone(); private site: THREE.Object3D[] = []; 
   private spec!: HouseSpec; private built!: HouseBuild; private insets = { top: 0, right: 0, bottom: 0, left: 0 };
   private dirty = true; private last = 0; private slow = 0; private fast = true; private moved = 0;
@@ -60,6 +78,8 @@ export class HouseView {
     this.scene.fog = new THREE.Fog('#b9c6c6', 150, 470);
     this.controls = new OrbitControls(this.camera, canvas); Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.08, maxPolarAngle: 1.53, zoomToCursor: true }); this.controls.addEventListener('change', () => this.touch());
     this.scene.add(this.house, this.sun, this.sun.target, this.room, this.fill);
+    // The lamp in the room being stood in throws real shadows: under the table, behind the sofa, under the cabinets.
+    if (this.quality === 'high') { this.room.castShadow = true; this.room.shadow.mapSize.set(1024, 1024); this.room.shadow.bias = -0.004; this.room.shadow.normalBias = 0.06; this.room.shadow.radius = 6; }
     const size = this.quality === 'high' ? 4096 : 2048; this.sun.castShadow = true; this.sun.shadow.mapSize.set(size, size); this.sun.shadow.bias = -0.0003; this.sun.shadow.normalBias = 0.05; this.sun.shadow.radius = 2.2;
     this.sky();
     this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: this.quality === 'high' ? 4 : 2 }));
@@ -71,13 +91,14 @@ export class HouseView {
     const own = pass._overrideVisibility.bind(this.ao);
     pass._overrideVisibility = () => { own(); this.scene.traverse((o) => { if (o.userData.noAO && o.visible) { o.visible = false; pass._visibilityCache.push(o); } }); };
     pass.normalMaterial.side = THREE.DoubleSide; pass.normalMaterial.clippingPlanes = [this.clip];
-    this.composer.addPass(this.ao); this.composer.addPass(new OutputPass());
+    animate(pass.normalMaterial, false); // parts not built yet must not leave a shadow in the video
+    this.composer.addPass(this.ao); this.composer.addPass(new OutputPass()); this.composer.addPass(new ShaderPass(GRADE));
     this.input(); if (!opts.still) r.setAnimationLoop((now) => this.loop(now));
   }
 
   /** Daylight: a sky with soft clouds lights everything, and a sun gives the shadows. */
   private sky() {
-    const dir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(48), THREE.MathUtils.degToRad(-42));
+    const dir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(56), THREE.MathUtils.degToRad(-42));
     const dome = (calm: number) => new THREE.Mesh(new THREE.SphereGeometry(700, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: dir }, calm: { value: calm } }, vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: SKY }));
     const sky = (this.dome = dome(0)); sky.userData.noAO = true; sky.frustumCulled = false; sky.renderOrder = -1; this.scene.add(sky); this.sun.userData.dir = dir;
     // The light that bounces around is the same sky with less blue in it, or white walls would turn blue.
@@ -172,7 +193,7 @@ export class HouseView {
     if (mode === 'cut') this.clipIn.copy(this.clip); else this.clipIn.set(new THREE.Vector3(0, -1, 0), 1e4);
     const capped = !all && (!!l || mode === 'cut'); clock.uCap.value = capped ? 1 : 0;
     for (const [k, m] of this.mats) { const side = capped && !k.startsWith('glass') && !k.endsWith('@site') && !(l && k.endsWith('@in')) ? THREE.DoubleSide : THREE.FrontSide; if (m.side !== side) { m.side = side; m.needsUpdate = true; } }
-    this.ao.enabled = this.quality === 'high' && mode !== 'cut' && !film;
+    this.ao.enabled = this.quality === 'high' && mode !== 'cut' && (!film || !!this.fixed); // on screen the film stays fast; the saved one gets it
     const deep = !!l && l.elevation < -2 && !all; if (this.lawn) this.lawn.visible = !deep; for (const o of this.house.children) if (o.userData.layer === 'site' && deep) o.visible = false;
     for (const p of this.picks) if (!p.userData.body) (p.material as THREE.MeshBasicMaterial).opacity = p.userData.room === this.selected && !this.walking && !film ? 0.34 : 0;
     if (!film) clock.uT.value = 1e6;
@@ -242,7 +263,7 @@ export class HouseView {
     this.camera.position.copy(e); this.yaw = Math.atan2(-t.x, -t.z); this.pitch = Math.atan2(t.y, Math.hypot(t.x, t.z)); this.camera.fov = this.camera.aspect < 1 ? 82 : 66; this.lens(); this.light(true); this.face();
   }
   private face() {
-    this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); const r = this.here(); if (r) { const [a, b, c, d] = mainRect(r.poly); const l = levelOf(this.spec, r.level); this.room.position.set((a + c) / 2 - this.built.center[0], l.elevation + l.height * 0.55, this.built.center[1] - (b + d) / 2); this.room.intensity = 9; }
+    this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); const r = this.here(); if (r) { const [a, b, c, d] = mainRect(r.poly); const l = levelOf(this.spec, r.level); const x = (a + c) / 2 - this.built.center[0]; const y = l.elevation + l.height * 0.8; const z = this.built.center[1] - (b + d) / 2; if (this.room.position.x !== x || this.room.position.y !== y || this.room.position.z !== z || !this.room.intensity) { this.room.position.set(x, y, z); this.renderer.shadowMap.needsUpdate = true; } this.room.intensity = 17; }
     this.touch();
   }
   /** The room the walker is in. */

@@ -17,3 +17,14 @@ describe('colors a client can pick', () => {
     expect(colorName('cabinet', '#123456')).toBe('#123456');
   });
 });
+
+describe('inside the house', () => {
+  it('a client can also pick wall paint, countertop and bathroom tile', () => { expect(PARTS).toEqual(expect.arrayContaining(['wall', 'counter', 'tile'])); });
+  it('a model saved before there was a tile color still opens', () => {
+    const { tile: _gone, ...old } = DEFAULT_FINISHES;
+    expect(cleanFinishes(old).tile).toBe(DEFAULT_FINISHES.tile);
+  });
+  it('those three are plain colors with no style to choose', () => {
+    for (const p of ['wall', 'counter', 'tile'] as const) { expect(STYLES[p]).toBeUndefined(); expect(setStyle(DEFAULT_FINISHES, p, 'anything')).toBe(DEFAULT_FINISHES); }
+  });
+});

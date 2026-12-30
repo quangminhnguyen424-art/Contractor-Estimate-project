@@ -252,7 +252,7 @@ function Takeoff({ spec, uid }: { spec: HouseSpec; uid?: string }) {
   );
 }
 
-const PART_NAMES = { siding: 'Siding', roof: 'Roof', floor: 'Floor', cabinet: 'Cabinets' } as const;
+const PART_NAMES = { siding: 'Siding', roof: 'Roof', floor: 'Floor', cabinet: 'Cabinets', wall: 'Wall paint', counter: 'Countertop', tile: 'Bathroom tile' } as const;
 function Client({ spec, uid, save, saved, onColors }: { spec: HouseSpec; uid?: string; save: () => Promise<string>; saved: () => string | undefined; onColors: (f: Finishes) => void }) {
   const { profile } = useApp(); const [shares, setShares] = useState<HouseShare[]>([]); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const load = useCallback(async () => { const id = saved(); if (!uid || !id) return; try { setShares(await sharesOf(uid, id)); setError(''); } catch (e) { setError(oops(e)); } }, [uid, saved]);
@@ -269,7 +269,7 @@ function Client({ spec, uid, save, saved, onColors }: { spec: HouseSpec; uid?: s
         <Card key={s.id}>
           <Text style={{ color: s.status === 'approved' ? C.okInk : C.ink, fontWeight: '700' }}>{s.status === 'approved' ? 'Approved' : 'Waiting for the client'}</Text>
           <Muted style={{ fontSize: 13 }}>{s.status === 'approved' ? `${s.by ?? ''} · ${dateFmt(s.approvedAt ?? s.createdAt)}` : `Sent ${dateFmt(s.createdAt)}`}</Muted>
-          {s.finishes ? PARTS.map((p) => <Muted key={p} raw style={{ fontSize: 13 }}>{`${PART_NAMES[p]}: ${colorName(p, colorOf(s.finishes!, p))}${p === 'cabinet' ? '' : `, ${s.finishes![p].style}`}`}</Muted>) : null}
+          {s.finishes ? PARTS.map((p) => <Muted key={p} raw style={{ fontSize: 13 }}>{`${PART_NAMES[p]}: ${colorName(p, colorOf(s.finishes!, p))}${p === 'siding' || p === 'roof' || p === 'floor' ? `, ${s.finishes![p].style}` : ''}`}</Muted>) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {s.finishes ? <Chip label="Use these colors" onPress={() => onColors(s.finishes!)} /> : null}
             {s.status === 'open' ? <><Chip label="Copy link" onPress={() => void shareText(s.link, spec.name)} /><Chip label="Close link" onPress={() => void closeShare(uid, s.id).then(load, (e: unknown) => setError(oops(e)))} /></> : null}

@@ -102,7 +102,7 @@ function room(id: string): Node[] {
   return [el('h2', { className: 'serif', textContent: placeIn(lang, t.name) }), el('dl', { className: 'facts' }, ...rows.flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })])),
     el('p', { className: 'small', textContent: w.approx }), el('div', { style: 'display:flex;gap:8px;margin-top:12px' }, ...(view!.walking ? [] : [el('button', { type: 'button', className: 'go', textContent: w.inside, onclick: () => view!.enter(id) })]), el('button', { type: 'button', className: 'pill', textContent: w.close, onclick: () => view!.set('house') }))];
 }
-const TITLES: Record<Part, 'siding' | 'roof' | 'floorPart' | 'cabinet'> = { siding: 'siding', roof: 'roof', floor: 'floorPart', cabinet: 'cabinet' };
+const TITLES: Record<Part, 'siding' | 'roof' | 'floorPart' | 'cabinet' | 'wallPaint' | 'counter' | 'tile'> = { siding: 'siding', roof: 'roof', floor: 'floorPart', cabinet: 'cabinet', wall: 'wallPaint', counter: 'counter', tile: 'tile' };
 function colors(): Node[] {
   const f = spec!.finishes; const set = (n: Finishes, p: Part, key: string) => { if (locked) return; spec = { ...spec!, finishes: n }; view!.finishes(n); reveal(p); tell({ type: 'finishes', finishes: n }); paint(); (document.querySelector(`[data-k="${key}"]`) as HTMLElement | null)?.focus(); };
   return [...PARTS.flatMap((p) => [
@@ -115,7 +115,7 @@ function colors(): Node[] {
 function reveal(p: Part) {
   if (view!.walking) return; const out = view!.mode === 'house' || view!.mode === 'cut';
   if ((p === 'siding' || p === 'roof') && !(view!.mode === 'house')) view!.set('house');
-  if ((p === 'floor' || p === 'cabinet') && (out || view!.mode === 'frame')) { const k = spec!.rooms.find((r) => r.type === (p === 'cabinet' ? 'kitchen' : 'living')) ?? spec!.rooms[0]; view!.set(`level:${spec!.levels.findIndex((l) => l.id === k.level)}`); }
+  if (p !== 'siding' && p !== 'roof' && (out || view!.mode === 'frame')) { const where = p === 'cabinet' || p === 'counter' ? 'kitchen' : p === 'tile' ? 'bath' : 'living'; const k = spec!.rooms.find((r) => r.type === where) ?? spec!.rooms[0]; view!.set(`level:${spec!.levels.findIndex((l) => l.id === k.level)}`); }
 }
 
 // ---- Views ----

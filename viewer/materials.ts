@@ -68,9 +68,19 @@ const RISE = /* glsl */ `
   float kT = clamp((uT - aT) / 0.9, 0.0, 1.0); kT = kT * kT * (3.0 - 2.0 * kT);
   transformed.y += (1.0 - kT) * 2.6;
   if (uT < aT) transformed = vec3(0.0, -9999.0, 0.0);`;
-export function animate<M extends THREE.Material>(m: M, cap = true): M {
+/** Uneven tone across a surface, measured in feet of the world so it never repeats the way a picture does. */
+const GRAIN: Record<string, number> = { siding: 0.11, roof: 0.2, concrete: 0.24, drive: 0.3, dirt: 0.35, floor: 0.12, 'floor-tile': 0.08, 'floor-concrete': 0.18, wall: 0.045, ceiling: 0.03, stud: 0.25, joist: 0.25, bark: 0.3, shrub: 0.3, tree: 0.3, tree2: 0.3 };
+const NOISE = /* glsl */ `
+float gH(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float gN(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(mix(gH(i), gH(i+vec3(1,0,0)), f.x), mix(gH(i+vec3(0,1,0)), gH(i+vec3(1,1,0)), f.x), f.y), mix(mix(gH(i+vec3(0,0,1)), gH(i+vec3(1,0,1)), f.x), mix(gH(i+vec3(0,1,1)), gH(i+vec3(1,1,1)), f.x), f.y), f.z); }`;
+export function animate<M extends THREE.Material>(m: M, cap = true, grain = 0): M {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, clock);
+    if (cap) {
+      s.uniforms.uGrain = { value: grain };
+      s.vertexShader = `varying vec3 vG;\n${s.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\n vG = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      s.fragmentShader = `uniform float uGrain;\nvarying vec3 vG;\n${NOISE}\n${s.fragmentShader}`.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= 1.0 + uGrain * ((gN(vG * 0.28) - 0.5) + 0.6 * (gN(vG * 1.9) - 0.5));');
+    }
     s.vertexShader = `attribute float aT;\nuniform float uT;\n${s.vertexShader}`.replace('#include <begin_vertex>', `#include <begin_vertex>\n${RISE}`);
     if (cap) s.fragmentShader = `uniform float uCap;\nuniform vec3 uCapColor;\n${s.fragmentShader}`.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n if (uCap > 0.5 && !gl_FrontFacing) gl_FragColor = vec4(uCapColor, 1.0);');
   };
@@ -85,8 +95,8 @@ export function describe(key: MatKey, f: Finishes): { tex?: string; color: strin
   const floor = { wood: 'wood', lvp: 'wood', tile: 'tile', carpet: 'carpet', concrete: 'concrete' } as const;
   const table: Record<string, { tex?: string; color: string; o?: THREE.MeshStandardMaterialParameters }> = {
     siding: { tex: siding, color: f.siding.color }, roof: { tex: f.roof.style === 'metal' ? 'seam' : 'shingle', color: f.roof.color },
-    floor: { tex: floor[f.floor.style], color: f.floor.color }, 'floor-tile': { tex: 'tile', color: f.floor.style === 'tile' ? f.floor.color : '#d9d8d2' }, 'floor-concrete': { tex: 'concrete', color: '#b5b3ad' },
-    cabinet: { color: f.cabinet, o: { roughness: 0.5 } }, counter: { tex: 'stone', color: f.counter }, trim: { color: f.trim, o: { roughness: 0.55 } }, wall: { color: f.wall, o: { roughness: 0.92 } }, ceiling: { color: '#fbfaf7', o: { roughness: 0.95 } },
+    floor: { tex: floor[f.floor.style], color: f.floor.color }, 'floor-tile': { tex: 'tile', color: f.tile }, 'floor-concrete': { tex: 'concrete', color: '#b5b3ad' },
+    cabinet: { color: f.cabinet, o: { roughness: 0.5 } }, counter: f.counter.toLowerCase() === '#b98a58' ? { tex: 'oak', color: f.counter } : { tex: 'stone', color: f.counter }, trim: { color: f.trim, o: { roughness: 0.55 } }, wall: { color: f.wall, o: { roughness: 0.92 } }, ceiling: { color: '#fbfaf7', o: { roughness: 0.95 } },
     door: { tex: 'oak', color: f.door }, leaf: { color: '#f5f3ee', o: { roughness: 0.5 } },
     stud: { tex: 'oak', color: '#dcb179' }, joist: { tex: 'oak', color: '#cfa067' }, concrete: { tex: 'concrete', color: '#bdbab3' }, drive: { tex: 'asphalt', color: '#a9a7a1' }, dirt: { tex: 'asphalt', color: '#6d5642' },
     frame: { color: '#23282b', o: { roughness: 0.45 } }, sash: { color: f.trim, o: { roughness: 0.5 } }, steel: { color: '#c9cdd0', o: { roughness: 0.28, metalness: 0.85 } }, brass: { color: '#c9aa6b', o: { roughness: 0.3, metalness: 0.9 } },
@@ -102,7 +112,7 @@ export function material(key: MatKey, f: Finishes, aniso: number): THREE.MeshSta
   if (key === 'glass') return animate(new THREE.MeshPhysicalMaterial({ color: '#c4d9de', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.32, depthWrite: false, envMapIntensity: 1.7, specularIntensity: 1 }), false);
   const m = new THREE.MeshStandardMaterial();
   dress(m, key, f, aniso);
-  return animate(m);
+  return animate(m, true, GRAIN[key] ?? 0);
 }
 /** Puts a finish on a material that already exists: this is what happens when a client taps a color. */
 export function dress(m: THREE.MeshStandardMaterial, key: MatKey, f: Finishes, aniso: number) {
