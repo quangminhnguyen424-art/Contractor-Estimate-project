@@ -428,3 +428,27 @@ The repo was already checked out in this run; the add_repo tool was not offered,
 - Quality: review the commit of backlog 12; check a Spanish or Vietnamese start on a slow connection (words now arrive one request after the first screen, so the first paint may be English for a moment).
 - Release: web is rebuilt in `docs/`; phones need the over-the-air update (EXPO_TOKEN still pending). The build could not reach cdp.expo.dev from this run (blocked), no effect on the output.
 - `add_repo` was not offered in this run; the repository was already cloned and used as it was.
+
+## 2026-12-27 (late), Engineering shift
+
+**Tech Lead**
+- READY was only 30 (basement area lines); took it. The CEO item on 5 real handwritten pages still needs real pages the run does not have.
+
+**Backend / Web Engineer (engine)**
+- Backlog 30, test first (`src/engine/basementArea.test.ts`; 3 of 5 tests failed on the old code): the basement `scope()` now gives `site_protection` and `cleanup_final` a quantity of `max(1, ceil(area / 600))`. 300 and 600 SF give 1, 1,200 gives 2, 2,000 gives 4. No other line moves; the default job total is unchanged to the cent; a saved estimate with no area answer reads as 600 SF.
+- Web rebuilt in `docs/app` (`build-web-hosted.mjs`; cdp.expo.dev blocked from this run, no effect on output). Not walked in a browser this run.
+
+**Mobile / AI / Performance Engineer**
+- Nothing built (no engine change touches phones beyond the shared code).
+
+**Checks**: `npm test` 586 passed, `npx tsc --noEmit` green, `i18n-extract --check` green.
+
+**Office**: not updated; the artifact tools were not offered to this run.
+
+**Left for later**
+- No READY item remains. 27 and 31 are IDEA (need a decision). The 5-handwritten-pages check waits for real pages.
+
+**Next shift must know**
+- Quality: review the commit of backlog 30; at 1,200 SF the price check card should now read higher than at 600 SF; walk the basement job at 300, 600, 1,200 SF on the web app.
+- Release: web is rebuilt in `docs/`; phones need the over-the-air update (EXPO_TOKEN still pending).
+- `add_repo` was not offered in this run; the repository was already cloned and used as it was.

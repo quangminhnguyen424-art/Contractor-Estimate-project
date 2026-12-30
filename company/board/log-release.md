@@ -272,3 +272,26 @@ Run notes: repository already cloned (add-repo tool not offered), `main` pulled,
 - Report: still waiting on the CEO: EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Thirteen nights without a look at the live site.
 - Office: seats for Release Manager and Site Reliability updated. No CEO orders open.
 - Commits this shift: 1 (limit 6).
+
+
+## 2026-12-28 (mode: build)
+Run notes: repository already cloned (add-repo tool not offered), `main` pulled, `npm install` done. No `company/PAUSED`. Quality log: no BLOCKER.
+
+**Release Manager**
+- `npm test` 586 passed (57 files); `npx tsc --noEmit` clean.
+- Web: `node scripts/build-web-hosted.mjs` produced exactly the files already in `docs/app` (backlog 30 was already built in); nothing to commit.
+- Live check NOT done, fourteenth night: studwise.ai is refused by this run's network.
+- Server: nothing changed since `ai` version 22; no migration. Nothing deployed.
+- Phones: EXPO_TOKEN request still PENDING, so `app-update-request.md` unchanged.
+- No store build was started.
+
+**Site Reliability**
+- Project health advisors empty. `ai` v22 and `receipts-in` v21 ACTIVE.
+- Function logs, last 24 hours: no entries, so no errors. No incident opened.
+
+**Left for later**: live walk of studwise.ai; confirming a 'fast' call by an ai_spend row; the over-the-air update for phones (waits for the secret).
+
+**Next shift must know**
+- Report: still waiting on the CEO: EXPO_TOKEN secret, and allowing studwise.ai for scheduled runs. Fourteen nights without a look at the live site.
+- Office: no seat file exists in the repository to update; no CEO orders open.
+- Commits this shift: 1 (limit 6).

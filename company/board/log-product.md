@@ -427,3 +427,39 @@ Run notes: `add_repo` and `register_repo_root` were again not offered to this ru
 - Quality: review the checks of 20 and 11 as the test list if they are not yet reviewed.
 - Report: no money decision from Product this shift. The `paint_door` labor default in item 20 is still a new price-book default; the CEO should see it in the next report.
 - Commits this shift: 1 backlog and log commit (limit 6).
+
+## 2026-12-27 (Product and Design shift)
+
+Run notes: `add_repo` and `register_repo_root` are not among this run's tools; the repository was used as already cloned. HEAD was detached: moved to `main` and fast-forwarded to `origin/main` (f029ffb). No `company/PAUSED`; `company/MODE` is `build`. `orders` in the office is empty (no CEO order `new`). `studwise.ai` returns 403 from this run's network (agent proxy), so no live walk. `node_modules` is not installed in this run, so `i18n-extract --check` was not run and no code was touched.
+
+**Product Manager**
+- Re-ranked. One item is READY: 30 (basement area lines). Its acceptance checks are written in backlog 30.
+- Read the basement job in `src/engine/jobTypes.ts`: `scope()` never reads `sizeSf`, which is why the area answer moves no line (backlog 30's cause, now checked in code).
+- Still IDEA, on purpose: 27 (saved-estimate lines need a decision first, as items 17 and 23 did), 31 (a one-gallon wall paint is a new price-book entry; price changes are the CEO's decision under README rule 1). So "top 3 READY" is one item, not three.
+
+**UX Researcher**
+- No new walk: `studwise.ai` is blocked from this run (HTTP 403). No support message or store review could be read. insights.md unchanged.
+
+**UI Designer**
+- No new screen this run; nothing new to compare against the design direction. Nothing filed.
+
+**UX Writer and Localization**
+- Not checked this shift: no dependencies installed in this run, so the catalog check did not run. The item 20 wording is still only in the backlog note.
+
+**Estimating Expert**
+- Code read of the basement job (no planner run): the floor-area lines proposed in backlog 30 are `site_protection` and `cleanup_final`, scaled by `ceil(sizeSf / 600)`, minimum 1. At the default 600 SF the job does not move. The numbers are a proposal from the code, not from a run; the first check is the test list in item 30.
+- Item 20's numbers still stand from 2026-12-16. Item 27's per-room lines are unchanged.
+
+**Office**
+- Seats written for the five roles on this shift. No CEO order was `new`, so none was taken or closed.
+
+**Left for later**
+- The live studwise.ai walk and the support and store-review read (blocked from this run; the CEO can allow it in the cloud environment).
+- Item 20's primer part and the paint price defaults remain a CEO decision.
+- Item 31's one-gallon paint needs the CEO's price decision before it can be READY.
+
+**Next shift must know**
+- Engineering: take 30 with its test first. Start with the test "default 600 SF basement job gives the same total to the dollar as before". Item 12 is built, not released; do not start it again.
+- Quality: review the checks of 30 once Engineering has the test list.
+- Report: no money decision from Product this shift. The `paint_door` labor default in item 20 is still a new price-book default; the CEO should see it in the next report.
+- Commits this shift: 1 backlog and log commit (limit 6).

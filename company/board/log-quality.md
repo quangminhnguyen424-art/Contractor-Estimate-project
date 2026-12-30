@@ -459,3 +459,33 @@ Run notes: repository already cloned (add-repo tool not offered), `main` pulled.
 - Report: flag audit count (23, unchanged), Privacy page wording for site notes, dashboard setting, studwise.ai access for scheduled runs.
 - Office updated for the five Quality roles.
 - Commits this shift: 1 (limit 6).
+
+
+## 2026-12-28 (mode: build)
+Run notes: repository already cloned (add-repo tool not offered), `main` pulled. No `company/PAUSED`. The live site and anything behind sign-in were not reachable (no sign-in made): the walk of sign-in, new estimate, quote, sign and invoice is **not done**, thirteenth night.
+
+**QA Tester**
+- `main` (7d73003): `npm test` 586 passed (57 files); `npx tsc --noEmit` clean; `npx expo lint` clean. Nothing to fix.
+- Live walk: not done (see above).
+
+**Code Reviewer** (new code since last review: 805a3f2, backlog 30)
+- Basement job: site protection and final cleanup scale with the floor area above 600 SF; 600 SF and below keep the same lines and the same total to the dollar; a saved estimate with no area answer reads as 600 SF. Correct, 5 tests cover default total, scaling steps, other lines unchanged and the missing-answer case. Nothing reverted. Other commits are board, log, draft or rebuilt web files.
+
+**Security Engineer**
+- Supabase security advisors read: same four lint types as last shift, no new tables or functions (no migration since last shift). Dashboard account-safety setting still off (for the CEO).
+- Edge logs, last 24 hours: no server errors (5xx).
+- `npm audit`: 23 alerts, unchanged. Not applied unattended (backlog 14).
+
+**Privacy and Compliance**
+- No new data use in the new commits. Privacy page wording for site notes is still flagged for the CEO.
+
+**Accessibility Specialist**
+- No new screen this shift (the basement change adds no UI). The number field for doors and the double-read brand mark are still unmeasured/filed.
+
+**Left for later**: signed-in walk and live-site walk; backlog 13, 14; double-read brand mark.
+
+**Next shift must know**
+- No BLOCKER. Release: tests are 586; this shift changed no code. Backlog 30 (basement area) may ship by hosted-web rules; the web bundle was already rebuilt in 7d73003.
+- Report: flag audit count (23, unchanged), Privacy page wording for site notes, dashboard setting, studwise.ai access for scheduled runs.
+- Office updated for the five Quality roles. No new CEO orders.
+- Commits this shift: 1 (limit 6).
