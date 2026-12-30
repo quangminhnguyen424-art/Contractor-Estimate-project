@@ -41,7 +41,7 @@ export function House3D() {
     if (!aiAllowed) { notify('Studwise AI is off', 'Reading drawings sends the pages you pick to the AI. Turn it on under Settings, Studwise AI.'); return; }
     setBusy(true); try { setPlan(await pickPlan()); } catch (e) { notify('The file did not open', oops(e)); } finally { setBusy(false); }
   };
-  if (open) return <Workbench key={open.id ?? 'new'} start={open} uid={uid} onClose={() => { setOpen(null); void load(); }} />;
+  if (open) return <Workbench key={open.id ?? 'new'} start={open} uid={uid} others={(houses ?? []).filter((h) => h.id !== open.id)} onClose={() => { setOpen(null); void load(); }} />;
   if (plan) return <PickPages plan={plan} onCancel={() => { plan.close(); setPlan(null); }} onRead={(h) => { plan.close(); setPlan(null); setOpen(h); }} />;
   return (
     <Screen>
@@ -110,7 +110,7 @@ function PickPages({ plan, onRead, onCancel }: { plan: OpenPlan; onRead: (h: Ope
 
 type Tab = 'rooms' | 'roof' | 'takeoff' | 'share';
 /** One model: the 3D view beside what can be done with it. Changes save on their own. */
-function Workbench({ start, uid, onClose }: { start: Open; uid?: string; onClose: () => void }) {
+function Workbench({ start, uid, others, onClose }: { start: Open; uid?: string; others: SavedHouse[]; onClose: () => void }) {
   const { width } = useWindowDimensions(); const wide = width >= 1100;
   const [spec, setSpec] = useState(start.spec); const [notes, setNotes] = useState(start.notes); const [past, setPast] = useState<HouseSpec[]>([]); const [room, setRoom] = useState<string | null>(null); const [tab, setTab] = useState<Tab>('rooms'); const [level, setLevel] = useState(start.spec.levels[0].id);
   const [saved, setSaved] = useState<'saved' | 'saving' | 'off' | string>(start.sample ? 'off' : 'saving'); const id = useRef(start.id); const chain = useRef<Promise<unknown>>(Promise.resolve());
@@ -143,6 +143,12 @@ function Workbench({ start, uid, onClose }: { start: Open; uid?: string; onClose
         <Button kind="secondary" title="Undo" icon="arrow-undo" disabled={!past.length} onPress={undo} />
       </View>
       <Muted style={{ fontSize: 13 }}>{saved === 'saved' ? 'Saved' : saved === 'saving' ? 'Saving…' : saved === 'off' ? 'Sample house. It is saved once you change it.' : `Not saved: ${saved}`}</Muted>
+      {others.length || spec.before ? (
+        <Select<string> label="Before and after: the house as it is today" value={spec.before ? (others.find((h) => h.name === spec.before!.name)?.id ?? 'kept') : ''}
+          help="Read the existing drawings as their own model, then pick it here. Your client can flip between the two."
+          options={[{ value: '', label: 'None' }, ...(spec.before && !others.some((h) => h.name === spec.before!.name) ? [{ value: 'kept', label: spec.before.name }] : []), ...others.map((h) => ({ value: h.id, label: h.name }))]}
+          onChange={(id) => { if (id === 'kept') return; const h = others.find((x) => x.id === id); const { before: _old, ...now } = spec; if (!h) return change(now); const { before: _nested, ...was } = h.spec; change({ ...now, before: { ...was, name: h.name } }); }} />
+      ) : null}
       <Viewer spec={spec} room={room} onRoom={pick} onFinishes={(f) => change({ ...spec, finishes: f })} height={wide ? 560 : 520} />
       {issues.length || notes.length ? (
         <Card style={{ backgroundColor: C.warnBg }}>

@@ -9,6 +9,7 @@ const en = {
   noGl: 'This device cannot show 3D', noGlText: 'Open the link on another phone or computer. The rooms are listed below.', call: 'Call', sf: 'SF', forward: 'Walk forward', back: 'Walk back', left: 'Turn left', right: 'Turn right',
   f_lot: 'Your lot', f_foundation: 'Foundation', f_walls: 'Wall framing', f_floor: 'Floor framing', f_rafters: 'Roof framing', f_siding: 'Sheathing and siding', f_openings: 'Windows and doors', f_roofing: 'Roofing', f_interior: 'Interior finishes', f_yard: 'Landscaping', f_done: 'Your home, before it is built',
   save: 'Save video', saving: 'Making your video…', saved: 'Your video is in Downloads.', saveFailed: 'The video was not made. Try again in Chrome or Safari.',
+  tour: 'Room tour', day: 'Day', evening: 'Evening', night: 'Night', person: 'Person for scale', showBefore: 'See it today', showAfter: 'See it finished', beforeNote: 'This is the house as it is today.', ar: 'See it in AR', arHelp: 'Point your phone at a table or at the lot. Pinch to resize.', arMaking: 'Getting it ready…', arTable: 'On a table', arReal: 'Full size',
 };
 export type Words = typeof en;
 const vi: Words = {
@@ -21,6 +22,7 @@ const vi: Words = {
   noGl: 'Thiết bị này không hiển thị được 3D', noGlText: 'Mở liên kết trên điện thoại hoặc máy tính khác. Danh sách phòng ở bên dưới.', call: 'Gọi', sf: 'SF', forward: 'Đi tới', back: 'Đi lùi', left: 'Quay trái', right: 'Quay phải',
   f_lot: 'Khu đất', f_foundation: 'Móng', f_walls: 'Dựng khung tường', f_floor: 'Dựng khung sàn', f_rafters: 'Dựng khung mái', f_siding: 'Ván bao và ốp tường ngoài', f_openings: 'Cửa sổ và cửa đi', f_roofing: 'Lợp mái', f_interior: 'Hoàn thiện bên trong', f_yard: 'Sân vườn', f_done: 'Ngôi nhà của anh/chị, trước khi xây',
   save: 'Lưu video', saving: 'Đang tạo video…', saved: 'Video đã nằm trong thư mục Tải xuống.', saveFailed: 'Chưa tạo được video. Anh/chị thử lại bằng Chrome hoặc Safari.',
+  tour: 'Tour từng phòng', day: 'Ban ngày', evening: 'Chiều', night: 'Ban đêm', person: 'Người làm thước đo', showBefore: 'Xem hiện trạng', showAfter: 'Xem sau khi làm', beforeNote: 'Đây là nhà hiện nay.', ar: 'Xem bằng AR', arHelp: 'Hướng điện thoại vào mặt bàn hoặc lô đất. Chụm hai ngón để đổi kích thước.', arMaking: 'Đang chuẩn bị…', arTable: 'Đặt lên bàn', arReal: 'Kích thước thật',
 };
 const es: Words = {
   loading: 'Armando el modelo…', house: 'Toda la casa', noroof: 'Sin techo', cut: 'Corte', frame: 'Estructura', film: 'Ver la construcción', stop: 'Detener', views: 'Vistas', rooms: 'Cuartos', colors: 'Colores',
@@ -32,6 +34,7 @@ const es: Words = {
   noGl: 'Este dispositivo no puede mostrar 3D', noGlText: 'Abra el enlace en otro teléfono o computadora. Los cuartos están abajo.', call: 'Llamar', sf: 'SF', forward: 'Avanzar', back: 'Retroceder', left: 'Girar a la izquierda', right: 'Girar a la derecha',
   f_lot: 'Su terreno', f_foundation: 'Cimientos', f_walls: 'Estructura de paredes', f_floor: 'Estructura del piso', f_rafters: 'Estructura del techo', f_siding: 'Forro y fachada', f_openings: 'Ventanas y puertas', f_roofing: 'Techo', f_interior: 'Acabados interiores', f_yard: 'Jardín', f_done: 'Su casa, antes de construirla',
   save: 'Guardar video', saving: 'Creando su video…', saved: 'Su video está en Descargas.', saveFailed: 'No se pudo crear el video. Pruebe de nuevo en Chrome o Safari.',
+  tour: 'Recorrido por cuartos', day: 'Día', evening: 'Atardecer', night: 'Noche', person: 'Persona como escala', showBefore: 'Ver como está hoy', showAfter: 'Ver terminada', beforeNote: 'Así está la casa hoy.', ar: 'Ver en AR', arHelp: 'Apunte el teléfono a una mesa o al terreno. Pellizque para cambiar el tamaño.', arMaking: 'Preparando…', arTable: 'Sobre una mesa', arReal: 'Tamaño real',
 };
 export const WORDS = { en, vi, es };
 export type LangCode = keyof typeof WORDS;

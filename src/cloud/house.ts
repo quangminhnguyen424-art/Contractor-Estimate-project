@@ -31,7 +31,7 @@ export async function deleteHouse(uid: string, id: string) {
 }
 
 /** What the client gets: the model without the marks that say which sizes were a guess. */
-export const clientCopy = (s: HouseSpec, title: string): HouseSpec => ({ ...s, name: title.slice(0, 80), rooms: s.rooms.map(({ from: _from, ...r }) => r) });
+export const clientCopy = (s: HouseSpec, title: string): HouseSpec => ({ ...s, ...(s.before ? { before: clientCopy(s.before, 'Today') } : {}), name: title.slice(0, 80), rooms: s.rooms.map(({ from: _from, ...r }) => r) });
 export const houseLink = (token: string) => `${COMPANY.site}/model.html?t=${token}`;
 /** Makes the client's link. Older open links to the same model stop working. */
 export async function shareHouse(uid: string, modelId: string, spec: HouseSpec, by: { title: string; company: string; phone?: string }): Promise<string> {

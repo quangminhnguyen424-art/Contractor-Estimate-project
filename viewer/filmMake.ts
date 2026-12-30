@@ -13,7 +13,7 @@ export async function filmSize(): Promise<readonly [number, number] | null> {
   return null;
 }
 
-export interface FilmText { title: string; by: string; note: string; caption: (t: number) => string }
+export interface FilmText { /** Seconds of the room tour; 0 makes the film of the house being built. */ walk?: number; title: string; by: string; note: string; caption: (t: number) => string }
 /** Words over the picture, placed by the height so both sizes look the same. */
 function write(g: CanvasRenderingContext2D, w: number, h: number, t: number, progress: number, text: FilmText) {
   const u = h / 1080; const sans = 'Manrope, system-ui, sans-serif'; const serif = 'Newsreader, Georgia, serif';
@@ -33,10 +33,10 @@ export async function makeFilm(view: HouseView, canvas: HTMLCanvasElement, size:
   const source = new CanvasSource(page, { codec: 'avc', bitrate: QUALITY_HIGH });
   out.addVideoTrack(source, { frameRate: FPS });
   await document.fonts?.ready;
-  view.beginFilm(w, h);
+  view.beginFilm(w, h, !!text.walk);
   try {
     await out.start();
-    const times = filmTimes(view.length);
+    const times = filmTimes(text.walk || view.length);
     for (let i = 0; i < times.length; i++) {
       if (signal.aborted) { await out.cancel(); return null; }
       view.renderAt(times[i]); g.drawImage(canvas, 0, 0, w, h); write(g, w, h, times[i], (i + 1) / times.length, text);

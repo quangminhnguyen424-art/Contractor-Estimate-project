@@ -71,11 +71,14 @@ dialog h2{font-size:27px;line-height:1.15;margin-bottom:6px}dialog p{color:var(-
 dialog input[type=text]{display:block;width:100%;min-height:50px;margin-top:6px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;background:#fff}
 dialog .tick{display:flex;gap:12px;font-weight:500;align-items:flex-start;padding:4px 0}dialog .tick input{flex:none;width:24px;height:24px;margin-top:1px;accent-color:var(--ink)}
 dialog .row{display:flex;gap:10px;margin-top:20px}dialog .row .go{flex:1}dialog .quiet{min-height:48px;padding:0 16px;font-weight:700;border-radius:14px;background:var(--paper)}
+#arLinks a{text-decoration:none;display:inline-flex;align-items:center}
+.size{position:fixed;left:0;top:0;z-index:2;pointer-events:none;background:#F2862E;color:#1d1206;border-radius:99px;padding:3px 10px;font:700 13px Manrope,system-ui,sans-serif}
+@media (min-width:761px){body:not(.embed) #bar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);width:max-content}body:not(.embed) .view{padding:0 10px;font-size:13px}}
 #madeSoFar{width:100%;height:12px;margin-top:14px;accent-color:var(--orange)}
 #err{color:#a5321f;font-weight:600;margin-top:12px;min-height:1.4em}
 #tools{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;z-index:4}
 body.embed #top,body.embed #right,body.embed #tabs{display:none}body.embed #bar{bottom:auto;top:12px;flex-wrap:wrap;justify-content:center;width:max-content}body.embed .view{min-height:38px;padding:0 11px;font-size:13px}body.embed #note{bottom:20px;left:14px}
-body.walk #note,body.walk #labels,body.walk #bar,body.film #labels,body.film #panel,body.film #top{display:none}
+body.film #note,body.walk #note,body.walk #labels,body.walk #bar,body.film #labels,body.film #panel,body.film #top{display:none}
 @media (max-width:760px){
  #top{left:16px;top:calc(12px + env(safe-area-inset-top));max-width:calc(100vw - 190px)}#top h1{font-size:21px}#top p{font-size:12px}#right{right:12px;top:calc(12px + env(safe-area-inset-top));gap:6px}.pill{padding:0 13px}
  #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:min(46%,390px);border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
@@ -103,8 +106,10 @@ body.embed #note{top:auto;bottom:20px;font-size:11px;max-width:32%}body.embed #h
 <p id="note"></p>
 <div id="msg" role="status"><div><h1 class="serif" id="msgTitle" tabindex="-1"></h1><p id="msgText"></p><ul id="msgList" hidden></ul><button id="retry" class="go" type="button" hidden></button></div></div>
 <dialog id="making" aria-labelledby="makingTitle"><h2 class="serif" id="makingTitle"></h2><progress id="madeSoFar" max="1" value="0"></progress><div class="row"><button type="button" class="quiet" id="makingStop"></button></div></dialog>
+<dialog id="which"><h2 class="serif" id="whichTitle"></h2><div class="row"><button type="button" class="go" id="whichBuild"></button><button type="button" class="go" id="whichTour"></button><button type="button" class="quiet" id="whichNo"></button></div></dialog>
+<dialog id="arAsk"><h2 class="serif" id="arTitle"></h2><p id="arHelp" class="small"></p><div class="row" id="arLinks"></div><div class="row"><button type="button" class="quiet" id="arClose"></button></div></dialog>
 <dialog id="ask" aria-labelledby="askTitle"><form method="dialog"><h2 class="serif" id="askTitle"></h2><p id="askText"></p><label><span id="askName"></span><input type="text" id="who" maxlength="80" autocomplete="name"></label><label class="tick"><input type="checkbox" id="yes"><span id="askAgree"></span></label><p id="err" role="alert"></p><div class="row"><button type="button" class="quiet" id="no"></button><button type="submit" class="go" id="send"></button></div></form></dialog>
 <script src="/cloud-config.js"></script>
-<script src="/model.js?v=5b48140e50"></script>
+<script src="/model.js?v=4b6ae637fb"></script>
 </body>
 </html>

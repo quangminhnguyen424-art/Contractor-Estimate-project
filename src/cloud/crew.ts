@@ -38,6 +38,13 @@ export async function getSites(): Promise<JobSite[]> {
   return (data ?? []) as JobSite[];
 }
 
+/** Whether this account may try 3D from drawings (the server still checks every read). */
+export function useTry3d(userId: string | undefined) {
+  const [yes, set] = useState(false);
+  useEffect(() => { if (userId) rpc<boolean>('can_try_3d').then((v) => set(v === true), () => set(false)); }, [userId]);
+  return !!userId && yes;
+}
+
 const listeners = new Set<() => void>();
 const changed = () => listeners.forEach((f) => f());
 /** Whether the signed-in account is an employee. undefined while finding out; null when it cannot be read. */

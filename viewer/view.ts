@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { tourAt, tourLength, tourStops, type TourStop } from '../src/engine/house/tour';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
@@ -37,10 +38,18 @@ const GRADE = {
     }`,
 };
 
+export type Time = 'day' | 'evening' | 'night';
+/** Morning-to-night light. polar and turn place the sun (or the moon); glow is the lamps seen through the windows. */
+const TIMES: Record<Time, { sun: string; power: number; env: number; fill: number; exposure: number; sky: string; fog: string; polar: number; turn: number; glow: number }> = {
+  day: { sun: '#ffe7c6', power: 3.25, env: 1, fill: 1, exposure: 1, sky: '#ffffff', fog: '#b9c6c6', polar: 56, turn: -42, glow: 0 },
+  evening: { sun: '#ff9a55', power: 2.6, env: 0.6, fill: 0.7, exposure: 0.95, sky: '#e9a37c', fog: '#a9897c', polar: 82, turn: -68, glow: 0.55 },
+  night: { sun: '#8fa8d8', power: 0.35, env: 0.16, fill: 0.28, exposure: 0.9, sky: '#1a2440', fog: '#141b2c', polar: 40, turn: 40, glow: 1.1 },
+};
+
 /** Light levels outdoors and indoors. */
 const OUT = { env: 0.6, fill: 0.12, exposure: 0.92 }; const IN = { env: 0.55, fill: 0.3, exposure: 0.86 };
 const SKY = /* glsl */ `
-  varying vec3 d; uniform vec3 sun; uniform float calm;
+  varying vec3 d; uniform vec3 sun; uniform vec3 tint; uniform float calm;
   float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
   float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 17.; a *= .5; } return s; }
@@ -52,7 +61,8 @@ const SKY = /* glsl */ `
     c += vec3(1.,.86,.62) * (pow(glow, 12.) * .10 + pow(glow, 260.) * mix(.9, 5., calm));
     c = mix(c, mix(vec3(.72,.78,.80), land, calm), smoothstep(.01, -.05, v.y));
     gl_FragColor = vec4(c, 1.0);
-  }`;
+    gl_FragColor.rgb *= tint;
+}`;
 
 export class HouseView {
   readonly renderer: THREE.WebGLRenderer;
@@ -66,6 +76,8 @@ export class HouseView {
   private dirty = true; private last = 0; private slow = 0; private fast = true; private moved = 0;
   private fly: { t: number; for: number; p0: THREE.Vector3; p1: THREE.Vector3; q0: THREE.Vector3; q1: THREE.Vector3 } | null = null;
   private keys = new Set<string>(); private yaw = 0; private pitch = 0; private film: { start: number } | null = null;
+  private tour: { start: number; stops: TourStop[]; at: number; yaw: number } | null = null; private person: THREE.Group | null = null;
+  time: Time = 'day'; scale = false;
   mode: Mode = 'house'; selected: string | null = null; walking = false; quality: 'high' | 'low';
   /** The page listens here. */
   onPick: (room: string | null) => void = () => {}; onFrame: () => void = () => {}; onFilm: (t: number, done: boolean) => void = () => {}; onMode: () => void = () => {};
@@ -99,7 +111,7 @@ export class HouseView {
   /** Daylight: a sky with soft clouds lights everything, and a sun gives the shadows. */
   private sky() {
     const dir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(56), THREE.MathUtils.degToRad(-42));
-    const dome = (calm: number) => new THREE.Mesh(new THREE.SphereGeometry(700, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: dir }, calm: { value: calm } }, vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: SKY }));
+    const dome = (calm: number) => new THREE.Mesh(new THREE.SphereGeometry(700, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: dir }, calm: { value: calm }, tint: { value: new THREE.Color('#ffffff') } }, vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: SKY }));
     const sky = (this.dome = dome(0)); sky.userData.noAO = true; sky.frustumCulled = false; sky.renderOrder = -1; this.scene.add(sky); this.sun.userData.dir = dir;
     // The light that bounces around is the same sky with less blue in it, or white walls would turn blue.
     const lit = new THREE.Scene(); lit.add(dome(1));
@@ -131,7 +143,7 @@ export class HouseView {
       this.house.add(body, glow); this.picks.push(body, glow);
     }
     const R = this.built.radius + 24; const cam = this.sun.shadow.camera; Object.assign(cam, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 260 }); cam.updateProjectionMatrix();
-    this.sun.position.copy(this.sun.userData.dir).multiplyScalar(120); this.controls.minDistance = 6; this.controls.maxDistance = this.built.radius * 7;
+    this.light(this.inside); this.controls.minDistance = 6; this.controls.maxDistance = this.built.radius * 7;
     if (this.selected && !spec.rooms.some((r) => r.id === this.selected)) this.selected = null;
     this.show(); if (!keep) this.home(false);
   }
@@ -175,7 +187,7 @@ export class HouseView {
 
   // ---- What is showing ----
   private show(film = false) {
-    const lvl = this.mode.startsWith('level:') ? Number(this.mode.slice(6)) : null; const all = film || this.walking; const mode = all ? 'house' : this.mode;
+    const lvl = this.mode.startsWith('level:') ? Number(this.mode.slice(6)) : null; const all = film || this.walking || !!this.tour; const mode = all ? 'house' : this.mode;
     for (const o of this.house.children) {
       const layer = o.userData.layer as string | undefined; if (!layer) continue;
       const [kind, n] = layer.split(':'); const i = kind.startsWith('L') ? Number(kind.slice(1)) : Number(n);
@@ -197,7 +209,7 @@ export class HouseView {
     const deep = !!l && l.elevation < -2 && !all; if (this.lawn) this.lawn.visible = !deep; for (const o of this.house.children) if (o.userData.layer === 'site' && deep) o.visible = false;
     for (const p of this.picks) if (!p.userData.body) (p.material as THREE.MeshBasicMaterial).opacity = p.userData.room === this.selected && !this.walking && !film ? 0.34 : 0;
     if (!film) clock.uT.value = 1e6;
-    this.renderer.shadowMap.needsUpdate = true; this.touch(); this.onMode();
+    this.figure(); this.renderer.shadowMap.needsUpdate = true; this.touch(); this.onMode();
   }
   /** Where to slice the house in half: through the middle, but never along a wall. */
   private slice() {
@@ -223,11 +235,11 @@ export class HouseView {
   /** The size being drawn: the screen's, or a video's while one is being made. */
   private box(): [number, number] { return this.fixed ?? [this.canvas.clientWidth || 1, this.canvas.clientHeight || 1]; }
   /** Stops the screen and draws at a video's size until endFilm. */
-  beginFilm(w: number, h: number) { this.set('house'); this.renderer.setAnimationLoop(null); this.fixed = [w, h]; this.film = { start: 0 }; this.controls.enabled = false; this.show(true); this.resize(); }
+  beginFilm(w: number, h: number, walk = false) { this.set('house'); this.renderer.setAnimationLoop(null); this.fixed = [w, h]; this.controls.enabled = false; if (walk) { this.tour = { start: 0, stops: this.tourStops, at: -1, yaw: 0 }; this.show(); } else { this.film = { start: 0 }; this.show(true); } this.resize(); }
   endFilm() { this.fixed = null; this.stopFilm(); this.resize(); this.set('house'); this.renderer.setAnimationLoop((now) => this.loop(now)); }
   private lens() {
     const [w, h] = this.box(); const i = this.insets; this.camera.aspect = w / h;
-    if (this.walking || this.film) this.camera.clearViewOffset(); else this.camera.setViewOffset(w, h, (i.right - i.left) / 2, (i.bottom - i.top) / 2, w, h);
+    if (this.walking || this.film || this.tour) this.camera.clearViewOffset(); else this.camera.setViewOffset(w, h, (i.right - i.left) / 2, (i.bottom - i.top) / 2, w, h);
     this.camera.updateProjectionMatrix();
   }
   /** How far back to stand so something this wide and tall fits what the panels leave. */
@@ -251,7 +263,61 @@ export class HouseView {
     else this.fly = { t: 0, for: 0.9, p0: this.camera.position.clone(), p1: p, q0: this.controls.target.clone(), q1: q };
     this.touch();
   }
-  private light(inside: boolean) { const l = inside ? IN : OUT; this.scene.environmentIntensity = l.env; this.fill.intensity = l.fill; this.renderer.toneMappingExposure = l.exposure; }
+  private inside = false;
+  private light(inside: boolean) {
+    this.inside = inside; const l = inside ? IN : OUT; const t = TIMES[this.time];
+    this.scene.environmentIntensity = l.env * t.env; this.fill.intensity = l.fill * t.fill; this.renderer.toneMappingExposure = l.exposure * t.exposure;
+    this.sun.color.set(t.sun); this.sun.intensity = t.power; (this.dome.material as THREE.ShaderMaterial).uniforms.tint.value.set(t.sky); (this.scene.fog as THREE.Fog).color.set(t.fog);
+    const dir = (this.sun.userData.dir as THREE.Vector3).setFromSphericalCoords(1, THREE.MathUtils.degToRad(t.polar), THREE.MathUtils.degToRad(t.turn));
+    this.sun.position.copy(dir).multiplyScalar(120);
+    // After dark the windows of a lived-in house glow from the street.
+    for (const [k, m] of this.mats) if (k.startsWith('glass')) { m.emissive.set('#ffc979'); m.emissiveIntensity = inside ? 0 : t.glow; }
+    this.renderer.shadowMap.needsUpdate = true; this.touch();
+  }
+  setTime(t: Time) { this.time = t; this.light(this.inside); this.onMode(); }
+
+  /** A grown person (5 ft 9 in) standing in the chosen room, or by the front of the house, to judge sizes by. */
+  setScale(on: boolean) { this.scale = on; this.figure(); this.renderer.shadowMap.needsUpdate = true; this.touch(); this.onMode(); }
+  private figure() {
+    if (!this.person) {
+      if (!this.scale) return;
+      const skin = new THREE.MeshStandardMaterial({ color: '#d98b4a', roughness: 0.75 }); const g = new THREE.Group();
+      const add = (geo: THREE.BufferGeometry, x: number, y: number) => { const m = new THREE.Mesh(geo, skin); m.position.set(x, y, 0); m.castShadow = true; g.add(m); };
+      add(new THREE.CapsuleGeometry(0.22, 2.3, 4, 10), -0.26, 1.37); add(new THREE.CapsuleGeometry(0.22, 2.3, 4, 10), 0.26, 1.37); add(new THREE.CapsuleGeometry(0.55, 1.35, 6, 14), 0, 3.75); add(new THREE.SphereGeometry(0.42, 18, 14), 0, 5.33);
+      this.scene.add((this.person = g));
+    }
+    const r = this.spec.rooms.find((x) => x.id === this.selected); this.person.visible = this.scale && !this.walking && !this.tour && !this.film;
+    if (r) { const [a, b, c, d] = mainRect(r.poly); this.person.position.set((a + c) / 2 - this.built.center[0], levelOf(this.spec, r.level).elevation, this.built.center[1] - (b + d) / 2); }
+    else { const [x0, y0, x1] = boundsOf(this.spec.rooms.flatMap((v) => v.poly)); this.person.position.set(x0 + (x1 - x0) * 0.2 - this.built.center[0], 0, this.built.center[1] - y0 + 5); }
+  }
+  /** Points on the page for the two measurements of a room. */
+  sizes(r: HouseRoom) {
+    const [a, b, c, d] = mainRect(r.poly); const y = levelOf(this.spec, r.level).elevation + 0.3; const [cx, cy] = this.built.center;
+    return [{ feet: c - a, at: this.project((a + c) / 2 - cx, y, cy - b - 0.8) }, { feet: d - b, at: this.project(a + 0.8 - cx, y, cy - (b + d) / 2) }];
+  }
+  private project(x: number, y: number, z: number) { const v = new THREE.Vector3(x, y, z).project(this.camera); return { x: ((v.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - v.y) / 2) * this.canvas.clientHeight, on: v.z < 1 }; }
+
+  /** The house itself, in metres, for a phone to place in the real world. `size` 1 is life size. */
+  forAR(size: number): THREE.Scene {
+    const out = new THREE.Scene(); const g = new THREE.Group(); g.scale.setScalar(0.3048 * size);
+    this.house.updateMatrixWorld(true);
+    for (const o of this.house.children) {
+      const layer = (o.userData.layer as string | undefined) ?? ''; if (!layer || layer.startsWith('frame') || layer === 'site' || layer.startsWith('in')) continue; // furniture is unseen from outside and weighs most
+      o.traverse((m) => { const mesh = m as THREE.Mesh; if (!mesh.isMesh || (mesh as THREE.InstancedMesh).isInstancedMesh || !(mesh.material as THREE.MeshStandardMaterial).isMeshStandardMaterial) return; const copy = new THREE.Mesh(mesh.geometry, mesh.material); copy.applyMatrix4(mesh.matrixWorld); g.add(copy); });
+    }
+    out.add(g); return out;
+  }
+
+  // ---- The tour ----
+  get touring() { return !!this.tour; }
+  get tourStops() { return tourStops(this.spec); }
+  get tourSeconds() { return tourLength(this.tourStops); }
+  playTour() { this.set('house'); this.tour = { start: performance.now(), stops: this.tourStops, at: -1, yaw: 0 }; this.controls.enabled = false; this.fly = null; this.show(); this.visit(0); }
+  private visit(t: number) {
+    const tour = this.tour!; const { stop, turn, index } = tourAt(tour.stops, t);
+    if (index !== tour.at) { tour.at = index; this.selected = stop.room; const { eye, to } = standpoint(this.spec, stop.room); this.stand(eye, to); tour.yaw = this.yaw; this.onPick(stop.room); }
+    this.yaw = tour.yaw + (turn - 0.5) * 1.5; this.face();
+  }
 
   /** Stand in a room at eye height. Drag to look, arrow keys or the page's pad to walk. */
   enter(id: string) {
@@ -282,7 +348,7 @@ export class HouseView {
     el.addEventListener('pointerdown', (e) => { from = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY }; this.fly = null; if (this.walking) el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', (e) => { if (!from || !this.walking) return; this.yaw += (e.clientX - from.lx) * 0.0045; this.pitch = Math.max(-1.1, Math.min(1.1, this.pitch + (e.clientY - from.ly) * 0.0045)); from.lx = e.clientX; from.ly = e.clientY; this.face(); });
     el.addEventListener('pointerup', (e) => {
-      const f = from; from = null; if (!f || Math.hypot(e.clientX - f.x, e.clientY - f.y) > 7 || this.walking) return; if (this.film) { this.set('house'); return; }
+      const f = from; from = null; if (!f || Math.hypot(e.clientX - f.x, e.clientY - f.y) > 7 || this.walking) return; if (this.film || this.tour) { this.set('house'); return; }
       const b = el.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1), this.camera);
       const lvl = this.mode.startsWith('level:') ? this.spec.levels[Number(this.mode.slice(6))].id : null; const mine = (o: THREE.Object3D) => !lvl || this.spec.rooms.find((r) => r.id === o.userData.room)?.level === lvl;
       const hit = ray.intersectObjects(this.picks.filter((o) => !!o.userData.body === !lvl && mine(o)))[0]; if (hit) this.select(hit.object.userData.room); else if (this.selected) this.select(null, false);
@@ -296,9 +362,10 @@ export class HouseView {
   get length() { return this.built.total + 6; }
   get steps() { return this.built.steps; }
   play() { this.selected = null; this.walking = false; this.room.intensity = 0; this.light(false); this.mode = 'house'; this.film = { start: performance.now() }; this.controls.enabled = false; this.show(true); this.lens(); this.onPick(null); }
-  stopFilm() { if (!this.film) return; this.film = null; clock.uT.value = 1e6; this.controls.enabled = true; this.lens(); this.onFilm(0, true); }
+  stopFilm() { if (this.tour) { this.tour = null; this.room.intensity = 0; this.selected = null; this.controls.enabled = true; this.light(false); this.lens(); this.onFilm(0, true); } if (!this.film) return; this.film = null; clock.uT.value = 1e6; this.controls.enabled = true; this.lens(); this.onFilm(0, true); }
   /** Draws the film at one moment. The same moment always gives the same picture, so a film can be exported frame by frame. */
   renderAt(t: number) {
+    if (this.tour) { this.visit(t); this.render(); return; }
     if (!this.film) { this.film = { start: 0 }; this.show(true); }
     this.pose(t); this.renderer.shadowMap.needsUpdate = true; this.render();
   }
@@ -312,6 +379,7 @@ export class HouseView {
   private loop(now: number) {
     const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
     if (this.film) { const t = (now - this.film.start) / 1000; if (t >= this.length) { this.set('house'); return; } this.pose(t); this.renderer.shadowMap.needsUpdate = true; this.onFilm(t, false); this.draw(dt); return; }
+    if (this.tour) { const t = (now - this.tour.start) / 1000; if (t >= tourLength(this.tour.stops)) { this.set('house'); return; } this.visit(t); this.onFilm(t, false); this.draw(dt); return; }
     if (this.fly) { const f = this.fly; f.t = Math.min(1, f.t + dt / f.for); const k = 1 - (1 - f.t) ** 3; this.camera.position.lerpVectors(f.p0, f.p1, k); this.controls.target.lerpVectors(f.q0, f.q1, k); if (f.t >= 1) this.fly = null; this.touch(); }
     if (this.walking) this.step(dt); else if (this.controls.enabled) this.controls.update();
     // Slow machines drop the soft shading while things move and bring it back when they stop.

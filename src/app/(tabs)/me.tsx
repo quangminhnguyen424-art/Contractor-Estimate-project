@@ -1,6 +1,8 @@
+import { useTry3d } from '@/cloud/crew';
+import { COMPANY } from '@/engine/company';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Image, Platform, Pressable, View } from 'react-native';
+import { Image, Platform, Pressable, View, Linking } from 'react-native';
 
 import { useCloud } from '@/cloud/CloudProvider';
 import { FEATURES } from '@/engine/features';
@@ -20,6 +22,7 @@ export default function Me() {
   const { profile, team = [], aiAllowed, apiKey, presets, inbox = [], projects } = useApp();
   const receiptsWaiting = inbox.filter((x) => x.status === 'new').length;
   const cloud = useCloud();
+  const try3d = useTry3d(cloud.user?.id);
   const wide = useWide();
   const { language } = useLanguage();
   if (!profile) return null;
@@ -70,6 +73,7 @@ export default function Me() {
         <ListRow title="Money sheet" right={projects.length ? (projects.length === 1 ? '1 job' : `${projects.length} jobs`) : undefined} onPress={() => router.push('/books')} />
         <ListRow title="Crew and subs" right={team.length ? String(team.length) : undefined} onPress={() => router.push('/team')} />
         <ListRow title="Time clock" onPress={() => router.push('/timeclock')} />
+        {try3d && Platform.OS !== 'web' ? <ListRow title="3D from drawings" sub="Opens in your browser" onPress={() => void Linking.openURL(`${COMPANY.site}/app/model3d?try3d=1`)} /> : null}
         {FEATURES.house3d && Platform.OS === 'web' ? <ListRow title="3D from drawings" onPress={() => router.push('/model3d')} /> : null}
         <ListRow title="ADU check page" onPress={() => router.push('/adu')} />
         <ListRow title="Connected apps" onPress={() => router.push('/connections')} />

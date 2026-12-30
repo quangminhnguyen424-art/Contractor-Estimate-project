@@ -3402,5 +3402,8 @@
   "{0}, {1} – now · away from the job": "{0}, {1} – bây giờ · xa công trình",
   "{0}, {1} – now · no location": "{0}, {1} – bây giờ · không có vị trí",
   "{0}, {1} – {2} · away from the job": "{0}, {1} – {2} · xa công trình",
-  "{0}, {1} – {2} · no location": "{0}, {1} – {2} · không có vị trí"
+  "{0}, {1} – {2} · no location": "{0}, {1} – {2} · không có vị trí",
+  "Before and after: the house as it is today": "Trước và sau: nhà hiện trạng",
+  "Opens in your browser": "Mở trong trình duyệt",
+  "Read the existing drawings as their own model, then pick it here. Your client can flip between the two.": "Đọc bản vẽ hiện trạng thành một mô hình riêng, rồi chọn ở đây. Khách có thể gạt qua lại giữa hai cái."
 }

@@ -47,7 +47,7 @@ export interface Finishes {
 }
 export interface HouseSpec {
   v: 1; name: string; levels: HouseLevel[]; rooms: HouseRoom[]; walls: HouseWall[]; openings: HouseOpening[]; roofs: HouseRoof[];
-  decks: HouseDeck[]; stairs: HouseStair[]; /** Pairs of rooms with no wall between them. */ open: [string, string][]; finishes: Finishes;
+  decks: HouseDeck[]; stairs: HouseStair[]; /** The house as it is today, for a remodel: shown beside the new one. Never has a `before` of its own. */ before?: HouseSpec; /** Pairs of rooms with no wall between them. */ open: [string, string][]; finishes: Finishes;
 }
 
 export const EXT_T = 0.5; // exterior wall, feet
@@ -107,7 +107,13 @@ export function cleanFinishes(raw: unknown, base: Finishes = DEFAULT_FINISHES): 
 }
 
 /** Turns anything (an AI answer, a saved file, a shared link) into a safe spec, or null when there is no house in it. */
+/** A house from anywhere (a file, the AI, another device) made safe to draw, with the earlier house if it carries one. */
 export function cleanHouse(raw: unknown): HouseSpec | null {
+  const s = cleanOne(raw); if (!s) return null;
+  const was = obj(raw).before; const before = was ? cleanOne(was) : null;
+  return before ? { ...s, before } : s;
+}
+function cleanOne(raw: unknown): HouseSpec | null {
   const h = obj(raw);
   const ids = () => { const used = new Set<string>(); return (v: unknown, d: string) => { let id = typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : d; while (used.has(id)) id = `${id.slice(0, 34)}_${used.size}`; used.add(id); return id; }; };
   const lid = ids();
