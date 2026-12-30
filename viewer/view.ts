@@ -195,17 +195,23 @@ export class HouseView {
   /** Room taken by the page's own panels, so the house sits in the middle of what is left. */
   inset(i: Partial<HouseView['insets']>) { Object.assign(this.insets, i); this.resize(); }
   resize() {
-    const w = this.canvas.clientWidth || 1; const h = this.canvas.clientHeight || 1; const dpr = Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.5);
+    const [w, h] = this.box(); const dpr = this.fixed ? 1 : Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.5);
     this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(dpr); this.composer.setSize(w, h); this.lens(); this.touch();
   }
+  private fixed: [number, number] | null = null;
+  /** The size being drawn: the screen's, or a video's while one is being made. */
+  private box(): [number, number] { return this.fixed ?? [this.canvas.clientWidth || 1, this.canvas.clientHeight || 1]; }
+  /** Stops the screen and draws at a video's size until endFilm. */
+  beginFilm(w: number, h: number) { this.set('house'); this.renderer.setAnimationLoop(null); this.fixed = [w, h]; this.film = { start: 0 }; this.controls.enabled = false; this.show(true); this.resize(); }
+  endFilm() { this.fixed = null; this.stopFilm(); this.resize(); this.set('house'); this.renderer.setAnimationLoop((now) => this.loop(now)); }
   private lens() {
-    const w = this.canvas.clientWidth || 1; const h = this.canvas.clientHeight || 1; const i = this.insets; this.camera.aspect = w / h;
+    const [w, h] = this.box(); const i = this.insets; this.camera.aspect = w / h;
     if (this.walking || this.film) this.camera.clearViewOffset(); else this.camera.setViewOffset(w, h, (i.right - i.left) / 2, (i.bottom - i.top) / 2, w, h);
     this.camera.updateProjectionMatrix();
   }
   /** How far back to stand so something this wide and tall fits what the panels leave. */
   private back(wide: number, tall: number) {
-    const w = this.canvas.clientWidth || 1; const h = this.canvas.clientHeight || 1; const i = this.insets; const t = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * 2;
+    const [w, h] = this.box(); const i = this.insets; const t = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * 2;
     return Math.max(tall / (t * Math.max(0.35, (h - i.top - i.bottom) / h)), wide / (t * (w / h) * Math.max(0.35, (w - i.left - i.right) / w)));
   }
   home(move = true) {

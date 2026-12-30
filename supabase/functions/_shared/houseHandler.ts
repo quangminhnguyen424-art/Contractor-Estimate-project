@@ -19,10 +19,12 @@ export async function handleHouse(req: Request, d: HouseDeps): Promise<Response>
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
   const key = d.env('ANTHROPIC_API_KEY') ?? '';
-  // Off until the owner switches it on: HOUSE_3D_ON=1 on the server.
-  if (d.env('HOUSE_3D_ON') !== '1' || !key) return json({ error: 'Reading drawings is not switched on yet.', code: 'off' }, 503);
+  // Off until the owner switches it on: HOUSE_3D_ON=1 is everyone; until then only the accounts in house_testers.
+  const off = () => json({ error: 'Reading drawings is not switched on yet.', code: 'off' }, 503);
+  if (!key) return off();
   const user = await d.user(req);
   if (!user) return json({ error: 'Please sign in again.' }, 401);
+  if (d.env('HOUSE_3D_ON') !== '1' && (await d.rpc('house_tester', { p_user: user })).data !== true) return off();
 
   const text = await req.text();
   if (text.length > MAX_BODY) return json({ error: 'That is too much to send at once. Pick fewer pages.' }, 413);

@@ -23,6 +23,6 @@ describe('the 3D model page', () => {
     for (const f of files) if (!own.test(f)) expect(/from '[^']*(engine\/house|cloud\/house|web\/House|\.\/house\/)/.test(read(f)), f).toBe(false);
     expect(read('src/app/model3d.tsx')).toContain('<Redirect href="/" />');
   });
-  it('is switched off until the owner turns it on', () => { expect(read('src/engine/features.ts')).toContain("house3d: process.env.EXPO_PUBLIC_HOUSE3D === '1'"); expect(read('src/engine/features.ts')).toMatch(/houseRenders: false/); expect(read('supabase/functions/_shared/houseHandler.ts')).toContain("d.env('HOUSE_3D_ON') !== '1'"); });
+  it('is switched off until the owner turns it on', () => { expect(read('src/engine/features.ts')).toContain("house3d: process.env.EXPO_PUBLIC_HOUSE3D === '1' || tryingNow()"); expect(read('src/engine/features.ts')).toMatch(/houseRenders: false/); expect(read('supabase/functions/_shared/houseHandler.ts')).toContain("d.env('HOUSE_3D_ON') !== '1' && (await d.rpc('house_tester'"); });
   it('a client link does not open inside another site’s frame', () => expect(read('viewer/page.ts')).toContain('window.top !== window.self'));
 });

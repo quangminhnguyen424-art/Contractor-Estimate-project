@@ -12,6 +12,7 @@ const common = { absWorkingDir: root, bundle: true, minify: true, format: 'iife'
 const out = { 'model.html': fs.readFileSync(path.join(root, 'viewer/page.html')) };
 const js = async (name, entry, credit) => { const r = await build({ ...common, entryPoints: [entry] }); out[name] = Buffer.concat([Buffer.from(`/* ${credit} */\n`), Buffer.from(r.outputFiles[0].contents)]); };
 await js('model.js', 'viewer/page.ts', 'Studwise 3D model. Includes three.js (MIT, threejs.org).');
+await js('film.js', 'viewer/filmMake.ts', 'Studwise video export. Includes Mediabunny (MPL-2.0, github.com/Vanilagy/mediabunny).');
 await js('plan-pdf.js', 'viewer/planPdf.ts', 'Studwise plan reader. Includes PDF.js (Apache-2.0, mozilla.github.io/pdf.js).');
 await js('plan-pdf-worker.js', 'viewer/planPdfWorker.ts', 'PDF.js worker (Apache-2.0, mozilla.github.io/pdf.js).');
 const v = createHash('sha256').update(out['model.js']).digest('hex').slice(0, 10);

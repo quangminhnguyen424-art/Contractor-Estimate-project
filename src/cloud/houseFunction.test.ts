@@ -34,6 +34,14 @@ describe('who may read a drawing set', () => {
     expect((await t.call(sort)).status).toBe(status);
     expect(t.fetchMock).not.toHaveBeenCalled();
   });
+  it('before it is on for everyone, only listed testers may read', async () => {
+    const other = setup({ env: { HOUSE_3D_ON: '' }, rpc: { house_tester: { data: false } } });
+    expect((await other.call(sort)).status).toBe(503);
+    expect(other.fetchMock).not.toHaveBeenCalled();
+    const tester = setup({ env: { HOUSE_3D_ON: '' }, rpc: { house_tester: { data: true } } });
+    expect((await tester.call(sort)).status).toBe(200);
+    expect(tester.rpc).toHaveBeenCalledWith('house_tester', { p_user: 'u1' });
+  });
   it('the number of reads comes from the server settings when set', () => {
     expect(readsFor('pro', () => undefined)).toBe(1);
     expect(readsFor('team', () => undefined)).toBe(10);

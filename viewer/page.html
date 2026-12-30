@@ -62,7 +62,7 @@ select.pill{appearance:none;border:0;padding-right:18px}
 #hint{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 14px;border-radius:12px;background:rgba(15,43,36,.82);color:#fff;font-size:13.5px;text-align:center}
 #cap{position:fixed;left:24px;bottom:calc(104px + env(safe-area-inset-bottom));color:#fff;text-shadow:0 2px 14px rgba(15,43,36,.7)}
 #cap b{display:block;font-size:40px;line-height:1.05}#cap i{display:block;height:4px;width:240px;margin-top:12px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}#cap i::after{content:"";display:block;height:100%;width:100%;background:var(--orange);transform-origin:left;transform:scaleX(var(--k,0))}
-#note{position:fixed;left:20px;bottom:calc(28px + env(safe-area-inset-bottom));font-size:12px;color:#fff;text-shadow:0 1px 6px rgba(15,43,36,.8)}
+#note{position:fixed;left:20px;bottom:calc(92px + env(safe-area-inset-bottom));font-size:12px;color:#fff;text-shadow:0 1px 6px rgba(15,43,36,.8)}
 #msg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--paper);text-align:center;z-index:9;overflow:auto}
 #msg div{max-width:420px}#msg h1{font-size:30px;line-height:1.15;margin-bottom:8px}#msg .go{margin-top:20px}#msg ul{list-style:none;text-align:left;margin-top:20px}#msg li{padding:6px 0;border-bottom:1px solid var(--line)}
 dialog{margin:auto;border:0;border-radius:22px;padding:24px;width:min(440px,calc(100% - 32px));box-shadow:var(--shadow);color:var(--ink)}
@@ -71,9 +71,10 @@ dialog h2{font-size:27px;line-height:1.15;margin-bottom:6px}dialog p{color:var(-
 dialog input[type=text]{display:block;width:100%;min-height:50px;margin-top:6px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;background:#fff}
 dialog .tick{display:flex;gap:12px;font-weight:500;align-items:flex-start;padding:4px 0}dialog .tick input{flex:none;width:24px;height:24px;margin-top:1px;accent-color:var(--ink)}
 dialog .row{display:flex;gap:10px;margin-top:20px}dialog .row .go{flex:1}dialog .quiet{min-height:48px;padding:0 16px;font-weight:700;border-radius:14px;background:var(--paper)}
+#madeSoFar{width:100%;height:12px;margin-top:14px;accent-color:var(--orange)}
 #err{color:#a5321f;font-weight:600;margin-top:12px;min-height:1.4em}
 #tools{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;z-index:4}
-body.embed #top,body.embed #right,body.embed #tabs{display:none}body.embed #bar{bottom:auto;top:12px}body.embed #note{bottom:20px;left:14px}
+body.embed #top,body.embed #right,body.embed #tabs{display:none}body.embed #bar{bottom:auto;top:12px;flex-wrap:wrap;justify-content:center;width:max-content}body.embed .view{min-height:38px;padding:0 11px;font-size:13px}body.embed #note{bottom:20px;left:14px}
 body.walk #labels,body.walk #bar,body.film #labels,body.film #panel,body.film #top{display:none}
 @media (max-width:760px){
  #top{left:16px;top:calc(12px + env(safe-area-inset-top));max-width:calc(100vw - 190px)}#top h1{font-size:21px}#top p{font-size:12px}#right{right:12px;top:calc(12px + env(safe-area-inset-top));gap:6px}.pill{padding:0 13px}
@@ -101,6 +102,7 @@ body.embed #note{top:auto;bottom:20px;font-size:11px;max-width:32%}body.embed #h
 <div id="cap" hidden><b class="serif"></b><i></i></div>
 <p id="note"></p>
 <div id="msg" role="status"><div><h1 class="serif" id="msgTitle" tabindex="-1"></h1><p id="msgText"></p><ul id="msgList" hidden></ul><button id="retry" class="go" type="button" hidden></button></div></div>
+<dialog id="making" aria-labelledby="makingTitle"><h2 class="serif" id="makingTitle"></h2><progress id="madeSoFar" max="1" value="0"></progress><div class="row"><button type="button" class="quiet" id="makingStop"></button></div></dialog>
 <dialog id="ask" aria-labelledby="askTitle"><form method="dialog"><h2 class="serif" id="askTitle"></h2><p id="askText"></p><label><span id="askName"></span><input type="text" id="who" maxlength="80" autocomplete="name"></label><label class="tick"><input type="checkbox" id="yes"><span id="askAgree"></span></label><p id="err" role="alert"></p><div class="row"><button type="button" class="quiet" id="no"></button><button type="submit" class="go" id="send"></button></div></form></dialog>
 <script src="/cloud-config.js"></script>
 <script src="/model.js"></script>

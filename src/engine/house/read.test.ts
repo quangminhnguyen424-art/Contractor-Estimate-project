@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { assembleHouse, feet, pickSheets, readLevel, readOutside, sheetFromText, sheetsFromReply, snapper, withoutContacts } from './read';
+import { assembleHouse, feet, floorEntries, onePerPage, pickSheets, readLevel, readOutside, sheetFromText, sheetsFromReply, snapper, withoutContacts } from './read';
 import { houseBounds, roomOf } from './spec';
 
 // Answers in the shape the AI is asked for, for a made-up two-storey house (nobody's real plan).
@@ -33,6 +33,16 @@ describe('sorting the sheets', () => {
     expect(sheetFromText('A3 EXTERIOR ELEVATIONS')).toEqual({ kind: 'elevation' });
     expect(sheetFromText('S1 FOUNDATION PLAN')).toEqual({ kind: 'other' });
     expect(sheetFromText('E1 ELECTRICAL FLOOR PLAN')).toEqual({ kind: 'other' });
+  });
+  it('sees two floor plans drawn on one sheet', () => {
+    expect(sheetFromText('A2.1 1ST FLOOR PLAN LOFT PLAN')).toEqual({ kind: 'floor', level: 'First floor', also: 'Loft' });
+    expect(sheetFromText('LOFT PLAN 1ST FLOOR PLAN')).toEqual({ kind: 'floor', level: 'First floor', also: 'Loft' });
+  });
+  it('reads each of them, and keeps them on their one page for the screen', () => {
+    const sheets = [{ n: 3, kind: 'floor' as const, level: 'First floor', also: 'Loft' }];
+    expect(floorEntries(sheets).map((f) => [f.n, f.level])).toEqual([[3, 'First floor'], [3, 'Loft']]);
+    expect(pickSheets(sheets).floors.map((f) => [f.n, f.level])).toEqual([[3, 'First floor'], [3, 'Loft']]);
+    expect(onePerPage(pickSheets(sheets).floors)).toEqual(sheets);
   });
   it('leaves an unclear page for the AI', () => {
     expect(sheetFromText('')).toBeNull();

@@ -4,6 +4,7 @@ import { ftDash } from '../src/engine/house/check';
 import { SAMPLE_HOUSE } from '../src/engine/house/sample';
 import { cleanFinishes, cleanHouse, type Finishes, type HouseSpec } from '../src/engine/house/spec';
 import { roomTakeoff } from '../src/engine/house/takeoff';
+import { captionAt, fileName } from './film';
 import { HouseView, type Mode } from './view';
 import { LANGS, nameIn, placeIn, WORDS, type LangCode, type Words } from './words';
 
@@ -122,7 +123,29 @@ function paintBar() {
   const modes: [Mode, string][] = [['house', w.house], ['noroof', w.noroof], ...spec!.levels.map((_l, i): [Mode, string] => [`level:${i}`, placeIn(lang, spec!.levels[i].name)]), ['cut', w.cut], ['frame', w.frame]];
   const play = el('button', { type: 'button', className: 'view', onclick: () => (view!.filming ? view!.set('house') : view!.play()) }); play.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>'; play.append(view!.filming ? w.stop : w.film);
   $('bar').setAttribute('aria-label', w.views);
-  $('bar').replaceChildren(...modes.map(([m, t]) => el('button', { type: 'button', className: 'view', ariaPressed: !view!.filming && view!.mode === m, textContent: t, onclick: () => view!.set(m) })), play);
+  const save = el('button', { type: 'button', className: 'view', textContent: w.save, onclick: () => void saveFilm() });
+  $('bar').replaceChildren(...modes.map(([m, t]) => el('button', { type: 'button', className: 'view', ariaPressed: !view!.filming && view!.mode === m, textContent: t, onclick: () => view!.set(m) })), play, ...(typeof VideoEncoder === 'undefined' ? [] : [save]));
+}
+// ---- Video ----
+type Maker = typeof import('./filmMake');
+function maker(): Promise<Pick<Maker, 'filmSize' | 'makeFilm'>> {
+  const win = window as unknown as { studwiseFilm?: Pick<Maker, 'filmSize' | 'makeFilm'> };
+  if (win.studwiseFilm) return Promise.resolve(win.studwiseFilm);
+  return new Promise((done, fail) => { const s = el('script', { src: '/film.js' }); s.onload = () => done(win.studwiseFilm!); s.onerror = () => { s.remove(); fail(new Error('film.js')); }; document.body.append(s); });
+}
+async function saveFilm() {
+  if (!view || !spec) return; const d = $<HTMLDialogElement>('making'); const stop = new AbortController(); const bar = $<HTMLProgressElement>('madeSoFar');
+  $('makingTitle').textContent = w.saving; $('makingStop').textContent = w.cancel; $('makingStop').onclick = () => stop.abort(); d.oncancel = () => stop.abort(); bar.value = 0; d.showModal();
+  const steps = view.steps; const levels = spec.levels;
+  const caption = (t: number) => { const c = captionAt(steps, t); const name = w[`f_${c.id}` as keyof Words]; return c.done ? w.f_done : c.many && c.level !== undefined ? `${name}: ${placeIn(lang, levels[c.level].name)}` : name; };
+  const title = share?.title || spec.name; let said = '';
+  try {
+    const { filmSize, makeFilm } = await maker(); const size = await filmSize(); if (!size) throw new Error('This browser cannot write H.264.');
+    const film = await makeFilm(view, $<HTMLCanvasElement>('gl'), size, { title, by: share?.company ? `${w.by} ${share.company}` : '', note: w.note, caption }, (k) => { bar.value = k; }, stop.signal);
+    if (film) { const url = URL.createObjectURL(film); el('a', { href: url, download: fileName(title) }).click(); setTimeout(() => URL.revokeObjectURL(url), 60_000); said = w.saved; }
+  } catch (e) { console.error(e); said = w.saveFailed; }
+  d.close(); fit(); paint();
+  if (said) { $('hint').textContent = said; $('hint').hidden = false; setTimeout(() => { if (!view!.walking) $('hint').hidden = true; }, 6000); }
 }
 let labelsFor = ''; let tags: { id: string; n: HTMLElement }[] = [];
 /** Room names float over the rooms of a level view, and give way to each other when they would overlap. */

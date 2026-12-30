@@ -7,7 +7,7 @@ import { cleanHouse, cleanName, DEFAULT_FINISHES, FLOOR_T, houseBounds, ROOM_TYP
 // ---- Which sheets matter ----
 
 export type SheetKind = 'floor' | 'elevation' | 'roof' | 'section' | 'other';
-export interface Sheet { n: number; kind: SheetKind; level?: string; best?: boolean }
+export interface Sheet { n: number; kind: SheetKind; level?: string; best?: boolean; /** A second floor plan drawn on the same page. */ also?: string }
 
 const LEVEL_WORDS: [RegExp, string, number][] = [
   [/\b(basement|lower (level|floor))\b/i, 'Basement', -1], [/\b(first|1st|main|ground)[ -](floor|level|storey)\b|\blevel (1|one)\b/i, 'First floor', 0],
@@ -20,10 +20,14 @@ const NOT_PLAN = /\b(electrical|lighting|power|plumbing|mechanical|hvac|framing|
 /** Sorts a page from its own title words, without AI. Null when the words do not settle it. */
 export function sheetFromText(title: string): Omit<Sheet, 'n'> | null {
   const t = title.replace(/\s+/g, ' ');
-  const plan = /([\w ,&-]{0,40})\bfloor plans?\b|([\w ,&-]{0,40})\b(loft|basement|level \w+) plan\b/i.exec(t);
+  // Each floor plan title on the page, with the words just before it; "loft plan" counts as one.
+  const plans = [...t.matchAll(/((?:[\w,&-]+ ){0,3}?)\b(floor plans?|(?:loft|basement|level \w+) plan)\b/gi)].filter((m) => !NOT_PLAN.test(m[0]));
+  const plan = plans[0] ?? /([\w ,&-]{0,40})\bfloor plans?\b|([\w ,&-]{0,40})\b(loft|basement|level \w+) plan\b/i.exec(t);
   const hits = [/\belevations?\b/i.test(t) ? 'elevation' : '', /\broof plan\b/i.test(t) ? 'roof' : '', /\b(building|cross|house) sections?\b/i.test(t) ? 'section' : '', plan && !NOT_PLAN.test(plan[0]) ? 'floor' : ''].filter(Boolean) as SheetKind[];
   if (hits.length !== 1) return !hits.length && NOT_PLAN.test(t) ? { kind: 'other' } : null;
-  return hits[0] === 'floor' ? { kind: 'floor', level: LEVEL_WORDS.find(([re]) => re.test(plan![0]))?.[1] ?? 'First floor' } : { kind: hits[0] };
+  if (hits[0] !== 'floor') return { kind: hits[0] };
+  const levels = [...new Set((plans.length ? plans.map((m) => m[0]) : [plan![0]]).map((words) => LEVEL_WORDS.find(([re]) => re.test(words))?.[1] ?? 'First floor'))].sort((a, b) => levelRank(a) - levelRank(b));
+  return { kind: 'floor', level: levels[0], ...(levels[1] ? { also: levels[1] } : {}) };
 }
 
 export function sheetsFromReply(text: string, pages: number[]): Sheet[] {
@@ -35,11 +39,20 @@ export function sheetsFromReply(text: string, pages: number[]): Sheet[] {
   });
 }
 
+/** One entry per floor plan: a page with two of them gives two. */
+export function floorEntries(sheets: Sheet[]): Sheet[] {
+  return sheets.filter((s) => s.kind === 'floor').flatMap(({ also, ...s }) => (also ? [s, { ...s, level: also }] : [s]));
+}
+/** The entries of one page folded back together, for the screen that shows each page once. */
+export function onePerPage(floors: Sheet[]): Sheet[] {
+  return floors.reduce<Sheet[]>((out, f) => { const same = out.find((x) => x.n === f.n); if (!same) out.push({ ...f }); else if (f.level && f.level !== same.level) same.also ??= f.level; return out; }, []);
+}
+
 /** The pages worth paying to read: one plan per storey (at most 4) and at most 4 pages of the outside. */
 export function pickSheets(sheets: Sheet[]): { floors: Sheet[]; outside: Sheet[] } {
   const byBest = [...sheets].sort((a, b) => Number(!!b.best) - Number(!!a.best) || a.n - b.n);
   const floors: Sheet[] = [];
-  for (const s of byBest) if (s.kind === 'floor' && !floors.some((f) => (f.level ?? '').toLowerCase() === (s.level ?? '').toLowerCase())) floors.push(s);
+  for (const s of floorEntries(byBest)) if (!floors.some((f) => (f.level ?? '').toLowerCase() === (s.level ?? '').toLowerCase())) floors.push(s);
   const outside = byBest.filter((s) => s.kind === 'elevation').slice(0, 2).concat(byBest.filter((s) => s.kind === 'roof').slice(0, 1), byBest.filter((s) => s.kind === 'section').slice(0, 1));
   return { floors: floors.sort((a, b) => levelRank(a.level ?? '') - levelRank(b.level ?? '') || a.n - b.n).slice(0, 4), outside };
 }

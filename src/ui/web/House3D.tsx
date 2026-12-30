@@ -9,7 +9,7 @@ import { dateFmt, qtyFmt } from '@/engine/format';
 import { checkHouse, ftDash } from '@/engine/house/check';
 import { colorName, colorOf, PARTS } from '@/engine/house/colors';
 import { addRoom, patchRoof, setLevelHeight } from '@/engine/house/edit';
-import { pickSheets, type Sheet, type SheetKind } from '@/engine/house/read';
+import { floorEntries, onePerPage, pickSheets, type Sheet, type SheetKind } from '@/engine/house/read';
 import { readPages, sortPages } from '@/engine/house/readPlans';
 import { SAMPLE_HOUSE } from '@/engine/house/sample';
 import { cleanFinishes, type Finishes, type HouseRoof, type HouseSpec, type Side } from '@/engine/house/spec';
@@ -70,7 +70,7 @@ const LEVELS = ['Basement', 'First floor', 'Second floor', 'Third floor', 'Loft'
 function PickPages({ plan, onRead, onCancel }: { plan: OpenPlan; onRead: (h: Open) => void; onCancel: () => void }) {
   const [sheets, setSheets] = useState<Sheet[] | null>(null); const [read, setRead] = useState<string>(); const [thumbs, setThumbs] = useState<Record<number, string>>({}); const [name, setName] = useState('');
   const [doing, setDoing] = useState('Sorting the pages…'); const [failed, setFailed] = useState(''); const ran = useRef(false);
-  const only = (all: Sheet[]) => { const p = pickSheets(all); const keep = new Set([...p.floors, ...p.outside]); return plan.pages.map((pg): Sheet => all.find((s) => s.n === pg.n && keep.has(s)) ?? { n: pg.n, kind: 'other' }); };
+  const only = (all: Sheet[]) => { const p = pickSheets(all); const keep = [...onePerPage(p.floors), ...p.outside]; return plan.pages.map((pg): Sheet => keep.find((s) => s.n === pg.n) ?? { n: pg.n, kind: 'other' }); };
   useEffect(() => {
     if (ran.current) return; ran.current = true;
     void (async () => {
@@ -80,7 +80,7 @@ function PickPages({ plan, onRead, onCancel }: { plan: OpenPlan; onRead: (h: Ope
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const set = (n: number, p: Partial<Sheet>) => setSheets((all) => all!.map((s) => (s.n === n ? { ...s, ...p, ...(p.kind === 'floor' && !s.level ? { level: 'First floor' } : {}) } : s)));
-  const floors = (sheets ?? []).filter((s) => s.kind === 'floor'); const outside = (sheets ?? []).filter((s) => s.kind !== 'floor' && s.kind !== 'other'); const twice = new Set(floors.map((f) => f.level)).size !== floors.length;
+  const floors = floorEntries(sheets ?? []); const outside = (sheets ?? []).filter((s) => s.kind !== 'floor' && s.kind !== 'other'); const twice = new Set(floors.map((f) => f.level)).size !== floors.length;
   const go = async () => {
     setFailed(''); setDoing('Reading the drawings…');
     try { const h = await readPages(name.trim() || 'New house', plan.pages, { floors, outside }, callHouse, { read, onStep: (d, t) => setDoing(`Read ${d} of ${t} parts…`) }); onRead({ spec: h.spec, notes: [...h.notes, ...h.issues.filter((i) => /drawing says/.test(i.text)).map((i) => i.text)] }); }
@@ -100,6 +100,7 @@ function PickPages({ plan, onRead, onCancel }: { plan: OpenPlan; onRead: (h: Ope
             <View style={{ height: 150, borderRadius: 8, overflow: 'hidden', backgroundColor: C.panel }}>{thumbs[s.n] ? createElement('img', { src: thumbs[s.n], alt: '', style: { width: '100%', height: '100%', objectFit: 'contain' } }) : null}</View>
             <Select<SheetKind> label={`Page ${s.n}`} value={s.kind} options={KINDS} onChange={(kind) => set(s.n, { kind })} />
             {s.kind === 'floor' ? <Select<string> label="Floor" value={s.level ?? 'First floor'} options={[...new Set([...LEVELS, s.level ?? 'First floor'])].map((l) => ({ value: l, label: l }))} onChange={(level) => set(s.n, { level })} /> : null}
+            {s.kind === 'floor' ? <Select<string> label="Second plan on this page" value={s.also ?? ''} options={[{ value: '', label: 'None' }, ...[...new Set([...LEVELS, ...(s.also ? [s.also] : [])])].map((l) => ({ value: l, label: l }))]} onChange={(also) => set(s.n, { also: also || undefined })} /> : null}
           </View>
         ))}
       </View>

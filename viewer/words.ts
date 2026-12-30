@@ -8,6 +8,7 @@ const en = {
   gone: 'This link is not available', goneText: 'It may have been closed or replaced by a newer one. Ask your contractor for a new link.', expired: 'This link has expired', offline: 'Can’t load this right now', offlineText: 'Check your connection and try again.', retry: 'Try again',
   noGl: 'This device cannot show 3D', noGlText: 'Open the link on another phone or computer. The rooms are listed below.', call: 'Call', sf: 'SF', forward: 'Walk forward', back: 'Walk back', left: 'Turn left', right: 'Turn right',
   f_lot: 'Your lot', f_foundation: 'Foundation', f_walls: 'Wall framing', f_floor: 'Floor framing', f_rafters: 'Roof framing', f_siding: 'Sheathing and siding', f_openings: 'Windows and doors', f_roofing: 'Roofing', f_interior: 'Interior finishes', f_yard: 'Landscaping', f_done: 'Your home, before it is built',
+  save: 'Save video', saving: 'Making your video…', saved: 'Your video is in Downloads.', saveFailed: 'The video was not made. Try again in Chrome or Safari.',
 };
 export type Words = typeof en;
 const vi: Words = {
@@ -19,6 +20,7 @@ const vi: Words = {
   gone: 'Liên kết này không còn dùng được', goneText: 'Có thể liên kết đã đóng hoặc đã có bản mới hơn. Anh/chị xin nhà thầu liên kết mới.', expired: 'Liên kết đã hết hạn', offline: 'Chưa tải được trang này', offlineText: 'Anh/chị kiểm tra kết nối rồi thử lại.', retry: 'Thử lại',
   noGl: 'Thiết bị này không hiển thị được 3D', noGlText: 'Mở liên kết trên điện thoại hoặc máy tính khác. Danh sách phòng ở bên dưới.', call: 'Gọi', sf: 'SF', forward: 'Đi tới', back: 'Đi lùi', left: 'Quay trái', right: 'Quay phải',
   f_lot: 'Khu đất', f_foundation: 'Móng', f_walls: 'Dựng khung tường', f_floor: 'Dựng khung sàn', f_rafters: 'Dựng khung mái', f_siding: 'Ván bao và ốp tường ngoài', f_openings: 'Cửa sổ và cửa đi', f_roofing: 'Lợp mái', f_interior: 'Hoàn thiện bên trong', f_yard: 'Sân vườn', f_done: 'Ngôi nhà của anh/chị, trước khi xây',
+  save: 'Lưu video', saving: 'Đang tạo video…', saved: 'Video đã nằm trong thư mục Tải xuống.', saveFailed: 'Chưa tạo được video. Anh/chị thử lại bằng Chrome hoặc Safari.',
 };
 const es: Words = {
   loading: 'Armando el modelo…', house: 'Toda la casa', noroof: 'Sin techo', cut: 'Corte', frame: 'Estructura', film: 'Ver la construcción', stop: 'Detener', views: 'Vistas', rooms: 'Cuartos', colors: 'Colores',
@@ -29,6 +31,7 @@ const es: Words = {
   gone: 'Este enlace no está disponible', goneText: 'Puede que se haya cerrado o que haya uno más nuevo. Pida un enlace nuevo a su contratista.', expired: 'Este enlace venció', offline: 'No se pudo cargar por ahora', offlineText: 'Revise su conexión e inténtelo de nuevo.', retry: 'Intentar de nuevo',
   noGl: 'Este dispositivo no puede mostrar 3D', noGlText: 'Abra el enlace en otro teléfono o computadora. Los cuartos están abajo.', call: 'Llamar', sf: 'SF', forward: 'Avanzar', back: 'Retroceder', left: 'Girar a la izquierda', right: 'Girar a la derecha',
   f_lot: 'Su terreno', f_foundation: 'Cimientos', f_walls: 'Estructura de paredes', f_floor: 'Estructura del piso', f_rafters: 'Estructura del techo', f_siding: 'Forro y fachada', f_openings: 'Ventanas y puertas', f_roofing: 'Techo', f_interior: 'Acabados interiores', f_yard: 'Jardín', f_done: 'Su casa, antes de construirla',
+  save: 'Guardar video', saving: 'Creando su video…', saved: 'Su video está en Descargas.', saveFailed: 'No se pudo crear el video. Pruebe de nuevo en Chrome o Safari.',
 };
 export const WORDS = { en, vi, es };
 export type LangCode = keyof typeof WORDS;
