@@ -1,5 +1,5 @@
-import { TimeClock } from '@/ui/TimeClock';
+import { TimeClockLazy } from '@/ui/TimeClockLazy';
 
 export default function TimeClockPage() {
-  return <TimeClock />;
+  return <TimeClockLazy />;
 }

@@ -1,5 +1,5 @@
 import { useCrew } from '@/cloud/crew';
-import { TimeClock } from '@/ui/TimeClock';
+import { TimeClockLazy } from '@/ui/TimeClockLazy';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Newsreader_300Light, Newsreader_400Regular, useFonts } from '@expo-google-fonts/newsreader';
@@ -161,7 +161,7 @@ function RootStack() {
   if (needLogin) return <LoginScreen gate />;
   if (cloud.user && cloud.firstSync !== 'done') return <FirstSync />;
   // An employee's account is a time clock and nothing else: no jobs, no prices, no plan to buy.
-  if (crew?.role === 'crew' && termsOk) return <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insetTop }}><TimeClock alone /></View>;
+  if (crew?.role === 'crew' && termsOk) return <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insetTop }}><TimeClockLazy alone /></View>;
   // Once plans are switched on: a new account picks Starter, Pro or Team (card first, 14 days free) before using the app.
   if (cloud.user && termsOk && profile && plan?.plan === 'none') return <PlanGate plan={plan} onChanged={refreshPlan} />;
   // On a computer screen the whole app sits beside a rail of links (ui/web/SideNav); phones keep the tab bar.
