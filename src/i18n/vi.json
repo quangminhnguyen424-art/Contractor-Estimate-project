@@ -3337,5 +3337,18 @@
 "{0}: its size was not printed on the drawing. Check {1}.": "{0}: bản vẽ không ghi kích thước. Kiểm tra {1}.",
 "{0}: the ceiling height was not found, so 8 ft is used. Check it.": "{0}: không tìm thấy chiều cao trần nên tạm dùng 8 ft. Hãy kiểm tra.",
 "{0}: the drawing says {1}, the model has {2}.": "{0}: bản vẽ ghi {1}, mô hình có {2}.",
-"The file stays on this computer. Small pictures of pages without a clear title go to the AI to be sorted, then the pages you confirm go to it to be read. Title blocks can show names and addresses.": "File nằm lại trên máy này. Studwise có thể gửi ảnh nhỏ các trang không rõ tên để phân loại, rồi gửi các trang bạn xác nhận cho AI đọc. Khung tên có thể có tên và địa chỉ."
+"The file stays on this computer. Small pictures of pages without a clear title go to the AI to be sorted, then the pages you confirm go to it to be read. Title blocks can show names and addresses.": "File nằm lại trên máy này. Studwise có thể gửi ảnh nhỏ các trang không rõ tên để phân loại, rồi gửi các trang bạn xác nhận cho AI đọc. Khung tên có thể có tên và địa chỉ.",
+"Build a 3D model": "Dựng mô hình 3D",
+"Building…": "Đang dựng…",
+"3D model saved": "Đã lưu mô hình 3D",
+"Open 3D from drawings to see it.": "Mở mục 3D từ bản vẽ để xem.",
+"Open studwise.ai on a computer and go to 3D from drawings to see it.": "Mở studwise.ai trên máy tính rồi vào mục 3D từ bản vẽ để xem.",
+"Could not build the 3D model": "Không dựng được mô hình 3D",
+"Rooms are set side by side. Move them into place in the floor plan.": "Các phòng được xếp cạnh nhau. Hãy kéo chúng về đúng vị trí trên mặt bằng.",
+"3D house from drawings (1 set a month) or from a LiDAR scan": "Nhà 3D từ bản vẽ (1 bộ mỗi tháng) hoặc từ bản quét LiDAR",
+"3D from drawings: 10 sets a month": "3D từ bản vẽ: 10 bộ mỗi tháng",
+"3D from drawings: 30 sets a month": "3D từ bản vẽ: 30 bộ mỗi tháng",
+"Everything in Team": "Mọi thứ trong gói Team",
+"Up to 10 people share one company account": "Tối đa 10 người dùng chung một tài khoản công ty",
+"Your plan lets up to {0} people work in this company: the same jobs, quotes, photos, schedule and signatures. Everyone logs in with their own email and password.": "Gói của bạn cho phép tối đa {0} người làm việc trong công ty này: cùng job, báo giá, ảnh, lịch và chữ ký. Mỗi người đăng nhập bằng email và mật khẩu riêng."
 }
