@@ -1,3 +1,5 @@
+import { useCrew } from '@/cloud/crew';
+import { TimeClock } from '@/ui/TimeClock';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Newsreader_300Light, Newsreader_400Regular, useFonts } from '@expo-google-fonts/newsreader';
@@ -116,6 +118,7 @@ function PlanGate({ plan, onChanged }: { plan: Parameters<typeof PlanPicker>[0][
 }
 
 function RootStack() {
+  const insetTop = useSafeAreaInsets().top;
   const { ready, profile, termsOk } = useApp();
   const cloud = useCloud();
   const lang = useLanguage();
@@ -130,6 +133,7 @@ function RootStack() {
   const [welcomed, setWelcomed] = useState<Record<string, boolean>>({});
   const [goTo, setGoTo] = useState<string | null>(null);
   const { plan, refresh: refreshPlan } = useMyPlan();
+  const { crew } = useCrew(cloud.user?.id);
   useEffect(() => {
     if (who in welcomed) return;
     isWelcomed(who).then((v) => setWelcomed((w) => ({ ...w, [who]: v })));
@@ -156,6 +160,8 @@ function RootStack() {
   if (!lang.chosen) return <LanguageScreen first onDone={() => {}} />;
   if (needLogin) return <LoginScreen gate />;
   if (cloud.user && cloud.firstSync !== 'done') return <FirstSync />;
+  // An employee's account is a time clock and nothing else: no jobs, no prices, no plan to buy.
+  if (crew?.role === 'crew' && termsOk) return <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insetTop }}><TimeClock alone /></View>;
   // Once plans are switched on: a new account picks Starter, Pro or Team (card first, 14 days free) before using the app.
   if (cloud.user && termsOk && profile && plan?.plan === 'none') return <PlanGate plan={plan} onChanged={refreshPlan} />;
   // On a computer screen the whole app sits beside a rail of links (ui/web/SideNav); phones keep the tab bar.
@@ -182,6 +188,7 @@ function RootStack() {
         <Stack.Screen name="questions" options={{ title: 'Check the details' }} />
         <Stack.Screen name="work" options={{ title: 'Work for this job' }} />
         <Stack.Screen name="receipts" options={{ title: 'Receipts' }} />
+        <Stack.Screen name="timeclock" options={{ title: 'Time clock' }} />
         <Stack.Screen name="books" options={{ title: 'Money sheet' }} />
         <Stack.Screen name="job/[id]" options={{ title: 'Job' }} />
         <Stack.Screen name="estimate/[id]/index" options={{ title: 'Price details' }} />

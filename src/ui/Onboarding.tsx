@@ -11,6 +11,7 @@ import { DEFAULT_SCHEDULE, useApp } from '@/store/AppContext';
 import { AddOwnType, JobTypeChips } from '@/ui/JobTypes';
 import { Button, C, Field, Label, Muted, NumberField, Screen } from '@/ui/kit';
 import { Text } from '@/ui/text';
+import { JoinCrew } from '@/ui/JoinCrew';
 import { markFreshSetup } from '@/ui/welcome';
 
 /**
@@ -54,6 +55,7 @@ export function Onboarding({ onDone }: { onDone?: () => void; skipIntro?: boolea
           <Text style={{ color: C.ink, fontSize: 26, fontWeight: '700', letterSpacing: -0.4 }}>Set up your company</Text>
           <Muted>This goes at the top of your quotes. You can change it any time.</Muted>
         </View>
+        {cloud.user ? <JoinCrew /> : null}
 
         <Field label="Company name" value={companyName} onChangeText={setCompanyName} placeholder="Smith Remodeling LLC" error={tried && !companyName.trim() ? 'Company name is required' : null} />
         <View style={{ flexDirection: 'row', gap: 10 }}>

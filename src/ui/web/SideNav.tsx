@@ -18,6 +18,7 @@ const WORK: Item[] = [
   { label: 'Home', path: '/', icon: 'home-outline', active: 'home', tab: true, match: /^\/$/ },
   { label: 'Jobs', path: '/jobs', icon: 'briefcase-outline', active: 'briefcase', tab: true, match: /^\/(jobs|job\/|estimate\/|site\/|questions|work$|floor-plan|scan)/ },
   { label: 'Schedule', path: '/schedule', icon: 'calendar-outline', active: 'calendar', tab: true, match: /^\/(schedule|event)/ },
+  { label: 'Time clock', path: '/timeclock', icon: 'time-outline', active: 'time', match: /^\/timeclock/ } as Item,
   ...(FEATURES.house3d ? [{ label: '3D from drawings', path: '/model3d', icon: 'cube-outline', active: 'cube', match: /^\/model3d/ } as Item] : []),
 ];
 const MONEY: Item[] = [

@@ -69,6 +69,7 @@ export default function Me() {
         <ListRow title="Receipts" right={receiptsWaiting ? `${receiptsWaiting} to sort` : undefined} onPress={() => router.push('/receipts')} />
         <ListRow title="Money sheet" right={projects.length ? (projects.length === 1 ? '1 job' : `${projects.length} jobs`) : undefined} onPress={() => router.push('/books')} />
         <ListRow title="Crew and subs" right={team.length ? String(team.length) : undefined} onPress={() => router.push('/team')} />
+        <ListRow title="Time clock" onPress={() => router.push('/timeclock')} />
         {FEATURES.house3d && Platform.OS === 'web' ? <ListRow title="3D from drawings" onPress={() => router.push('/model3d')} /> : null}
         <ListRow title="ADU check page" onPress={() => router.push('/adu')} />
         <ListRow title="Connected apps" onPress={() => router.push('/connections')} />

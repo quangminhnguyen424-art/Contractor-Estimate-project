@@ -43,6 +43,15 @@
       ],
       "expo-sharing",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Record where you are when you clock in and clock out, and place your jobs on the map.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "isIosBackgroundLocationEnabled": false
+        }
+      ],
+      [
         "expo-speech-recognition",
         {
           "microphonePermission": "Talk to the assistant and describe jobs by voice.",
