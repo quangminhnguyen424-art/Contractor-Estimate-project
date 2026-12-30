@@ -7,6 +7,9 @@
 /sign.html
   X-Frame-Options: DENY
   Cache-Control: no-store
+/model.html
+  X-Frame-Options: SAMEORIGIN
+  Cache-Control: no-store
 /reset.html
   X-Frame-Options: DENY
   Cache-Control: no-store

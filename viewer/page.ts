@@ -38,7 +38,8 @@ async function start() {
   say(w.loading);
   if (q.has('sample')) return show(SAMPLE_HOUSE);
   if (embed) { addEventListener('message', heard); tell({ type: 'ready' }); return; }
-  if (!token || !cfg?.url) return say(w.gone, w.goneText);
+  // Another site must not put a client's link in a frame and trick them into approving.
+  if (!token || !cfg?.url || window.top !== window.self) return say(w.gone, w.goneText);
   let rows: { title: string; company: string; company_phone: string | null; spec: unknown; status: string; approval: { name?: string; finishes?: unknown } | null; expired: boolean }[];
   try { rows = await rpc('get_house_share', { p_token: token }); } catch { return say(w.offline, w.offlineText, true); }
   const r = rows[0]; const clean = r && cleanHouse(r.spec);
@@ -57,18 +58,18 @@ function heard(e: MessageEvent) {
 }
 
 function show(s: HouseSpec, again = false) {
-  spec = s; first = s.finishes;
+  spec = s; labelsFor = ''; if (!again) first = s.finishes;
   if (!view) {
     try { view = new HouseView($<HTMLCanvasElement>('gl')); } catch { return noGl(); }
     view.onPick = (id) => { if (id) tab = 'rooms'; paint(); tell({ type: 'room', room: id }); if (id) $('panel').classList.remove('shut'); };
     view.onFrame = labels; view.onMode = paint;
-    view.onFilm = (t, done) => { document.body.classList.toggle('film', !done); $('cap').hidden = done; if (!done) caption(t); paintBar(); };
+    view.onFilm = (t, done) => { document.body.classList.toggle('film', !done); $('cap').hidden = done; if (embed) $('tools').hidden = !done; if (!done) caption(t); if (done !== wasDone) { wasDone = done; paintBar(); } };
     addEventListener('resize', fit); $('gl').addEventListener('webglcontextlost', (e) => { e.preventDefault(); say(w.offline, '', true); });
   }
   view.load(s, again); fit(); if (!again) view.home(false); $('msg').hidden = true; paint(); (window as unknown as { studwise: unknown }).studwise = { view, ready: true };
 }
 /** Leaves room for the panel, so the house is centered in what is left to see. */
-function fit() { const phone = innerWidth <= 760; view?.inset(phone ? { right: 0, top: 120, bottom: $('panel').classList.contains('shut') ? 60 : Math.min(innerHeight * 0.4, 330) } : { right: 326, top: 40, bottom: 80 }); }
+function fit() { const phone = innerWidth <= 760; if (embed) { view?.inset({ right: 0, top: 60, bottom: 60 }); return; } view?.inset(phone ? { right: 0, top: 120, bottom: $('panel').classList.contains('shut') ? 60 : Math.min(innerHeight * 0.4, 330) } : { right: 326, top: 40, bottom: 80 }); }
 function noGl() {
   say(w.noGl, w.noGlText); const list = $('msgList'); list.hidden = false;
   list.replaceChildren(...spec!.rooms.map((r) => { const t = roomTakeoff(spec!, r.id)!; return el('li', {}, `${placeIn(lang, r.name)}: ${ftDash(t.width)} × ${ftDash(t.depth)}, ${t.floorSf} ${w.sf}`); }));
@@ -84,6 +85,10 @@ function paint() {
   const ap = $('approve'); ap.hidden = !share; ap.textContent = locked ? `✓ ${w.approvedBy} ${share?.approval?.name ?? ''}` : w.approve; (ap as HTMLButtonElement).disabled = locked; ap.onclick = ask;
   $('tabs').replaceChildren(...(['rooms', 'colors'] as const).map((k) => el('button', { type: 'button', role: 'tab', ariaSelected: tab === k, textContent: w[k], onclick: () => { const p = $('panel'); if (tab === k && innerWidth <= 760) p.classList.toggle('shut'); else p.classList.remove('shut'); tab = k; paint(); fit(); } })));
   $('body').replaceChildren(...(tab === 'colors' ? colors() : view.selected ? room(view.selected) : rooms()));
+  // Inside the contractor's screen the rooms are edited beside the frame: here only the colors open, over the model.
+  $('panel').hidden = embed && (tab !== 'colors' || view.walking);
+  $('tools').hidden = !embed || view.walking || view.filming;
+  if (embed) $('tools').replaceChildren(...(view.selected ? [el('button', { type: 'button', className: 'go', textContent: w.inside, onclick: () => view!.enter(view!.selected!) })] : []), el('button', { type: 'button', className: 'pill', ariaPressed: tab === 'colors', textContent: tab === 'colors' ? w.close : w.colors, onclick: () => { tab = tab === 'colors' ? 'rooms' : 'colors'; paint(); } }));
   const walking = view.walking; $('pad').hidden = $('hint').hidden = $('leave').hidden = !walking; $('hint').textContent = w.walkHelp; $('leave').textContent = w.outside; $('leave').onclick = () => view!.set('house'); if (walking) pad(); else { hinted = 0; }
   paintBar(); labels();
 }
@@ -131,7 +136,7 @@ function caption(t: number) {
   const s = [...view!.steps].reverse().find((x) => t >= x.at) ?? view!.steps[0]; const done = t > s.at + s.for && s === view!.steps[view!.steps.length - 1]; const name = w[`f_${s.id}` as keyof Words]; const many = view!.steps.filter((x) => x.id === s.id).length > 1;
   $('cap').querySelector('b')!.textContent = done ? w.f_done : many && s.level !== undefined ? `${name}: ${placeIn(lang, spec!.levels[s.level].name)}` : name; ($('cap').querySelector('i') as HTMLElement).style.setProperty('--k', String(Math.min(1, t / view!.length)));
 }
-let hinted = 0;
+let hinted = 0; let wasDone = true;
 function pad() {
   const p = $('pad'); if (!hinted) { hinted = 1; setTimeout(() => { $('hint').hidden = true; }, 5000); } if (p.childElementCount) return;
   const key = (k: 'up' | 'down' | 'left' | 'right', d: string, label: string, col: string) => { const b = el('button', { type: 'button', ariaLabel: label }); b.style.gridArea = col; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); view!.press(k, true); }; b.onpointerup = b.onpointercancel = () => view!.press(k, false); b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') view!.press(k, true); }; b.onkeyup = b.onblur = () => view!.press(k, false); return b; };

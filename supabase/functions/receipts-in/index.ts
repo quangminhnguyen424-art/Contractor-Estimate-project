@@ -21,7 +21,7 @@ const KEY = Deno.env.get('ANTHROPIC_API_KEY') ?? '';
 const MODEL = Deno.env.get('AI_MODEL') ?? 'claude-sonnet-5-5';
 /** Mails read per company address per day. A crew buys a few times a day; more than this is a loop or abuse. */
 const DAILY_MAILS = Number(Deno.env.get('RECEIPT_MAILS_PER_DAY') ?? '30');
-const PLANS_WITH_MAIL = ['pro', 'team', 'beta'];
+const PLANS_WITH_MAIL = ['pro', 'team', 'ultra', 'beta'];
 // The same prices the `ai` function uses, so a call costs the same whichever function made it.
 const PRICES = pricesFromEnv((name) => Deno.env.get(name));
 

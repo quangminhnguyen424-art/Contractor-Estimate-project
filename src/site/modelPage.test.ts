@@ -17,4 +17,12 @@ describe('the 3D model page', () => {
     expect(files.length).toBeGreaterThan(100);
     for (const f of files) expect(/from '(three|pdfjs-dist|(\.\.\/)+viewer)/.test(read(f)), f).toBe(false);
   });
+  it('is on the web app only: no file the phone apps load reaches it', () => {
+    const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', 'src'], { cwd: root, encoding: 'utf8' }).split('\n').filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && existsSync(join(root, f)));
+    const own = /^src\/(engine\/house\/|cloud\/house\.ts|ui\/web\/(House|plan)|app\/model3d\.web\.tsx|app\/scan\.tsx)/; // scan.tsx only turns a scan into plain data: no viewer, no PDF reader
+    for (const f of files) if (!own.test(f)) expect(/from '[^']*(engine\/house|cloud\/house|web\/House|\.\/house\/)/.test(read(f)), f).toBe(false);
+    expect(read('src/app/model3d.tsx')).toContain('<Redirect href="/" />');
+  });
+  it('is switched off until the owner turns it on', () => { expect(read('src/engine/features.ts')).toContain("house3d: process.env.EXPO_PUBLIC_HOUSE3D === '1'"); expect(read('src/engine/features.ts')).toMatch(/houseRenders: false/); expect(read('supabase/functions/_shared/houseHandler.ts')).toContain("d.env('HOUSE_3D_ON') !== '1'"); });
+  it('a client link does not open inside another site’s frame', () => expect(read('viewer/page.ts')).toContain('window.top !== window.self'));
 });

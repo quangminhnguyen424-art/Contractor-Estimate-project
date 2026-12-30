@@ -30,11 +30,13 @@ export async function deleteHouse(uid: string, id: string) {
   if (error) throw new Error(say(error.message));
 }
 
+/** What the client gets: the model without the marks that say which sizes were a guess. */
+export const clientCopy = (s: HouseSpec, title: string): HouseSpec => ({ ...s, name: title.slice(0, 80), rooms: s.rooms.map(({ from: _from, ...r }) => r) });
 export const houseLink = (token: string) => `${COMPANY.site}/model.html?t=${token}`;
 /** Makes the client's link. Older open links to the same model stop working. */
 export async function shareHouse(uid: string, modelId: string, spec: HouseSpec, by: { title: string; company: string; phone?: string }): Promise<string> {
   await supabase.from('house_shares').update({ status: 'cancelled' }).eq('owner', uid).eq('model_id', modelId).eq('status', 'open');
-  const { data, error } = await supabase.from('house_shares').insert({ owner: uid, model_id: modelId, title: by.title.slice(0, 80), company: by.company.slice(0, 120), company_phone: by.phone?.slice(0, 40) || null, spec: { ...spec, name: by.title.slice(0, 80) } }).select('token').single();
+  const { data, error } = await supabase.from('house_shares').insert({ owner: uid, model_id: modelId, title: by.title.slice(0, 80), company: by.company.slice(0, 120), company_phone: by.phone?.slice(0, 40) || null, spec: clientCopy(spec, by.title) }).select('token').single();
   if (error || !data) throw new Error(say(error?.message));
   return houseLink(data.token as string);
 }

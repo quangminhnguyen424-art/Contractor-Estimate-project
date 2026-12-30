@@ -14,7 +14,7 @@ const DAILY_LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') ?? '40');
 const TOTAL_LIMIT = Number(Deno.env.get('AI_TOTAL_DAILY_LIMIT') ?? '0');
 // AI requests a day by plan. 'beta' = plans switched off (app_settings.plans_on), everyone gets the default.
 // Per person per day. Team: each of the (up to 3) people on the account gets its own 25.
-const PLAN_LIMITS: Record<string, number> = { starter: 10, pro: 25, team: 25, beta: DAILY_LIMIT };
+const PLAN_LIMITS: Record<string, number> = { starter: 10, pro: 25, team: 25, ultra: 25, beta: DAILY_LIMIT };
 // The model and its price per request: the strong one (AI_MODEL) unless the app asks for the fast tier (AI_MODEL_FAST).
 const env = (name: string) => Deno.env.get(name);
 const TIMEOUT_MS = 90_000;

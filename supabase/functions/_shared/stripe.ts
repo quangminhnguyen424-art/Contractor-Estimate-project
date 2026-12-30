@@ -32,6 +32,7 @@ export const PRICES: Record<string, Record<Interval, string>> = {
   starter: { month: Deno.env.get('STRIPE_PRICE_STARTER') ?? '', year: Deno.env.get('STRIPE_PRICE_STARTER_YEAR') ?? '' },
   pro: { month: Deno.env.get('STRIPE_PRICE_PRO') ?? '', year: Deno.env.get('STRIPE_PRICE_PRO_YEAR') ?? '' },
   team: { month: Deno.env.get('STRIPE_PRICE_TEAM') ?? '', year: Deno.env.get('STRIPE_PRICE_TEAM_YEAR') ?? '' },
+  ultra: { month: Deno.env.get('STRIPE_PRICE_ULTRA') ?? '', year: Deno.env.get('STRIPE_PRICE_ULTRA_YEAR') ?? '' },
 };
 export const planForPrice = (priceId: string) =>
   Object.entries(PRICES).find(([, p]) => priceId && (p.month === priceId || p.year === priceId))?.[0] ?? null;

@@ -14,7 +14,7 @@ async function openPage(url: string) {
   await WebBrowser.openBrowserAsync(url);
 }
 
-/** Pick Starter, Pro or Team. Card first; nothing is charged for 14 days (first time only), then monthly until cancelled. */
+/** Pick Starter, Pro, Team or Ultra. Card first; nothing is charged for 14 days (first time only), then monthly until cancelled. */
 export function PlanPicker({ plan, onChanged }: { plan: MyPlan | null | undefined; onChanged: () => void }) {
   const [pick, setPick] = useState<PaidPlan>('pro');
   const [interval, setInterval_] = useState<Interval>('year');
@@ -24,7 +24,7 @@ export function PlanPicker({ plan, onChanged }: { plan: MyPlan | null | undefine
   const chosen = PLANS.find((p) => p.id === pick)!;
   const yearly = interval === 'year';
   const amount = yearly ? yearPrice(chosen.price) : chosen.price;
-  const paid = plan && ['starter', 'pro', 'team'].includes(plan.plan);
+  const paid = plan && ['starter', 'pro', 'team', 'ultra'].includes(plan.plan);
 
   const go = async (fn: () => Promise<{ url: string }>) => {
     setBusy(true); setErr(null);

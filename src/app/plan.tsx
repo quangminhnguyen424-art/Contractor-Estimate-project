@@ -1,12 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { useCloud } from '@/cloud/CloudProvider';
+import { hasTeam } from '@/cloud/plan';
 import { useMyPlan } from '@/cloud/usePlan';
 import { C, Card, Muted, Screen } from '@/ui/kit';
 import { PlanPicker } from '@/ui/PlanPicker';
 import { Text } from '@/ui/text';
 
-/** Your plan: pick Starter, Pro or Team (14 days free), or manage, change or cancel through Stripe. */
+/** Your plan: pick Starter, Pro, Team or Ultra (14 days free), or manage, change or cancel through Stripe. */
 export default function PlanScreen() {
   const cloud = useCloud();
   const { plan, refresh } = useMyPlan();
@@ -19,8 +20,8 @@ export default function PlanScreen() {
         : plan === null || plan.plan === 'beta' ? <Muted>{"Everything, AI included, is open to everyone during the beta. Plans start later; we'll tell you before anything is charged."}</Muted>
         : plan.team_member ? (
           <Card style={{ gap: 6 }}>
-            <Text style={{ color: C.ink, fontSize: 20, fontWeight: '800' }}>{plan.plan === 'team' ? 'Team' : 'Free'}</Text>
-            <Muted>{plan.plan === 'team'
+            <Text style={{ color: C.ink, fontSize: 20, fontWeight: '800' }}>{hasTeam(plan.plan) ? (plan.plan === 'ultra' ? 'Ultra' : 'Team') : 'Free'}</Text>
+            <Muted>{hasTeam(plan.plan)
               ? 'You are on your company’s Team plan. The owner of the account manages the plan and billing.'
               : 'Your company’s Team plan has ended, so Studwise AI is off. Ask the owner of the account to turn it back on.'}</Muted>
           </Card>

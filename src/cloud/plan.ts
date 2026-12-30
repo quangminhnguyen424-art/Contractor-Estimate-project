@@ -1,9 +1,15 @@
 // The account's plan, kept on the server (public.plans) and paid through Stripe.
-// none = hasn't picked a plan yet · free = no AI · starter/pro/team = paid (14 days free first) · beta = plans not switched on yet.
+// none = hasn't picked a plan yet · free = no AI · starter/pro/team/ultra = paid (14 days free first) · beta = plans not switched on yet.
 import { callFunction, supabase } from './client';
 
-export type PlanName = 'none' | 'free' | 'starter' | 'pro' | 'team' | 'beta';
-export type PaidPlan = 'starter' | 'pro' | 'team';
+export type PlanName = 'none' | 'free' | 'starter' | 'pro' | 'team' | 'ultra' | 'beta';
+export type PaidPlan = 'starter' | 'pro' | 'team' | 'ultra';
+/** How many people share one company account on a plan (the owner included). */
+export const teamSize = (plan?: PlanName) => (plan === 'ultra' ? 10 : 3);
+/** Team and everything above it. */
+export const hasTeam = (plan?: PlanName) => plan === 'team' || plan === 'ultra';
+/** 3D house models: Pro and up. */
+export const has3d = (plan?: PlanName) => !plan || plan === 'pro' || hasTeam(plan) || plan === 'beta';
 export type Interval = 'month' | 'year';
 export interface MyPlan {
   plan: PlanName;
@@ -23,8 +29,9 @@ export const yearPrice = (monthly: number) => Math.floor(monthly * 12 * (1 - YEA
 
 export const PLANS: { id: PaidPlan; name: string; price: number; aiPerDay: number; items: string[] }[] = [
   { id: 'starter', name: 'Starter', price: 19, aiPerDay: 10, items: ['Studwise AI: 10 requests a day', 'Talk or type a job, get the estimate', 'Quotes, contracts, signing, invoices'] },
-  { id: 'pro', name: 'Pro', price: 39, aiPerDay: 25, items: ['Studwise AI: 25 requests a day', 'Scope, client messages and permit descriptions', 'Quotes in your client’s language, crew work orders in theirs'] },
-  { id: 'team', name: 'Team', price: 79, aiPerDay: 25, items: ['Everything in Pro', 'Up to 3 people share one company account: same jobs, quotes, photos and schedule', 'Studwise AI: 25 requests a day for each person', 'Priority help'] },
+  { id: 'pro', name: 'Pro', price: 39, aiPerDay: 25, items: ['Studwise AI: 25 requests a day', 'Scope, client messages and permit descriptions', '3D house from drawings (1 set a month) or from a LiDAR scan', 'Quotes in your client’s language, crew work orders in theirs'] },
+  { id: 'team', name: 'Team', price: 79, aiPerDay: 25, items: ['Everything in Pro', 'Up to 3 people share one company account: same jobs, quotes, photos and schedule', 'Studwise AI: 25 requests a day for each person', '3D from drawings: 10 sets a month', 'Priority help'] },
+  { id: 'ultra', name: 'Ultra', price: 149, aiPerDay: 25, items: ['Everything in Team', 'Up to 10 people share one company account', '3D from drawings: 30 sets a month'] },
 ];
 
 /** The plan in force now, or null when it can't be read (signed out, offline, or plans not set up on the server yet). */

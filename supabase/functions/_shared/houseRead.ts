@@ -18,7 +18,7 @@ export const MAX_BODY = 12_000_000;
 const MAX_IMAGE = 3_000_000; // base64 characters
 
 /** Drawing sets an account may read in a month, by plan. Server settings of the same name in capitals override them (HOUSE_READS_PRO). */
-export const READS: Record<string, number> = { starter: 0, pro: 5, team: 15, beta: 2 };
+export const READS: Record<string, number> = { starter: 0, pro: 1, team: 10, ultra: 30, beta: 2 };
 export function readsFor(plan: string, env: (name: string) => string | undefined): number {
   if (!(plan in READS)) return 0;
   const raw = (env(`HOUSE_READS_${plan.toUpperCase()}`) ?? '').trim(); const v = raw ? Number(raw) : Number.NaN;
@@ -67,7 +67,7 @@ Work in feet as decimals (12'-6" is 12.5). Put 0,0 at the bottom left corner of 
 How to work:
 1. Read the overall dimensions and the dimension strings first. Printed dimensions always beat what the picture looks like. Never use a dimension you cannot read; work it out from the others.
 2. Lay the rooms out so they fill the storey with no gaps and no overlaps. Edges run along the middle of walls, so neighbours share the same edge number.
-3. Every enclosed space is a room: closets, halls, stairs, garage. Leave porches and decks out of rooms.
+3. Every enclosed space is a room: closets, halls, stairs, garage. On an upper storey the opening over the stair is a room of type stair. Leave porches and decks out of rooms.
 4. Place each door, window, cased opening and garage door by its middle point, exactly on a room edge. Take sizes from the tag or schedule: 3068 means 3'-0" x 6'-8"; "4040" window means 4 x 4.
 5. Check: the widths across the plan add up to the overall width, the depths to the overall depth.
 

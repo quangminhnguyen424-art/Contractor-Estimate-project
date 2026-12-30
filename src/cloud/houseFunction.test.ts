@@ -35,9 +35,11 @@ describe('who may read a drawing set', () => {
     expect(t.fetchMock).not.toHaveBeenCalled();
   });
   it('the number of reads comes from the server settings when set', () => {
-    expect(readsFor('pro', () => undefined)).toBe(5);
+    expect(readsFor('pro', () => undefined)).toBe(1);
+    expect(readsFor('team', () => undefined)).toBe(10);
+    expect(readsFor('ultra', () => undefined)).toBe(30);
     expect(readsFor('pro', () => '9')).toBe(9);
-    expect(readsFor('pro', () => 'lots')).toBe(5);
+    expect(readsFor('pro', () => 'lots')).toBe(1);
     expect(readsFor('made-up', () => '9')).toBe(0);
   });
 });

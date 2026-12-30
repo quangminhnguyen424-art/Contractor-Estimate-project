@@ -1,4 +1,4 @@
-// Team plan: up to 3 people share one company account. The owner invites by email; the other person types the code.
+// Team plan: up to 3 people (Ultra: 10) share one company account. The owner invites by email; the other person types the code.
 import { supabase } from './client';
 
 export interface TeamInfo {
@@ -8,7 +8,6 @@ export interface TeamInfo {
   members: { member: string; email: string; joined_at: string }[];
   invites: { code: string; email: string; expires_at: string }[];
 }
-export const TEAM_SIZE = 3;
 
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(name, args);

@@ -5,6 +5,7 @@ import { Platform, Pressable, Share, View } from 'react-native';
 
 import { useCloud } from '@/cloud/CloudProvider';
 import { getReceiptAddress, newReceiptAddress } from '@/cloud/receipts';
+import { hasTeam } from '@/cloud/plan';
 import { useMyPlan } from '@/cloud/usePlan';
 import { parseReceipt, receiptPrompt } from '@/engine/books';
 import { money2 } from '@/engine/format';
@@ -49,7 +50,7 @@ export default function Receipts() {
   useEffect(() => { if (signedIn) sync.current().catch(() => {}); }, [signedIn]);
 
   // Starter keeps snap-a-receipt inside a job; the inbox is part of Pro and Team (and open while plans are off).
-  const included = !plan || plan.plan === 'pro' || plan.plan === 'team' || plan.plan === 'beta';
+  const included = !plan || plan.plan === 'pro' || hasTeam(plan.plan) || plan.plan === 'beta';
   const open = projects.filter((p) => p.status === 'active');
   const jobs = [...open, ...projects.filter((p) => p.status !== 'active')];
   const titleOf = (id?: string) => projects.find((p) => p.id === id)?.title ?? 'a deleted job';

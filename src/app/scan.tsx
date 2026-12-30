@@ -1,15 +1,21 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { ftIn, manualRoom, planSvg, planTotals, roomFromScan, roomMeasures } from '@/engine/floorplan';
 import { newId } from '@/engine/format';
+import { FEATURES } from '@/engine/features';
 import { jobType } from '@/engine/jobTypes';
 import { suggestFromScan } from '@/engine/recommend';
 import { emptyRoom } from '@/engine/site';
 import type { PlanRoom } from '@/engine/types';
+import { useCloud } from '@/cloud/CloudProvider';
+import { saveHouse } from '@/cloud/house';
+import { has3d } from '@/cloud/plan';
+import { useMyPlan } from '@/cloud/usePlan';
+import { houseFromRooms } from '@/engine/house/fromScan';
 import { useApp } from '@/store/AppContext';
 import { Art } from '@/ui/art';
 import { Banner, Button, C, Card, Chip, Field, H2, Muted, NumberField, P, Screen, Stat } from '@/ui/kit';
@@ -32,6 +38,9 @@ export default function ScanScreen() {
   const { setPendingPlan, projects, updateProject } = useApp();
   const { width } = useWindowDimensions();
   const support = scanSupport();
+  const cloud = useCloud();
+  const { plan } = useMyPlan();
+  const [building, setBuilding] = useState(false);
   const [rooms, setRooms] = useState<PlanRoom[]>([]);
   const [name, setName] = useState('');
   const [scanning, setScanning] = useState(false);
@@ -75,10 +84,22 @@ export default function ScanScreen() {
     router.replace(`/job/${projectId}?tab=photos`);
   };
 
+  const to3d = async () => {
+    const spec = houseFromRooms(rooms, rooms.length === 1 ? rooms[0].name : 'Scanned house');
+    if (!spec || !cloud.user) return;
+    setBuilding(true);
+    try {
+      await saveHouse(cloud.user.id, { spec, notes: rooms.length > 1 ? ['Rooms are set side by side. Move them into place in the floor plan.'] : [] });
+      notify('3D model saved', Platform.OS === 'web' ? 'Open 3D from drawings to see it.' : 'Open studwise.ai on a computer and go to 3D from drawings to see it.');
+    } catch (e) { notify('Could not build the 3D model', e instanceof Error ? e.message : 'Try again.'); }
+    finally { setBuilding(false); }
+  };
+
   return (
     <Screen footer={rooms.length ? (
       <View style={{ gap: 10 }}>
         <Button title="Start an estimate with this plan" icon="calculator-outline" onPress={toEstimate} />
+        {FEATURES.house3d && cloud.user && has3d(plan?.plan) ? <Button kind="secondary" title={building ? 'Building…' : 'Build a 3D model'} icon="cube-outline" disabled={building} onPress={to3d} /> : null}
         {active.length ? <Button kind="secondary" title="Add these rooms to a job site" icon="construct-outline" onPress={() => setPickSite(!pickSite)} /> : null}
         {pickSite ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

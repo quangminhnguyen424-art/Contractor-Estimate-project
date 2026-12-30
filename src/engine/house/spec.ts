@@ -55,8 +55,8 @@ export const INT_T = 0.375; // interior wall
 export const FLOOR_T = 1; // floor framing between storeys
 
 export const DEFAULT_FINISHES: Finishes = {
-  siding: { style: 'lap', color: '#e9e7df' }, roof: { style: 'shingle', color: '#4a4d50' }, floor: { style: 'wood', color: '#b98d5f' },
-  cabinet: '#40584e', counter: '#ece9e2', trim: '#f7f6f2', wall: '#f1ede4', door: '#8d4a2b',
+  siding: { style: 'lap', color: '#eceae3' }, roof: { style: 'shingle', color: '#3b4147' }, floor: { style: 'wood', color: '#b98d5f' },
+  cabinet: '#3f5a4f', counter: '#ece9e2', trim: '#f7f6f2', wall: '#f1ede4', door: '#8d4a2b',
 };
 
 const MAX = { levels: 5, rooms: 80, openings: 200, roofs: 16, decks: 12, stairs: 8, poly: 24 };

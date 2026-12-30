@@ -18,7 +18,7 @@ export function HousePlan({ spec, level, selected, flagged, width, onSelect }: {
   const [x0, y0, x1, y1] = boundsOf(rooms.flatMap((r) => r.poly)); const pad = 14; const k = Math.min((width - pad * 2) / (x1 - x0), 460 / (y1 - y0)); const h = (y1 - y0) * k + pad * 2;
   const X = (x: number) => pad + (x - x0) * k; const Y = (y: number) => h - pad - (y - y0) * k;
   return (
-    <Svg width={(x1 - x0) * k + pad * 2} height={h}>
+    <Svg width={(x1 - x0) * k + pad * 2} height={h} fontFamily="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
       {rooms.map((r) => {
         const [a, b, c, d] = mainRect(r.poly); const t = roomTakeoff(spec, r.id)!; const on = r.id === selected; const size = Math.max(8, Math.min(13, ((c - a) * k) / Math.max(7, r.name.length * 0.62)));
         return (

@@ -83,7 +83,7 @@ function PickPages({ plan, onRead, onCancel }: { plan: OpenPlan; onRead: (h: Ope
   const floors = (sheets ?? []).filter((s) => s.kind === 'floor'); const outside = (sheets ?? []).filter((s) => s.kind !== 'floor' && s.kind !== 'other'); const twice = new Set(floors.map((f) => f.level)).size !== floors.length;
   const go = async () => {
     setFailed(''); setDoing('Reading the drawings…');
-    try { const h = await readPages(name.trim() || 'New house', plan.pages, { floors, outside }, callHouse, { read, onStep: (d, t) => setDoing(`Read ${d} of ${t} parts…`) }); onRead({ spec: h.spec, notes: [...h.notes, ...h.issues.filter((i) => /drawing says|not printed/.test(i.text)).map((i) => i.text)] }); }
+    try { const h = await readPages(name.trim() || 'New house', plan.pages, { floors, outside }, callHouse, { read, onStep: (d, t) => setDoing(`Read ${d} of ${t} parts…`) }); onRead({ spec: h.spec, notes: [...h.notes, ...h.issues.filter((i) => /drawing says/.test(i.text)).map((i) => i.text)] }); }
     catch (e) { setFailed(oops(e)); setDoing(''); }
   };
   return (
@@ -237,7 +237,7 @@ function Takeoff({ spec, uid }: { spec: HouseSpec; uid?: string }) {
               <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderColor: C.line, opacity: on ? 1 : 0.45 }}>
                 {r.fact ? null : <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={r.name} onPress={() => setOff((s) => { const n = new Set(s); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); return n; })} style={[TAP, { alignItems: 'center' }]}><View style={{ width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: C.ink, backgroundColor: on ? C.ink : C.card, alignItems: 'center', justifyContent: 'center' }}>{on ? <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 14 }}>✓</Text> : null}</View></Pressable>}
                 <View style={{ flex: 1 }}><Text style={{ color: C.ink, fontWeight: '600' }}>{r.name}</Text><Text raw style={{ color: C.ink, fontSize: 15 }}>{`${qtyFmt(r.qty)} ${r.unit}`}</Text><Muted style={{ fontSize: 12 }}>{r.how}</Muted></View>
-                {r.fact ? null : <NumberField label={book !== null && !prices[r.id] ? 'Your price book' : `$ per ${r.unit}`} value={prices[r.id] ?? book ?? 0} max={1000000} onChange={(v) => { if (v !== book) price(r.id, v); }} style={{ width: 112 }} />}
+                {r.fact ? null : <NumberField label={book !== null && !prices[r.id] ? 'Your price book' : `$ per ${r.unit}`} value={prices[r.id] ?? book ?? Number.NaN} max={1000000} onChange={(v) => { if (v !== book) price(r.id, v); }} style={{ width: 112 }} />}
               </View>
             );
           })}

@@ -8,6 +8,7 @@ describe('colors a client can pick', () => {
     for (const p of PARTS) for (const s of PALETTE[p]) expect(colorOf(cleanFinishes(setColor(DEFAULT_FINISHES, p, s.hex)), p)).toBe(s.hex);
     for (const p of PARTS) for (const s of STYLES[p] ?? []) expect((cleanFinishes(setStyle(DEFAULT_FINISHES, p, s)) as never as Record<string, { style: string }>)[p].style).toBe(s);
   });
+  it('a new model starts on colors from the list', () => { for (const p of PARTS) expect(colorName(p, colorOf(DEFAULT_FINISHES, p))).not.toMatch(/^#/); });
   it('are named once each', () => { for (const p of PARTS) expect(new Set(PALETTE[p].map((s) => s.name)).size).toBe(PALETTE[p].length); });
   it('changing one part leaves the others', () => {
     const f = setColor(DEFAULT_FINISHES, 'cabinet', '#2f4058');

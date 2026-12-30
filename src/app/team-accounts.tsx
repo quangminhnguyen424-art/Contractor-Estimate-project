@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Platform, Share, View } from 'react-native';
 
 import { useCloud } from '@/cloud/CloudProvider';
-import { cancelInvite, getTeam, inviteMessage, inviteToTeam, joinTeam, leaveTeam, removeFromTeam, TEAM_SIZE, type TeamInfo } from '@/cloud/team';
+import { cancelInvite, getTeam, inviteMessage, inviteToTeam, joinTeam, leaveTeam, removeFromTeam, type TeamInfo } from '@/cloud/team';
+import { hasTeam, teamSize } from '@/cloud/plan';
 import { useMyPlan } from '@/cloud/usePlan';
 import { useApp } from '@/store/AppContext';
 import { Button, C, Card, Field, H2, Muted, Screen } from '@/ui/kit';
@@ -13,7 +14,7 @@ import { Text } from '@/ui/text';
 
 const day = (d: string) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
-/** Team accounts: the owner invites up to 2 people to work in this company; others join with a code, or leave. */
+/** Team accounts: the owner invites people to work in this company; others join with a code, or leave. */
 export default function TeamAccounts() {
   const cloud = useCloud();
   const { profile } = useApp();
@@ -40,7 +41,8 @@ export default function TeamAccounts() {
     await Share.share({ message: msg }).catch(() => {});
   };
 
-  const canShare = !plan || plan.plan === 'team' || plan.plan === 'beta';
+  const canShare = !plan || hasTeam(plan.plan) || plan.plan === 'beta';
+  const size = teamSize(plan?.plan);
   const others = team ? team.members.length + team.invites.length : 0;
 
   if (team === undefined) return <Screen><Muted>Checking…</Muted></Screen>;
@@ -67,7 +69,7 @@ export default function TeamAccounts() {
 
   return (
     <Screen>
-      <Muted>{`The Team plan lets up to ${TEAM_SIZE} people work in this company: the same jobs, quotes, photos, schedule and signatures. Everyone logs in with their own email and password.`}</Muted>
+      <Muted>{`Your plan lets up to ${size} people work in this company: the same jobs, quotes, photos, schedule and signatures. Everyone logs in with their own email and password.`}</Muted>
 
       <H2>People on this team</H2>
       <Person email={team.owner_email ?? cloud.user?.email ?? ''} note="You · owner" />
@@ -91,7 +93,7 @@ export default function TeamAccounts() {
         </Card>
       ))}
 
-      {others < TEAM_SIZE - 1 && (
+      {others < size - 1 && (
         canShare ? (
           <Card style={{ gap: 10 }}>
             <H2>Invite someone</H2>

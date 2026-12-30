@@ -72,18 +72,21 @@ dialog input[type=text]{display:block;width:100%;min-height:50px;margin-top:6px;
 dialog .tick{display:flex;gap:12px;font-weight:500;align-items:flex-start;padding:4px 0}dialog .tick input{flex:none;width:24px;height:24px;margin-top:1px;accent-color:var(--ink)}
 dialog .row{display:flex;gap:10px;margin-top:20px}dialog .row .go{flex:1}dialog .quiet{min-height:48px;padding:0 16px;font-weight:700;border-radius:14px;background:var(--paper)}
 #err{color:#a5321f;font-weight:600;margin-top:12px;min-height:1.4em}
-body.embed #top,body.embed #right{display:none}body.embed #panel{top:18px;max-height:calc(100% - 120px)}
+#tools{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;z-index:4}
+body.embed #top,body.embed #right,body.embed #tabs{display:none}body.embed #bar{bottom:auto;top:12px}body.embed #note{bottom:20px;left:14px}
 body.walk #labels,body.walk #bar,body.film #labels,body.film #panel,body.film #top{display:none}
 @media (max-width:760px){
  #top{left:16px;top:calc(12px + env(safe-area-inset-top));max-width:calc(100vw - 190px)}#top h1{font-size:21px}#top p{font-size:12px}#right{right:12px;top:calc(12px + env(safe-area-inset-top));gap:6px}.pill{padding:0 13px}
- #panel,body.embed #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:min(46%,390px);border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:min(46%,390px);border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
  #panel.shut #body{display:none}#bar{bottom:auto;top:calc(76px + env(safe-area-inset-top));left:0;transform:none;max-width:100%;border-radius:0;background:none;box-shadow:none;padding:0 12px;gap:6px}
- body.embed #bar{top:10px}.view{background:rgba(255,255,255,.94);box-shadow:0 1px 6px rgba(15,43,36,.14)}
- #note{left:16px;bottom:auto;top:calc(132px + env(safe-area-inset-top));font-size:11px}body.embed #note{top:64px}#cap{left:18px;bottom:40px}#cap b{font-size:29px}
+ .view{background:rgba(255,255,255,.94);box-shadow:0 1px 6px rgba(15,43,36,.14)}
+ #note{left:16px;bottom:auto;top:calc(132px + env(safe-area-inset-top));font-size:11px}#cap{left:18px;bottom:40px}#cap b{font-size:29px}
  body.walk #panel{display:none}#pad{left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom))}#hint{bottom:auto;top:calc(76px + env(safe-area-inset-top));width:max-content;max-width:90%}
  .tag{font-size:11px;padding:3px 7px}.tag small{font-size:10.5px}
 }
 #leave{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4}
+body.embed #panel{left:auto;right:12px;top:70px;bottom:auto;width:290px;max-height:calc(100% - 140px);border-radius:18px;padding:0}
+body.embed #note{top:auto;bottom:20px;font-size:11px;max-width:32%}body.embed #hint{top:70px;bottom:auto}body.embed #pad{left:16px;transform:none;bottom:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -94,7 +97,7 @@ body.walk #labels,body.walk #bar,body.film #labels,body.film #panel,body.film #t
 <div id="right"><select id="lang" class="pill" aria-label="Language"></select><button id="approve" class="go" type="button" hidden></button></div>
 <aside id="panel"><div id="tabs" role="tablist"></div><div id="body" role="tabpanel" aria-live="polite"></div></aside>
 <nav id="bar"></nav>
-<div id="pad" hidden></div><p id="hint" hidden></p><button id="leave" class="go" type="button" hidden></button>
+<div id="tools" hidden></div><div id="pad" hidden></div><p id="hint" hidden></p><button id="leave" class="go" type="button" hidden></button>
 <div id="cap" hidden><b class="serif"></b><i></i></div>
 <p id="note"></p>
 <div id="msg" role="status"><div><h1 class="serif" id="msgTitle" tabindex="-1"></h1><p id="msgText"></p><ul id="msgList" hidden></ul><button id="retry" class="go" type="button" hidden></button></div></div>
